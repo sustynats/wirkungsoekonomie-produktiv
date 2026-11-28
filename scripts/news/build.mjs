@@ -410,7 +410,7 @@ function mixedCards(stories, analyses, storiesById) {
     : storyCard(item.value, index)).join("\n");
 }
 
-function pageShell({ title, description, canonical, base, body, jsonLd, feedLinks = true, extraScript = "", robots = "", titleImage = null, publicUpdatedAt = "", ogType = "website", sdgActive = false }) {
+export function pageShell({ title, description, canonical, base, body, jsonLd, feedLinks = true, extraScript = "", robots = "", titleImage = null, publicUpdatedAt = "", ogType = "website", sdgActive = false }) {
   const { header, footer } = renderLayout(base);
   // The shared card describes this page, never a parent story or a stale raster
   // overlay. The existing on-page illustrations remain unchanged.
@@ -459,6 +459,7 @@ function pageShell({ title, description, canonical, base, body, jsonLd, feedLink
   <link rel="icon" href="${base}assets/img/brand/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="${base}assets/css/style.css?v=20260830-news">
   <link rel="stylesheet" href="${base}assets/css/news.css?v=${PUBLIC_RELEASE}-app-20260924-buchvisuals">
+  ${sdgActive ? '<link rel="stylesheet" href="/assets/css/sdg-impact.css?v=20261128-impact">' : ""}
   <script type="application/ld+json">${safeJson(jsonLd)}</script>
 </head>
 <body class="ticker-app-shell">

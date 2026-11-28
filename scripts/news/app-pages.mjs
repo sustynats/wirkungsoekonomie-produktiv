@@ -8,7 +8,7 @@ import {escape as esc} from './editorial-markdown.mjs';
 import {mixedFeedItems,feedDate,episodeFeedDate,isEpisodeReview} from './feed-order.mjs';
 import {compareTickerRecords,analysisOrderLabel} from '../../assets/js/ticker-order.js';
 import {searchWords,searchBucket,wordVariants,indexPrefixes} from '../../assets/js/ticker-search.js';
-import {sdgEditionTitle} from './sdg/edition-pages.mjs';
+import {renderRecentSdgMeasures,sdgEditionTitle} from './sdg/edition-pages.mjs';
 import {SDG_TRACKER_TITLE,SDG_TRACKER_DESCRIPTION,SDG_TRACKER_EVIDENCE,SDG_TRACKER_INTRO} from './sdg/presentation.mjs';
 export {searchWords,searchBucket};
 
@@ -133,6 +133,7 @@ export function buildAppPages({root,stories,analyses,storiesById,storyCard,edito
   const editions=recent.map(edition=>`<li><a href="${base}sdg/ausgabe/${esc(edition.edition_id)}/">${esc(sdgEditionTitle(edition))}</a> · ${edition.items.length} geprüft</li>`).join('');
   page('',`${SDG_TRACKER_TITLE} - Wirkungsticker`,SDG_TRACKER_DESCRIPTION,`
 <header class="ticker-app-title"><p class="hero-kicker">Wirkungsticker</p><h1>${esc(SDG_TRACKER_TITLE)}</h1><p>${esc(SDG_TRACKER_INTRO)}</p><a class="btn btn-primary" href="${base}sdg/">SDG-Ausgaben ansehen</a></header>
+${renderRecentSdgMeasures(sdgTicker,esc)}
 <section class="section ticker-home-lagen"><h2>Jüngste Ausgaben</h2><ol class="ticker-lagen-liste">${editions}</ol><a href="${base}sdg/">Alle SDG-Ausgaben</a> · <a href="${SDG_RSS_CHANNEL.path}">${esc(SDG_RSS_CHANNEL.label)}</a> · <a href="${base}news/">Nachrichtenarchiv</a></section>
 <section class="section ticker-home-explainer" id="methodik"><h2>Wie wir Veränderungen und Folgen einordnen</h2><p>${esc(SDG_TRACKER_EVIDENCE)}</p><p>Als Bezug dienen die 17 UN-Nachhaltigkeitsziele und die <a href="/verstehen/sdgs-sdgplus/">wirkungsökonomische Ergänzung SDG+</a>. Bei deutschen Fällen kommt die Deutsche Nachhaltigkeitsstrategie hinzu.</p><a href="${base}methodik/">Methodik des Wirkungstickers</a></section>
 <section class="section" aria-labelledby="ticker-redaktion-title"><h2 id="ticker-redaktion-title">Redaktion</h2><p>Die Beiträge der Redaktion erscheinen unabhängig von den SDG-Ausgaben.</p><nav aria-labelledby="ticker-redaktion-title"><a href="${base}analysen/?typ=analysis">Meinung &amp; Analyse</a> · <a href="${base}analysen/?typ=listened">Nachgehört</a> · <a href="${base}analysen/?typ=watched">Nachgesehen</a> · <a href="${base}analysen/?typ=read">Nachgelesen</a> · <a href="${base}analysen/?typ=book">Buch &amp; Wirkung</a></nav></section>
