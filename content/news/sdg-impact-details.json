@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "revisions": [
+    {
+      "edition_sha256": "6cc3322c1acf6dc1d4a70e2505abb7474ced745c8f16e1688e223d61def8adcc",
+      "case_id": "4ca963cb2790331af2de423534499b2c99e7ef393b0c66caa6355bc6e4f37951",
+      "revision_id": "13c50924a85915bef70258c0861a8bc0ef8e6a62bc718bee18172fce11ca73b4",
+      "dimensions": {
+        "human": {
+          "paths": [
+            {
+              "type": "main_path",
+              "label": "Mehr Haushalte können geeigneten Wohnraum zu tragbaren Kosten nutzen",
+              "direction": "positive",
+              "magnitude": 3,
+              "mechanism": "Zusätzliche passende Kredite, Förderung und Wohnraumangebote können Zugang eröffnen, wenn Gesamtkosten und Haushaltseinkommen zusammenpassen und geeignete Wohnungen tatsächlich verfügbar sind.",
+              "condition": "HogarES erweitert den praktischen Zugang gegenüber den bestehenden Förderprogrammen. Förderkonditionen, reale Preise sowie Lage und Qualität der Wohnungen erlauben dauerhafte Nutzung.",
+              "temporal_status": "ex_ante",
+              "evidence_label": "gering"
+            },
+            {
+              "type": "counter_path",
+              "label": "Finanzierungs- und Standortlasten können einkommensschwächere Haushalte treffen",
+              "direction": "negative",
+              "magnitude": 3,
+              "mechanism": "Wenn die zusätzliche Kreditausweitung auf steigende Preise oder starre Zahlungsanforderungen trifft, können Raten und Nebenkosten die realen Möglichkeiten der Zielgruppen verfehlen. Ungünstige Standorte erhöhen unter Umständen alltägliche Wege- und Nutzungskosten.",
+              "condition": "Neue Wohn- oder Kreditbedingungen führen bei betroffenen Haushalten tatsächlich zu höheren Gesamtkosten als die für sie ohne HogarES erreichbaren Angebote.",
+              "temporal_status": "ex_ante",
+              "evidence_label": "gering"
+            },
+            {
+              "type": "counter_path",
+              "label": "Informationen über öffentliches Land können Druck auf bisherige Bewohner erhöhen",
+              "direction": "negative",
+              "magnitude": 3,
+              "mechanism": "Das geplante Grundstücksverzeichnis kann bisherige Nutzung für mögliche Partner oder Investoren sichtbar machen. Ohne vorher wirksame Prüfung und Schutz kann dies Spekulation und Druck auf Haushalte ohne gesicherten Titel auslösen.",
+              "condition": "Das Programm macht zusätzlich Informationen zu bereits genutzten Grundstücken öffentlich oder zugänglich. Schutz und Abhilfe sind vor konkreten Flächenentscheidungen nicht wirksam.",
+              "temporal_status": "ex_ante",
+              "evidence_label": "gering"
+            }
+          ],
+          "observations": []
+        },
+        "planet": {
+          "paths": [
+            {
+              "type": "main_path",
+              "label": "Standort- und Bauentscheidungen können Umweltlasten späterer Projekte verringern",
+              "direction": "positive",
+              "magnitude": 3,
+              "mechanism": "Angewandte Standortprüfung kann spätere, eigenständig finanzierte Vorhaben gegenüber einer ohne HogarES verfolgten Bauentscheidung auf besser erschlossene oder weniger empfindliche Flächen verlagern. Ausgeführte ressourcenschonende Bauweisen können in Betrieb Wasser und Energie sparen.",
+              "condition": "Die neuen Standort- und Bauregeln verändern außerhalb der ersten Phase real ausgeführte Vorhaben, die ohne HogarES ebenfalls verfolgt worden wären. Diese wählen dadurch besser erschlossene und weniger empfindliche Standorte oder ressourcenschonendere Ausführung.",
+              "temporal_status": "ex_ante",
+              "evidence_label": "gering"
+            },
+            {
+              "type": "counter_path",
+              "label": "Zusätzlicher Bau kann Boden, Wasser und lokale Infrastruktur stärker belasten",
+              "direction": "negative",
+              "magnitude": 3,
+              "mechanism": "Die gleiche Ausweitung des realen Wohnungsangebots kann zusätzliche Flächen versiegeln, Baustoffe verbrauchen und die Wasser- und Abwasserinfrastruktur stärker beanspruchen. Bei ungeeigneten Lagen kann sich das örtliche Risiko durch Abfluss und Versorgungslasten verschärfen.",
+              "condition": "Die neuen Instrumente oder Partnerschaften ermöglichen gegenüber den ohne HogarES zu erwartenden Projekten zusätzliche Bauflächen, die in späteren, getrennt finanzierten Vorhaben tatsächlich erschlossen werden und zusätzliche Ressourcen beanspruchen.",
+              "temporal_status": "ex_ante",
+              "evidence_label": "gering"
+            }
+          ],
+          "observations": []
+        },
+        "democracy": {
+          "paths": [
+            {
+              "type": "main_path",
+              "label": "Zugang zu überprüfbaren Förder- und Standortentscheidungen kann sich verbessern",
+              "direction": "positive",
+              "magnitude": 2,
+              "mechanism": "Veröffentlichen zuständige Stellen verständliche Förderkriterien und datensparsame Standortinformationen und behandeln sie Beschwerden nachvollziehbar, können Betroffene tatsächlich Auswahl- und Standortentscheidungen überprüfen und fehlerhafte Entscheidungen korrigieren lassen.",
+              "condition": "Die zusätzlich eingerichteten oder verbesserten Regeln werden praktisch angewandt. Zugängliche Beschwerdewege führen zu begründeter Rückmeldung und gegebenenfalls Korrektur.",
+              "temporal_status": "ex_ante",
+              "evidence_label": "gering"
+            },
+            {
+              "type": "counter_path",
+              "label": "Intransparente Auswahl und unzugängliche Prüfverfahren können Einfluss und Kontrolle ungleich verteilen",
+              "direction": "negative",
+              "magnitude": 2,
+              "mechanism": "Neue zentrale Zuständigkeiten für öffentliches Land können den Entscheidungsspielraum weniger Akteure vergrößern. Detaillierte Grundstücks- und Begünstigtendaten können Betroffene stärker exponieren, wenn Datensparsamkeit, Einspruch und Aufsicht schwach umgesetzt werden.",
+              "condition": "Im Vergleich zu bestehenden Kanälen werden Anfechtung oder Korrektur durch die neue Auswahlpraxis erschwert oder identifizierende Informationen machen betroffene Menschen für Außenstehende leichter angreifbar.",
+              "temporal_status": "ex_ante",
+              "evidence_label": "gering"
+            }
+          ],
+          "observations": []
+        }
+      }
+    }
+  ]
+}

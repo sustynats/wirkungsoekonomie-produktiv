@@ -9,7 +9,8 @@ import { hash } from '../../scripts/news/bridge/contract.mjs';
 import { berlinInstant } from '../../scripts/news/lage.mjs';
 import { regeneratablePublicationPath } from '../../scripts/news/publish-git.mjs';
 import { RSS_CHANNELS, RSS_SITE, SDG_JSON_FEED_PATH, SDG_RSS_CHANNEL, renderRssFeed, rssDiscoveryLinks, sdgFeedDiscoveryLinks } from '../../scripts/news/rss-channels.mjs';
-import { buildSdgEditionPages } from '../../scripts/news/sdg/edition-pages.mjs';
+import { buildSdgEditionPages, renderRecentSdgMeasures } from '../../scripts/news/sdg/edition-pages.mjs';
+import { readSdgReleaseCatalog } from '../../scripts/news/sdg/release-catalog.mjs';
 import { writeSdgEditionCandidate } from '../../scripts/news/sdg/package-edition.mjs';
 import { escape as escapeHtml } from '../../scripts/news/editorial-markdown.mjs';
 
@@ -120,18 +121,25 @@ test('registered SDG editions build stable case chronologies and retain original
   assert.ok(originalEdition.includes(`/${caseRoute}#sdg-${earlierRevision}`));
   assert.doesNotMatch(originalEdition, /<h3>Referenzrahmen<\/h3>/);
   const revisedEdition = files.get('wirkungsticker/sdg/ausgabe/2026-11-24-morgenlage/index.html');
-  for (const page of [revisedEdition, chronology]) {
-    assert.equal(page.match(/<h3>Referenzrahmen<\/h3>/g)?.length, 1);
-    assert.ok(page.includes('<li>UN SDG 3.8</li><li>Deutsche Nachhaltigkeitsstrategie</li>'));
-  }
+  assert.equal(chronology.match(/<h3>Referenzrahmen<\/h3>/g)?.length, 1);
+  assert.ok(chronology.includes('<li>UN SDG 3.8</li><li>Deutsche Nachhaltigkeitsstrategie</li>'));
+  assert.match(revisedEdition, /Wirkungsprofil und Quellen/);
   for (const page of [originalEdition, chronology]) {
-    assert.ok(page.includes('Wirkungsökonomische Analyse (MPD)'));
-    assert.ok(page.includes('<dt>Mensch</dt><dd>+ Potenzial · Ex ante · Tragweite begrenzt · Evidenz mittel</dd>'));
-    assert.ok(page.includes('<dt>Planet</dt><dd>? Richtung offen · Laufende Prüfung · Evidenz nicht bewertbar</dd>'));
-    assert.ok(page.includes('<dt>Demokratie</dt><dd>Offen</dd>'));
+    assert.ok(page.includes('Wirkungspotenzial'));
+    assert.match(page, /sdg-impact__dimension-name">Mensch<\/strong>/);
+    assert.match(page, /sdg-impact__score"><span class="sr-only">Tragweite <\/span>2<span/);
+    assert.match(page, /sdg-impact__bars--unknown/);
+    assert.match(page, /sdg-impact__dimension-name">Demokratie<\/strong>/);
   }
+  assert.match(chronology, /Beobachtete Wirkung/);
+  assert.match(chronology, /Tragweite begrenzt/);
+  assert.match(chronology, /Evidenz mittel/);
   assert.ok(!files.get(SDG_JSON_FEED_PATH.slice(1)).includes(caseRoute));
   assert.equal(fs.readFileSync(catalogFile, 'utf8'), catalog);
+  const highlights = renderRecentSdgMeasures(readSdgReleaseCatalog(root), escapeHtml);
+  assert.equal(highlights.match(/class="sdg-measure-card"/g)?.length, 2, 'the start page carries one recent card per case');
+  assert.match(highlights, /Jüngste geprüfte Maßnahmen/);
+  assert.match(highlights, /Wirkungsprofil und Quellen/);
 });
 
 test('an entry is marked as late only when its event precedes the previous Berlin slot', t => {
