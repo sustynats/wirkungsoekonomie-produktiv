@@ -41,3 +41,10 @@ test("Lesefassung verlinkt exakt die ergänzten Buchabschnitte", () => {
     assert.equal(page.split(`id="${anchor}"`).length - 1, 1, anchor);
   }
 });
+
+test("Der aktuelle Journaltext verwendet den eindeutigen Namen des WÖk-Indexes", () => {
+  const html = fs.readFileSync("blog/gesellschaftliche-innovationsdividende.html", "utf8");
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? "";
+  assert.match(main, /WÖk-Netto-Wirkungsindex/);
+  assert.doesNotMatch(main, /\bNWI\b/);
+});
