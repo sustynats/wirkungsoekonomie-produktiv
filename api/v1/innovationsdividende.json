@@ -1,0 +1,671 @@
+{
+  "schema_version": "1.0",
+  "version": "1.0.0",
+  "stand": "2026-11-29",
+  "titel": "Begriffsarchitektur zu Innovationsdividende und gesellschaftlicher Innovationsdividende",
+  "status": "QUELLENGEPRUEFTE_INTEGRATIONSFASSUNG",
+  "grundlage": "Führender Begriffsleitfaden v1.9, Standardwerk und WÖk-Originalquellen. Die neuen Begriffe sind die beauftragte Theorieerweiterung. Der Freigabe- und Veröffentlichungsstatus des jeweiligen Zielmediums wird separat nachgewiesen.",
+  "register": {
+    "version": "1.5",
+    "datei": "WOeK_Masterregister_v1.5_2026-08-21.xlsx",
+    "sha256": "ee0a5171a8e5ead905ec40687ebf44b0169615552bb57b3ee0cf78ad05b22672",
+    "blatt": "01_Item_Register",
+    "gepruefte_masteritems": 621,
+    "treffer_fuer_eigene_ids": 0,
+    "erlaeuterung": "Der Begriffsschlüssel ist eine stabile Textreferenz. Vorhandene Glossar-IDs sind Glossar-IDs. Ein reguläres MasterItem bezeichnet ein spezifiziertes Wirkungsobjekt des Zwei-Ebenen-Registers und benötigt die vorgesehene fachliche Registrierung. Für keines der zwölf Lemmata ist eine eigene WÖk-ID in v1.5 belegt. Kontext-IDs haben ihre vorhandenen Bedeutungen.",
+    "kontext": [
+      {
+        "woek_id": "WOK-G-143",
+        "zeile": 224,
+        "beobachtung": "Anteil F&E für grüne Technologien in % Umsatz",
+        "grenze": "Forschungsinput"
+      },
+      {
+        "woek_id": "WOK-G-144",
+        "zeile": 225,
+        "beobachtung": "Anteil SDG-relevanter Patente",
+        "grenze": "Patente als Output"
+      },
+      {
+        "woek_id": "WOK-SYS-124",
+        "zeile": 241,
+        "beobachtung": "Aktive, evaluierte Partnerschaften pro Jahr",
+        "grenze": "Kooperationsbeobachtung"
+      }
+    ]
+  },
+  "quellen": {
+    "LEIT": {
+      "titel": "Führender Begriffsleitfaden der Wirkungsökonomie v1.9",
+      "stand": "2026-11-26",
+      "url": "https://wirkungsoekonomie.de/bibliothek/woek-begriffsleitfaden-fuehrend/",
+      "fundstelle": "§§ 4.2, 10.1–10.6, 10.8",
+      "rolle": "Wirkung, Potenzial, Wirkungsarchitektur, Referenzen, harte Schutzgrenzen und Wirkungswohlstand."
+    },
+    "B54": {
+      "titel": "Die neue Ordnung des Wohlstands, Kapitel 54",
+      "stand": "2026, Manuskript 01.10.",
+      "url": "https://wirkungsoekonomie.de/referenz/kapitel-054-wirkungs-bip-und-neue-wohlstandsmessung/",
+      "fundstelle": "§ 54.5 Wohlstand als Systemzustand",
+      "rolle": "Wirkungswohlstand als Zustand."
+    },
+    "B55": {
+      "titel": "Die neue Ordnung des Wohlstands, Kapitel 55",
+      "stand": "2026, Manuskript 01.10.",
+      "url": "https://wirkungsoekonomie.de/referenz/kapitel-055-wachstum-innovation-und-transformation-innerhalb-planetarer-grenzen/",
+      "fundstelle": "§§ 55.2–55.5",
+      "rolle": "Neukombination, Unternehmerfunktion, Effizienz, Transformation und planetare Grenzen."
+    },
+    "B56": {
+      "titel": "Die neue Ordnung des Wohlstands, Kapitel 56",
+      "stand": "2026, Manuskript 01.10.",
+      "url": "https://wirkungsoekonomie.de/referenz/kapitel-056-arbeit-automatisierung-und-maschinenleistung/",
+      "fundstelle": "Endnoten I-K56-2 und I-K56-6",
+      "rolle": "Maschinenleistung, Arbeit und Rückführung."
+    },
+    "B57": {
+      "titel": "Die neue Ordnung des Wohlstands, Kapitel 57",
+      "stand": "2026, Manuskript 01.10.",
+      "url": "https://wirkungsoekonomie.de/referenz/kapitel-057-wirkungseinkommen/",
+      "fundstelle": "§§ 57.2–57.8 und aktuelle fachliche Einordnung",
+      "rolle": "Drei Einkommensebenen, Grunddividende und Wirkungsbonus. Finanzierung und Stabilitätsbedingungen."
+    },
+    "B58": {
+      "titel": "Die neue Ordnung des Wohlstands, Kapitel 58",
+      "stand": "2026, Manuskript 01.10.",
+      "url": "https://wirkungsoekonomie.de/referenz/kapitel-058-wirkungsrente/",
+      "fundstelle": "§§ 58.3–58.5",
+      "rolle": "Soziale Sicherung im Alter und Kapitaldeckung. Historischer Instrumentenbezug kontextgebunden."
+    },
+    "B59": {
+      "titel": "Die neue Ordnung des Wohlstands, Kapitel 59",
+      "stand": "2026, Manuskript 01.10.",
+      "url": "https://wirkungsoekonomie.de/referenz/kapitel-059-kapitalmaerkte-und-fonds/",
+      "fundstelle": "§ 59.2 und Endnote I-K59-6",
+      "rolle": "Dacharchitektur von Wirkungsfonds und Verbindung zur Alterssicherung."
+    },
+    "B60": {
+      "titel": "Die neue Ordnung des Wohlstands, Kapitel 60",
+      "stand": "2026, Manuskript 01.10.",
+      "url": "https://wirkungsoekonomie.de/referenz/kapitel-060-verteilung-eigentum-und-wohlstand/",
+      "fundstelle": "§§ 60.1–60.5",
+      "rolle": "Verteilung, Eigentum und Wohlstandsbedingungen."
+    },
+    "B99": {
+      "titel": "Die neue Ordnung des Wohlstands, Kapitel 99",
+      "stand": "2026, Manuskript 01.10.",
+      "url": "https://wirkungsoekonomie.de/referenz/kapitel-099-wirkungsoekonomie-im-alltag/",
+      "fundstelle": "§ 99.2 Arbeit, Passage zur Automatisierungsdividende, Nachweis I-K99-7",
+      "rolle": "Breiter gesellschaftlicher Einsatz von Gewinnen aus Maschinenleistung."
+    },
+    "SYS": {
+      "titel": "Systemmodell der Wirkungsökonomie",
+      "stand": "2025",
+      "url": "https://wirkungsoekonomie.de/dokumente/systemmodell-der-wirkungsoekonomie/",
+      "fundstelle": "Ebene 6, Wirtschaft und Unternehmen Nr. 25, Finanzsystem Nr. 27 und Gesundheit/Pflege Nr. 43",
+      "rolle": "Historischer Originalnachweis für Automatisierungsdividende, Transformations- und Übergangsfunktionen. Historische Personenscore-Varianten sind verworfen."
+    },
+    "MASCH": {
+      "titel": "Wenn Maschinen arbeiten - Warum wir ein neues System brauchen",
+      "stand": "v1.0, 2025, historische Quellenfassung mit späterem Deckblatt",
+      "url": "https://wirkungsoekonomie.de/bibliothek/wenn-maschinen-arbeiten/",
+      "fundstelle": "§§ 1.7.2–1.7.5 und 1.8, Deckblatt der historischen Quellenfassung",
+      "rolle": "Früher Zusammenhang von Arbeitswandel, Fonds und sozialer Sicherung. Individuelle Wirkungswerte und automatische Individualfolgen verworfen."
+    },
+    "RENTE": {
+      "titel": "Working-Paper Rentensystem",
+      "stand": "2025 im Hauptwerk zugeordnet, öffentliche historische Quellenfassung",
+      "url": "https://wirkungsoekonomie.de/bibliothek/wp-rente/",
+      "fundstelle": "§§ 3.1.2–3.1.3 und späteres Deckblatt",
+      "rolle": "Historische Wirkung der Kapitaldeckung und Verwendung von Wirkungsdividende als Rentenkomponente. Persönliche Bewertungs- und Auszahlungsformeln verworfen."
+    },
+    "EINK": {
+      "titel": "Wirkungseinkommen 1.0 - Das neue Fundament sozialer Sicherheit in der Wirkungsökonomie",
+      "stand": "2025",
+      "url": "https://wirkungsoekonomie.de/bibliothek/wp-einkommen/",
+      "fundstelle": "§ 2.1, Systembonus und Bezug zur Einkommensteuer",
+      "rolle": "Frühe Modellvariante. Maßgeblich für die aktuelle Grundarchitektur ist § 57.2 des Hauptwerks."
+    },
+    "WESTG": {
+      "titel": "Detailkonzept Wirkungseinkommensteuer WEstG",
+      "stand": "24.05.2026, v0.1",
+      "url": "https://wirkungsoekonomie.de/wirkungsfelder/arbeit-einkommen/wirkungseinkommensteuer/dossier/",
+      "fundstelle": "§§ 1–3 und 5, Schnittstellen",
+      "rolle": "Steuermodell und Sozialfinanzierung. Steuerentwurf und Einkommensarchitektur sind getrennte Prüfobjekte."
+    },
+    "WSTG": {
+      "titel": "Wirkungssteuer 3.0 und Wirkungssteuergesetz - Gesamtneufassung",
+      "stand": "17.08.2026, v3.0",
+      "url": "https://wirkungsoekonomie.de/bibliothek/wirkungssteuer-wstg-3-0/",
+      "fundstelle": "§§ 78 und 93",
+      "rolle": "Aktueller Modellgesetzesentwurf des Einkommensteuermoduls und offener Prüfauftrag zur breiteren Sozialfinanzierung. Kein pauschaler Abgabentatbestand."
+    },
+    "GLDIV": {
+      "titel": "Glossar Wirkungsdividende",
+      "stand": "v1.0",
+      "url": "https://wirkungsoekonomie.de/begriffe/wirkungsdividende/",
+      "fundstelle": "Definition, Einordnung und Verwendung",
+      "rolle": "Aktuelle Definition als öffentliche Verteilungsoption aus tragfähigen kollektiven Fondsmitteln."
+    },
+    "GLAUTO": {
+      "titel": "Glossar Automatisierungsdividende und Detailkonzept Automatisierungsdividende und Maschinenwertschöpfung",
+      "stand": "Glossar v1.1, Detailkonzept 24.05.2026",
+      "url": "https://wirkungsoekonomie.de/wirkungsfelder/finanzsystem-kapital/automatisierungsdividende/",
+      "fundstelle": "Kurzthese und Systemarchitektur",
+      "rolle": "Automatisierungsgewinne werden sozial und innovationsfreundlich rückgekoppelt."
+    },
+    "GLCLUSTER": {
+      "titel": "Glossar-Lückenanalyse Automatisierung / Maschinenleistung / Sozialfinanzierung / Wirkungseinkommen und generierter Glossarexport",
+      "stand": "01.06.2026",
+      "url": "https://wirkungsoekonomie.de/begriffe/produktivitaetssteuer/",
+      "fundstelle": "Priorität C und Suchaliases",
+      "rolle": "Produktivitätsdividende ist Suchalias, kein separat definierter Begriff."
+    },
+    "FONDS": {
+      "titel": "Wirkungsfonds als Dacharchitektur",
+      "stand": "24.05.2026, v1.0",
+      "url": "https://wirkungsoekonomie.de/wirkungsfelder/finanzsystem-kapital/wirkungsfonds/",
+      "fundstelle": "Begriffsabgrenzung, Finanzierungsquellen, Schutz und Spezialfonds",
+      "rolle": "Organisationsrahmen und mehrere Finanzierungsquellen. Automatisierungsfonds als möglicher Spezialfonds."
+    },
+    "SDGS": {
+      "titel": "Agenda 2030 und Nachhaltigkeitsziele",
+      "stand": "UN-Original",
+      "url": "https://sdgs.un.org/goals",
+      "rolle": "Globaler Referenzrahmen. Zielbezug dient der Einordnung."
+    },
+    "SDGPLUS": {
+      "titel": "SDG+ Toolkit v1.0",
+      "stand": "26.11.2026, fachlich freigegeben",
+      "url": "https://github.com/sustynats/wirkungsoekonomie-medien/releases/tag/woek-sdgplus-v1",
+      "rolle": "WÖk-Ergänzungsrahmen für gesellschaftliche und demokratische Wirkungsfragen."
+    },
+    "OECD": {
+      "titel": "OECD/Eurostat, Oslo Manual 2018",
+      "stand": "2018, 4. Auflage",
+      "url": "https://doi.org/10.1787/9789264304604-en",
+      "fundstelle": "Kapitel 3",
+      "rolle": "Statistischer Anschluss für Einführung oder tatsächliche Nutzung und den Vergleich mit früheren Produkten und Prozessen der jeweiligen Einheit."
+    },
+    "WESTG-HIST": {
+      "titel": "Arbeitspapier Wirkungseinkommensteuer",
+      "stand": "13.10.2025, historische ersetzte Fassung",
+      "url": "https://wirkungsoekonomie.de/bibliothek/eintraege/download-or-document-assets-pdf-wirkungseinkommensteuergesetz-westg-pdf/",
+      "fundstelle": "Kapitel 1–3 und fachlicher Status im zugehörigen Bibliothekseintrag",
+      "rolle": "Belegt den historischen Argumentationsweg. § 78 im WStG 3.0 verwirft für das heutige Entwurfsmodul die frühere Kopplung von Organisations- und Individualwirkung im Verhältnis 60 zu 40."
+    }
+  },
+  "begriffe": [
+    {
+      "begriffsschluessel": "innovationspotenzial",
+      "bezeichnung": "Innovationspotenzial",
+      "fachstatus": "ARBEITSDEFINITION",
+      "rolle": "Wirkungspotenzial",
+      "glossar_id": "innovationspotenzial",
+      "potenzial_oder_nutzen": "noch nicht realisiert",
+      "finanzierungsquelle": "nein",
+      "rueckkopplung": "nein",
+      "ausschuettung": "nein",
+      "realisierte_gesellschaftliche_wirkung": "nein",
+      "definition": "Möglicher zusätzlicher wirtschaftlicher oder nichtwirtschaftlicher Nutzen einer vorgesehenen oder erprobten Innovation unter benannten Bedingungen.",
+      "anwendung": "Ein plausibler Mechanismus, ein Prototyp oder ein prognostizierter Gewinn begründet eine Hypothese. Erfasst werden Annahmen, Betroffene und mögliche Risiken. Die spätere Vergleichsentwicklung ist offenzulegen.",
+      "quellen_ids": [
+        "LEIT",
+        "B55",
+        "OECD"
+      ],
+      "woek_id": null,
+      "woek_id_status": "NICHT_IM_MASTERREGISTER_V1_5_BELEGT"
+    },
+    {
+      "begriffsschluessel": "innovationsdividende",
+      "bezeichnung": "Innovationsdividende",
+      "fachstatus": "BEAUFTRAGTE_THEORIEERWEITERUNG",
+      "rolle": "realisierter Nutzengewinn",
+      "glossar_id": "innovationsdividende",
+      "potenzial_oder_nutzen": "realisierter zusätzlicher Nutzen",
+      "finanzierungsquelle": "nur falls gesondert vorgesehen",
+      "rueckkopplung": "nein",
+      "ausschuettung": "nein",
+      "realisierte_gesellschaftliche_wirkung": "separat zu prüfen",
+      "definition": "Tatsächlich realisierte wirtschaftliche und nichtwirtschaftliche Nutzengewinne, die gegenüber einer geeigneten Vergleichsentwicklung einer Innovation zugerechnet werden können.",
+      "anwendung": "Zeit, Qualität, Ressourceneffizienz oder Produktivität können Teil des Nutzenprofils sein. Bloße Einführung, Bruttoumsatz, erwartete Gewinne und ungeklärte Zurechnung reichen für die Aussage nicht aus. Abgaben- oder Vergütungsfragen sind eigenständig.",
+      "quellen_ids": [
+        "B55",
+        "LEIT",
+        "OECD"
+      ],
+      "woek_id": null,
+      "woek_id_status": "NICHT_IM_MASTERREGISTER_V1_5_BELEGT"
+    },
+    {
+      "begriffsschluessel": "gesellschaftliche-innovationsdividende",
+      "bezeichnung": "Gesellschaftliche Innovationsdividende",
+      "fachstatus": "BEAUFTRAGTE_THEORIEERWEITERUNG",
+      "rolle": "gesellschaftliches Wirkungsergebnis",
+      "glossar_id": "gesellschaftliche-innovationsdividende",
+      "potenzial_oder_nutzen": "gesellschaftlich realisierter Nutzen",
+      "finanzierungsquelle": "nein",
+      "rueckkopplung": "kann aus mehreren Pfaden entstehen",
+      "ausschuettung": "nein",
+      "realisierte_gesellschaftliche_wirkung": "ja, empirisch belegt und bewertet",
+      "definition": "Der tatsächlich gesellschaftlich wirksam gewordene und anhand der SDGs und SDG+ bewertete Beitrag einer Innovation zum Wirkungswohlstand.",
+      "anwendung": "Zu prüfen sind Mechanismus, Gegenfaktum, Zurechnung und Verteilung auf Mensch, Planet und Demokratie einschließlich direkter, mittelbarer und systemischer Folgen. Anwendung, Verteilung und Zustandsveränderung dokumentieren. Harte Schutzgrenzen bleiben nicht kompensierbar. Bei deutschen öffentlichen Fällen zusätzlich die DNS berücksichtigen.",
+      "quellen_ids": [
+        "LEIT",
+        "B54",
+        "B55",
+        "B60",
+        "SDGS",
+        "SDGPLUS"
+      ],
+      "woek_id": null,
+      "woek_id_status": "NICHT_IM_MASTERREGISTER_V1_5_BELEGT"
+    },
+    {
+      "begriffsschluessel": "automatisierungsdividende",
+      "bezeichnung": "Automatisierungsdividende",
+      "fachstatus": "BESTEHENDER_WOEK_MODELLBEGRIFF",
+      "rolle": "Rückkopplungsmechanismus und Finanzierungsquelle",
+      "glossar_id": "automatisierungsdividende",
+      "potenzial_oder_nutzen": "Produktivitätsgewinn als Grundlage",
+      "finanzierungsquelle": "ja, einer der Modellzuflüsse",
+      "rueckkopplung": "ja, gesellschaftliche Rückführung",
+      "ausschuettung": "über bestehende Instrumente",
+      "realisierte_gesellschaftliche_wirkung": "Zustandswirkung getrennt prüfen",
+      "definition": "Bestehender WÖk-Mechanismus zur gesellschaftlichen Rückkopplung tatsächlich entstandener Produktivitätsgewinne aus Automatisierung und Maschinenleistung.",
+      "anwendung": "Im Modell speist er unter anderem den Wirkungsfonds und unterstützt Wirkungseinkommen, Weiterbildung, Transformationsschutz, soziale Sicherung und Wirkungsrente. Buchkapitel 99 umfasst auch Bildung, Pflege, Gesundheit, ökologische Regeneration, Arbeitszeitverkürzung, demokratische Räume und sinnvolle Tätigkeit. Bei einer zurechenbaren Innovation kann dies ein Realisierungspfad gesellschaftlicher Innovationsdividende sein. Bei der Nutzung etablierter Automatisierung ist weiterhin eine Rückführung im Modell möglich.",
+      "quellen_ids": [
+        "SYS",
+        "MASCH",
+        "B56",
+        "B57",
+        "B58",
+        "B59",
+        "B99",
+        "GLAUTO",
+        "FONDS",
+        "WSTG"
+      ],
+      "woek_id": null,
+      "woek_id_status": "NICHT_IM_MASTERREGISTER_V1_5_BELEGT"
+    },
+    {
+      "begriffsschluessel": "produktivitaetsdividende",
+      "bezeichnung": "Produktivitätsdividende",
+      "fachstatus": "SUCHALIAS_EIGENDEFINITION_NICHT_BELEGT",
+      "rolle": "Rechercheeintrag",
+      "glossar_id": null,
+      "potenzial_oder_nutzen": "kontextabhängig",
+      "finanzierungsquelle": "kontextabhängig",
+      "rueckkopplung": "keine eigenständige Regel",
+      "ausschuettung": "keine eigenständige Regel",
+      "realisierte_gesellschaftliche_wirkung": "offen",
+      "definition": "Eigenständige WÖk-Definition im geprüften Bestand nicht belegt. Die Bezeichnung dient im bestehenden Glossar als Suchverweis im Automatisierungs- und Produktivitätscluster.",
+      "anwendung": "Für technisch oder organisatorisch erzielte Mehrleistung den belegten Begriff Produktivitätsgewinn verwenden. Eine gesellschaftliche Rückführung aus Automatisierung fällt in den bestehenden Automatisierungsmechanismus.",
+      "quellen_ids": [
+        "GLCLUSTER",
+        "GLAUTO",
+        "B56"
+      ],
+      "woek_id": null,
+      "woek_id_status": "NICHT_IM_MASTERREGISTER_V1_5_BELEGT"
+    },
+    {
+      "begriffsschluessel": "wirkungsdividende",
+      "bezeichnung": "Wirkungsdividende",
+      "fachstatus": "BESTEHENDER_WOEK_MODELLBEGRIFF",
+      "rolle": "Ausschüttungsinstrument",
+      "glossar_id": "wirkungsdividende",
+      "potenzial_oder_nutzen": "Auszahlung nur aus verfügbaren Mitteln",
+      "finanzierungsquelle": "Mittel stammen aus der Fondsarchitektur",
+      "rueckkopplung": "öffentlich verantwortete Verteilung",
+      "ausschuettung": "ja, mögliche Ausschüttung",
+      "realisierte_gesellschaftliche_wirkung": "Zustandswirkung getrennt prüfen",
+      "definition": "Möglicher öffentlich verantworteter Verteilungsanteil aus tatsächlich verfügbaren, kollektiv erwirtschafteten Mitteln eines transparent und demokratisch kontrollierten Wirkungsfonds.",
+      "anwendung": "Die aktuelle Definition setzt tragfähige Mittel, Verteilungsregeln, Rücklagen, Schutzlinien, demokratische Legitimation und Rechtsprüfung voraus. Frühere Verwendung als Rentenzusatz gehört in ihren jeweiligen Quellenkontext. Individuelle Wirkungsfaktoren und persönliche Scores sind ausgeschlossen.",
+      "quellen_ids": [
+        "GLDIV",
+        "FONDS",
+        "B58",
+        "RENTE"
+      ],
+      "woek_id": null,
+      "woek_id_status": "NICHT_IM_MASTERREGISTER_V1_5_BELEGT"
+    },
+    {
+      "begriffsschluessel": "grunddividende",
+      "bezeichnung": "Grunddividende",
+      "fachstatus": "BESTEHENDER_WOEK_MODELLBEGRIFF",
+      "rolle": "universelles Sicherungsinstrument",
+      "glossar_id": "grunddividende",
+      "potenzial_oder_nutzen": "Sicherung als möglicher Outcome",
+      "finanzierungsquelle": "über bestehende Modellfinanzierung",
+      "rueckkopplung": "Sicherung gesellschaftlicher Teilhabe",
+      "ausschuettung": "ja, universeller Einkommenssockel",
+      "realisierte_gesellschaftliche_wirkung": "Zustandswirkung getrennt prüfen",
+      "definition": "Im Zielmodell ein individueller, universeller und nicht bedürftigkeitsgeprüfter Sockel des Wirkungseinkommens, der Würde, Sicherheit und Handlungsfähigkeit sichern soll.",
+      "anwendung": "Der Sockel wird im Modell nicht mit Markteinkommen verrechnet. § 57.3 enthält einen Zielmodellbetrag, keine aktuelle Leistungshöhe und keinen geltenden Leistungsanspruch. Die Grunddividende bleibt von einem persönlichen Score unabhängig.",
+      "quellen_ids": [
+        "B57",
+        "MASCH",
+        "EINK"
+      ],
+      "woek_id": null,
+      "woek_id_status": "NICHT_IM_MASTERREGISTER_V1_5_BELEGT"
+    },
+    {
+      "begriffsschluessel": "wirkungseinkommen",
+      "bezeichnung": "Wirkungseinkommen",
+      "fachstatus": "BESTEHENDER_WOEK_MODELLBEGRIFF",
+      "rolle": "Einkommensarchitektur",
+      "glossar_id": "wirkungseinkommen",
+      "potenzial_oder_nutzen": "abhängig von der Umsetzung",
+      "finanzierungsquelle": "Wirkungsfonds und andere Modellquellen",
+      "rueckkopplung": "Grundsicherheit und Anerkennung",
+      "ausschuettung": "ja, mehrere Ebenen",
+      "realisierte_gesellschaftliche_wirkung": "Zustandswirkung getrennt prüfen",
+      "definition": "WÖk-Einkommensordnung aus Grunddividende, Markteinkommen und Wirkungsbonus. Sie verbindet Grundsicherheit, marktvermitteltes Einkommen und die materielle Anerkennung belegter positiver Wirkleistung.",
+      "anwendung": "Kapitel 57 bestimmt die drei Ebenen. Ältere Systembonus- und Simulatorvarianten gelten nur in ihren jeweiligen Fassungen. Die Wirkungseinkommensteuer ist eine gesonderte Modellfrage. Bewertungsobjekte sind Tätigkeiten, Programme und Systemeffekte. Ein Partizipationsanspruch oder Bonus folgt nur aus geklärter Rahmenordnung.",
+      "quellen_ids": [
+        "B57",
+        "EINK",
+        "WESTG",
+        "WSTG",
+        "WESTG-HIST"
+      ],
+      "woek_id": null,
+      "woek_id_status": "NICHT_IM_MASTERREGISTER_V1_5_BELEGT"
+    },
+    {
+      "begriffsschluessel": "wirkungsbonus",
+      "bezeichnung": "Wirkungsbonus",
+      "fachstatus": "BESTEHENDER_WOEK_MODELLBEGRIFF",
+      "rolle": "zusätzliches Anerkennungsinstrument",
+      "glossar_id": "wirkungsbonus",
+      "potenzial_oder_nutzen": "Anerkennungswirkung zu prüfen",
+      "finanzierungsquelle": "Mittel und Regeln der Einkommensordnung",
+      "rueckkopplung": "Anerkennung anhand belegter Beiträge",
+      "ausschuettung": "ja, variabler Modellbaustein",
+      "realisierte_gesellschaftliche_wirkung": "Zustandswirkung getrennt prüfen",
+      "definition": "Variabler Baustein des Wirkungseinkommens, der belegte positive Wirkleistung von Tätigkeiten oder Beiträgen materiell anerkennen soll.",
+      "anwendung": "Die Grundsicherung bleibt geschützt. Förderfähige Tätigkeits- und Projektkriterien, Datenschutz, Gleichbehandlung, Kontrolle und Rechtsschutz sind von persönlichen Profilen abzugrenzen. Ein Wirkungsbonus ist kein Beleg für eine Zustandsänderung.",
+      "quellen_ids": [
+        "B57",
+        "MASCH",
+        "EINK",
+        "LEIT"
+      ],
+      "woek_id": null,
+      "woek_id_status": "NICHT_IM_MASTERREGISTER_V1_5_BELEGT"
+    },
+    {
+      "begriffsschluessel": "wirkungsrente",
+      "bezeichnung": "Wirkungsrente",
+      "fachstatus": "BESTEHENDER_WOEK_MODELLBEGRIFF",
+      "rolle": "Alterssicherungsarchitektur",
+      "glossar_id": "wirkungsrente",
+      "potenzial_oder_nutzen": "abhängig von der Umsetzung",
+      "finanzierungsquelle": "Basis- und Fondsarchitektur",
+      "rueckkopplung": "generationenübergreifende Rückkopplung",
+      "ausschuettung": "ja, Alterssicherungsmodell",
+      "realisierte_gesellschaftliche_wirkung": "Zustandswirkung getrennt prüfen",
+      "definition": "WÖk-Modell für generationengerechte Alterssicherung, das Würdesicherung, Anerkennung gesellschaftlicher Wirkleistung über Lebensphasen und tragfähige Kapitaldeckung zusammenführt.",
+      "anwendung": "Historische Basisrente-, Wirkungsdividenden- und Fondsbausteine erklären den Entwicklungsweg. Aktuell bleiben Grundsicherung, Gleichbehandlung, Datenschutz und Rechtsschutz maßgeblich. Persönliche Wirkungsfaktoren, automatische Biografieformeln und individuelle Wirkungskonten wurden verworfen.",
+      "quellen_ids": [
+        "B58",
+        "RENTE",
+        "B59",
+        "FONDS"
+      ],
+      "woek_id": null,
+      "woek_id_status": "NICHT_IM_MASTERREGISTER_V1_5_BELEGT"
+    },
+    {
+      "begriffsschluessel": "wirkungsfonds",
+      "bezeichnung": "Wirkungsfonds",
+      "fachstatus": "BESTEHENDER_WOEK_MODELLBEGRIFF",
+      "rolle": "Kapital- und Rückkopplungsarchitektur",
+      "glossar_id": "wirkungsfonds",
+      "potenzial_oder_nutzen": "finanzierte Wirkung eigenständig prüfen",
+      "finanzierungsquelle": "bündelt unterschiedliche Zuflüsse",
+      "rueckkopplung": "ja, zweckgebundene Kapitalallokation",
+      "ausschuettung": "ermöglicht verschiedene Ausgaben",
+      "realisierte_gesellschaftliche_wirkung": "Zustandswirkung getrennt prüfen",
+      "definition": "Wirkungsorientiertes Kapitalvehikel, das Mittel verschiedener Herkunft bündelt und für tragfähige Zukunftsaufgaben wie Prävention, Transformation, soziale Sicherung und Resilienz einsetzt.",
+      "anwendung": "Mögliche Quellen sind unter anderem öffentliche Mittel, Rückflüsse aus Wirkungslenkung, Kapitalerträge und Automatisierungsdividende. Wirkungsprüfung, risikogerechte Rücklagen, Mittelherkunft und demokratische Kontrolle bleiben eigenständig. Derselbe Mittelstrom darf nur einmal als verfügbares Fondsvermögen gezählt werden.",
+      "quellen_ids": [
+        "B57",
+        "B58",
+        "B59",
+        "FONDS",
+        "GLDIV"
+      ],
+      "woek_id": null,
+      "woek_id_status": "NICHT_IM_MASTERREGISTER_V1_5_BELEGT"
+    },
+    {
+      "begriffsschluessel": "wirkungswohlstand",
+      "bezeichnung": "Wirkungswohlstand",
+      "fachstatus": "FUEHRENDER_BEGRIFFSLEITFADEN",
+      "rolle": "gesellschaftlicher Systemzustand",
+      "glossar_id": null,
+      "potenzial_oder_nutzen": "Bestandszustand und seine Entwicklung",
+      "finanzierungsquelle": "nein",
+      "rueckkopplung": "Ergebnis unterschiedlicher Wirkungspfade",
+      "ausschuettung": "nein",
+      "realisierte_gesellschaftliche_wirkung": "ja, als Zustand mehrerer Dimensionen",
+      "definition": "Wohlstand, der auf tragfähigen Zuständen von Mensch, Planet und Demokratie beruht und nicht von ausgelagerten Schäden lebt.",
+      "anwendung": "Die gesellschaftliche Innovationsdividende ist der zugerechnete Beitrag einer Innovation zu diesem Zustand. Wirkungswohlstand ist das umfassendere Zustandsbild und wird nicht durch Fondsvolumen, BIP oder die Höhe eines Transfers beschrieben.",
+      "quellen_ids": [
+        "LEIT",
+        "B54",
+        "B55",
+        "B60"
+      ],
+      "woek_id": null,
+      "woek_id_status": "NICHT_IM_MASTERREGISTER_V1_5_BELEGT"
+    }
+  ],
+  "pruefregeln": [
+    "Erfasse Innovation, Betroffene, Reichweite, Bilanzgrenze und Zeitraum. Eine neue Kombination kann Produkte, Prozesse, Organisation oder gesellschaftliche Praxis verändern. Weist der Befund nur eine Einführung aus, ist die Dividende offen.",
+    "Verknüpfe Auslöser, Mechanismus, tatsächliche Zustandsveränderung und Rückkopplung (A→M→ΔZ→R). Dokumentiere Basislinie, geeignete Vergleichsentwicklung, Messung, Zurechnungsstärke und alternative Erklärungen. Bei nicht tragfähiger Evidenz bleibt der Befund offen.",
+    "Im Nutzenprofil jede Zustandsänderung mit Indikator, Gruppe, Raum, Zeitraum und Vergleichsentwicklung eindeutig zuordnen. Verteilung desselben Gewinns zwischen Unternehmen, Beschäftigten, Konsumierenden und Fonds ist kein weiterer gesamtgesellschaftlicher Gewinn.",
+    "Halte Realwirtschaft und Zahlungsströme getrennt nachvollziehbar. Ein Fondsbeitrag, der Kassenbestand und eine spätere Auszahlung sind gegebenenfalls Stationen derselben Mittel. Eine dadurch zusätzlich erreichte Wirkung braucht eigene Evidenz. Vermiedene Kosten stehen erst nach haushalterischem Nachweis als finanzierbare Mittel zur Verfügung.",
+    "Die gesellschaftliche Bewertung nutzt relevante SDG-/SDG+-Zielbezüge, Schutzräume und die DNS bei deutschen öffentlichen beziehungsweise regulatorischen Fällen. Wechselwirkungen, Rebound, Verlagerung, Gruppen- und Generationenverteilung, Wirkungen erster bis dritter Ordnung sowie Unsicherheit werden sichtbar.",
+    "Nichtkompensation schützt harte Grenzen. Verwende Reverse Merit Order nur nach dem belegten Verfahren. Eine Auszahlung oder günstige Einzeldimension kann schwere Schutzverletzungen nicht aufwiegen. Keine neue feste Gesamtkennzahl, kein persönlicher Score.",
+    "Recht, Teilnahme und institutionelle Zuständigkeit sind eigenständig. Die Terminologie führt keine pauschale Innovationsabgabe und keinen automatischen Vergütungsanspruch ein. Die bestehende WÖk-Rückführungs- und Fondsarchitektur bleibt als Modellpfad erhalten.",
+    "Erfasse für die Rückkopplungsentscheidung Zuständigkeit, Mittelherkunft, Rechts- und Schutzprüfung, Entscheidung und Reality Check. Ex ante formulierte Möglichkeiten und ex post belegte Wirkungen behalten ihren jeweiligen Status."
+  ],
+  "fallpruefungen": [
+    {
+      "fall": "Nicht automatisierende Innovation",
+      "beschreibung": "Eine neue Kühlbox senkt nachweislich Verderb. Der Vergleich zeigt tatsächlich weniger Abfall. Bezahlbarer Zugang und Lebenszykluslasten werden separat geprüft. Eine gesellschaftliche Innovationsdividende kann sich über weniger Ressourcenverbrauch und besseren Zugang unmittelbar ergeben."
+    },
+    {
+      "fall": "Etablierte Automatisierung",
+      "beschreibung": "Dieselbe bereits eingesetzte Sortieranlage läuft intensiver. Der zusätzliche Produktivitätsgewinn kann der Automatisierung zurechenbar sein. Für den abgegrenzten Betrieb wurde keine neue Prozessinnovation gezeigt. Die bestehende Rückkopplungsfrage bleibt relevant."
+    },
+    {
+      "fall": "Gleicher Gewinn, verschiedene Zahlungsstationen",
+      "beschreibung": "Ein illustrativer Gewinn von 100 wird zu 40 für Löhne, 35 als Fondsbeitrag und 25 als Unternehmensanteil verwendet. Von den 35 zahlt der Fonds 20 aus und behält 15. Die Auszahlung wird nicht zusätzlich zu den 100 addiert. Die Verwendung und ihre nachgewiesenen Verteilungswirkungen bleiben sichtbar."
+    },
+    {
+      "fall": "Finanzierung ohne Zustandsnachweis",
+      "beschreibung": "Mit Automatisierungsgewinnen werden 100 Weiterbildungskurse finanziert. Mittelzufluss und Kursplätze sind Leistung beziehungsweise Output. Erwerbsübergänge, Reallöhne und Qualität der Arbeit erfordern einen eigenen Vergleichsnachweis."
+    },
+    {
+      "fall": "Harte Grenze",
+      "beschreibung": "Ein innovatives Gerät spart Energie, verletzt jedoch eine einschlägige harte Schutzgrenze. Die Energieeinsparung wird dimensional erfasst. Für den betroffenen Bewertungsgegenstand darf daraus keine positive Netto-Wirkung behauptet werden."
+    }
+  ],
+  "quellenabgleich": {
+    "produktionscommit_geprueft": "6e8e0730dc6cda7d78e25756b24a043392d6a25a",
+    "glossar_kompiliert": {
+      "datensaetze": 2161,
+      "sha256": "d4d95ac9b9ca91f0b702e94a6770cc2b639ac8c4a1aafa6fc66f53c1d6f136f2"
+    },
+    "glossar_registry": {
+      "datensaetze": 1893,
+      "sha256": "d7361fbf244fe5768b0e1b7dcfb96890756d697cc52c5920f3987f64d537124a"
+    },
+    "oracle_aktive_masterreferenz": {
+      "version": "3.0",
+      "stand": "2026-10-29",
+      "sha256": "261000f48ace5692d6fc153289e92708e0f17581adff3e96c2c3066e829dd985"
+    },
+    "neue_begriffe_in_altstand": "Die beiden Dividendenbegriffe sind in der geprüften Begriffsregistry, im kompilierten Glossar und im Masterregister v1.5 noch nicht als eigene freigegebene Lemmata belegt."
+  },
+  "querverweise": [
+    {
+      "schluessel": "wirkungspotenzial",
+      "bezeichnung": "Wirkungspotenzial",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/wirkungspotenzial/"
+    },
+    {
+      "schluessel": "wirkungsnachweis",
+      "bezeichnung": "Wirkungsnachweis",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/wirkungsnachweis/"
+    },
+    {
+      "schluessel": "kausalitaet-und-zurechnung",
+      "bezeichnung": "Kausalität und Zurechnung",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/kausalitaet-und-zurechnung/"
+    },
+    {
+      "schluessel": "wirkung-erster-ordnung",
+      "bezeichnung": "Wirkung erster Ordnung",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/wirkung-erster-ordnung/"
+    },
+    {
+      "schluessel": "wirkung-zweiter-ordnung",
+      "bezeichnung": "Wirkung zweiter Ordnung",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/wirkung-zweiter-ordnung/"
+    },
+    {
+      "schluessel": "wirkung-dritter-ordnung",
+      "bezeichnung": "Wirkung dritter Ordnung",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/wirkung-dritter-ordnung/"
+    },
+    {
+      "schluessel": "aufwaertswettbewerb",
+      "bezeichnung": "Aufwärtswettbewerb",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/aufwaertswettbewerb/"
+    },
+    {
+      "schluessel": "marktwirtschaft",
+      "bezeichnung": "Marktwirtschaft",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/marktwirtschaft/"
+    },
+    {
+      "schluessel": "sdg-plus",
+      "bezeichnung": "SDG+",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/sdg-plus/"
+    },
+    {
+      "schluessel": "nichtkompensationsprinzip",
+      "bezeichnung": "Nichtkompensationsprinzip",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/nichtkompensationsprinzip/"
+    },
+    {
+      "schluessel": "reverse-merit-order",
+      "bezeichnung": "Reverse Merit Order",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/reverse-merit-order/"
+    },
+    {
+      "schluessel": "nwi",
+      "bezeichnung": "WÖk-Netto-Wirkungsindex",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/nwi/"
+    },
+    {
+      "schluessel": "t-sroi",
+      "bezeichnung": "T-SROI - Transformational Social Return on Investment",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/t-sroi/"
+    },
+    {
+      "schluessel": "impact-of-investment",
+      "bezeichnung": "Impact-of-Investment / IOI",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/impact-of-investment/"
+    },
+    {
+      "schluessel": "wirkungsmanagement",
+      "bezeichnung": "Wirkungsmanagement",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/wirkungsmanagement/"
+    },
+    {
+      "schluessel": "folgencheck",
+      "bezeichnung": "Folgencheck",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/folgencheck/"
+    },
+    {
+      "schluessel": "produktivitaetsgewinne",
+      "bezeichnung": "Produktivitätsgewinne",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/produktivitaetsgewinne/"
+    },
+    {
+      "schluessel": "innovation",
+      "bezeichnung": "Innovation",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/innovation/"
+    },
+    {
+      "schluessel": "schoepferische-zerstoerung",
+      "bezeichnung": "Schöpferische Zerstörung",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/schoepferische-zerstoerung/"
+    },
+    {
+      "schluessel": "wirkungsrueckkopplung",
+      "bezeichnung": "Wirkungsrückkopplung",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/wirkungsrueckkopplung/"
+    },
+    {
+      "schluessel": "maschinenleistungsrueckkopplung",
+      "bezeichnung": "Maschinenleistungsrückkopplung",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/maschinenleistungsrueckkopplung/"
+    },
+    {
+      "schluessel": "maschinenwertschoepfungsbeitrag",
+      "bezeichnung": "Maschinenwertschöpfungsbeitrag",
+      "art": "vorhandenes_glossar",
+      "url": "https://wirkungsoekonomie.de/begriffe/maschinenwertschoepfungsbeitrag/"
+    },
+    {
+      "schluessel": "wirkungswohlstand",
+      "bezeichnung": "Wirkungswohlstand",
+      "art": "buch_und_begriffsleitfaden",
+      "url": "https://wirkungsoekonomie.de/referenz/kapitel-054-wirkungs-bip-und-neue-wohlstandsmessung/"
+    },
+    {
+      "schluessel": "sdgs",
+      "bezeichnung": "Agenda 2030 und SDGs",
+      "art": "amtlicher_referenzrahmen",
+      "url": "https://sdgs.un.org/goals"
+    },
+    {
+      "schluessel": "wohlstandssteigerungswettbewerb",
+      "bezeichnung": "Wohlstandssteigerungswettbewerb",
+      "art": "autorenkontext_eigener_glossarstatus_offen",
+      "hinweis": "Nov.-Korpus Hohe Löhne sind das Ergebnis einer erfolgreichen Wirtschaft und beauftragte Theorieerweiterung. 'Aufwärtswettbewerb' ist ein benachbartes, bereits veröffentlichtes Glossarlemma. Synonymie ist nicht belegt."
+    }
+  ]
+}
