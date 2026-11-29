@@ -1,0 +1,15 @@
+<p><strong>WÖk-Akademie, Ergänzung zum Curriculum v4.0, 29. November 2026.</strong> Anschluss an Vorlesung V46 Kapitalwirkung und Rendite, V49 Wirkungswohlstand, V50 Wirkungs-BIP, V52 Wirkungseinkommen, V53 Wirkungsrente und V54 Arbeit, Wirkleistung und Verteilung.</p>
+<h2>Lernziel</h2>
+<p>Die Lernenden unterscheiden eine erwartete Verbesserung, einen belegten Innovationsnutzen, den Fondsfluss und eine gesellschaftliche Zustandsveränderung. Sie skizzieren einen geeigneten Vergleich und wenden Nichtkompensation auf relevante Schutzgrenzen an.</p>
+<h2>Fall und Arbeitsauftrag</h2>
+<p>Eine kommunale Werkstatt führt ein Verfahren zur Prüfung und Reparatur gebrauchter Computer ein. Sie erfasst Reparaturstunden und übergebene Geräte. Familien erhalten Geräte für einen niedrigen Preis. Für die Lieferkette fehlen noch belastbare Angaben zu Ersatzteilen, Energie und Entsorgung.</p>
+<ol>
+<li>Trenne das erwartete Potenzial von den bereits beobachteten Leistungen. Prüfe, welche Vergleichsentwicklung geeignet ist. Möglich sind ähnliche Werkstätten ohne das Verfahren oder die vorherige Praxis mit plausiblen Korrekturen für Nachfrage, Gerätealter und Personalausstattung.</li>
+<li>Bestimme, welche Daten die reale Nutzungsdauer, Bildungszugang, finanzielle Entlastung und Umweltbelastung zeigen. Prüfe, ob sich der Bedarf an Neugeräten tatsächlich verändert und ob eine Belastung zu anderen Beteiligten wandert.</li>
+<li>Ergänze eine zweite Fallvariante. Eine eingeführte Maschine verkürzt die technische Prüfung. Skizziere, wie ein Teil belegter Gewinne unter einer eigenständigen Modellregel in einen Wirkungsfonds fließen könnte. Führe den Zufluss, mögliche Auszahlungen und beobachtete Zustände in getrennten Zeilen.</li>
+<li>Begründe die Zuordnung zur Agenda 2030 und gegebenenfalls zu SDG+ anhand des konkreten Gegenstands. Der Zielbezug organisiert die Prüfung. Er liefert allein keinen Nachweis einer Zustandsänderung.</li>
+</ol>
+<h2>Erwarteter Befund und Rückkopplung</h2>
+<p>Die Stückzahl ist ein Leistungsbefund. Längere Nutzungsdauer und Verbesserungen des Bildungszugangs müssen separat belegt werden. Eine unsichere kritische Lieferketten- oder Entsorgungsfolge bleibt offen. Bei einer nachgewiesenen schweren Schutzverletzung gilt Nichtkompensation. Ein positiver Beitrag anderer Dimensionen hebt diese Grenze nicht auf. Reverse Merit Order wird nur angewendet, wenn die zuständige Bewertungsmethode eine belegte Regel dafür enthält.</p>
+<p>Ein im Fall erfasster Zeitgewinn bleibt dieselbe Beobachtung, wenn er als betrieblicher Vorteil und als Voraussetzung einer späteren Rückführung auftaucht. Die tatsächliche Wirkung einer Qualifizierungsmaßnahme, Pflegeentlastung oder besseren Versorgung benötigt eigene Evidenz. Der Reality Check legt Zuständigkeit, Zeitpunkt, Daten, Vergleich und Handlungsoptionen fest.</p>
+<p>Die Konzepte, Fundstellen und anderen Fallbeispiele stehen in der Begriffs- und Abgrenzungsmatrix sowie im wissenschaftlichen Dossier <em>Die gesellschaftliche Innovationsdividende</em>.</p>

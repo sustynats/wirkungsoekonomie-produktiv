@@ -63,6 +63,14 @@ const endpointDefinitions = [
     description: "Kompatibilitäts-Snapshot für SDG/SDG+. Die öffentliche SDG+-Referenz v1.0 steht unter /api/v1/sdg-plus/reference-v1.json und die Zuordnungsmatrix unter /api/v1/sdg-plus/matrix-v1.json.",
   },
   {
+    id: "innovationsdividende",
+    url: "/api/v1/innovationsdividende.json",
+    method: "GET",
+    lifecycle: "discussion",
+    audience: ["public", "partners"],
+    description: "Versioniertes Begriffsaddendum zur Innovationsdividende mit fachlichem Status und Quellen.",
+  },
+  {
     id: "wirkungsradar",
     url: "/api/v1/wirkungsradar/",
     method: "GET",

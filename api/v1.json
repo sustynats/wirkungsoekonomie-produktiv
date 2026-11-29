@@ -2,7 +2,7 @@
   "id": "woek-core-static-api",
   "name": "WÖk Core Static API",
   "version": "v1",
-  "generatedAt": "2026-11-04T21:43:17.969Z",
+  "generatedAt": "2026-11-29T17:51:42.878Z",
   "baseUrl": "https://wirkungsoekonomie.de/api/v1/",
   "status": "read-only-static",
   "contract": {
@@ -92,8 +92,20 @@
         "internal",
         "partners"
       ],
-      "description": "SDG/SDG+-Referenzrahmen als maschinenlesbarer Snapshot.",
+      "description": "Kompatibilitäts-Snapshot für SDG/SDG+. Die öffentliche SDG+-Referenz v1.0 steht unter /api/v1/sdg-plus/reference-v1.json und die Zuordnungsmatrix unter /api/v1/sdg-plus/matrix-v1.json.",
       "absoluteUrl": "https://wirkungsoekonomie.de/api/v1/sdg-plus/"
+    },
+    {
+      "id": "innovationsdividende",
+      "url": "/api/v1/innovationsdividende.json",
+      "method": "GET",
+      "lifecycle": "discussion",
+      "audience": [
+        "public",
+        "partners"
+      ],
+      "description": "Versioniertes Begriffsaddendum zur Innovationsdividende mit fachlichem Status und Quellen.",
+      "absoluteUrl": "https://wirkungsoekonomie.de/api/v1/innovationsdividende.json"
     },
     {
       "id": "wirkungsradar",
