@@ -48,3 +48,12 @@ test("Der aktuelle Journaltext verwendet den eindeutigen Namen des WÖk-Indexes"
   assert.match(main, /WÖk-Netto-Wirkungsindex/);
   assert.doesNotMatch(main, /\bNWI\b/);
 });
+
+test("Fachliche Standhinweise erscheinen an den hinterlegten Lesepfaden", () => {
+  const notes = json("content/publications/innovationsdividende/lesehinweise.json");
+  for (const { path } of notes) {
+    const html = fs.readFileSync(path, "utf8");
+    assert.equal(html.split("<!-- innovation-reference-v1:start -->").length - 1, 1, path);
+    assert.match(html, /Fachliche Ergänzung vom 29\.11\.2026/);
+  }
+});
