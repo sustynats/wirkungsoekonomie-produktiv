@@ -20,21 +20,22 @@
     "delivery-redaktionsworker.yml": {
       "firstSeen": "2026-11-22T21:21:00.804Z",
       "active": true
-    },
-    "delivery-deploy.yml": {
-      "firstSeen": "2026-11-30T05:35:54.033Z",
-      "active": true
-    },
-    "sdg-delivery": {
-      "firstSeen": "2026-11-30T06:05:52.213Z",
-      "active": true
-    },
-    "delivery-wirkungsticker.yml": {
-      "firstSeen": "2026-11-30T07:45:39.350Z",
-      "active": true
     }
   },
-  "outbox": [],
+  "outbox": [
+    {
+      "id": "c14617a5ce204f92cf86ec29",
+      "content": "✓ WÖk-Störung behoben\nÖffentliche SDG-Auslieferung\nPrüfung: 2026-11-30T08:05:49.883Z"
+    },
+    {
+      "id": "561682c512753c7310afe286",
+      "content": "✓ WÖk-Störung behoben\nNachrichtenimport\nPrüfung: 2026-11-30T08:05:49.883Z"
+    },
+    {
+      "id": "22f00d40c688177a6f20cd33",
+      "content": "✓ WÖk-Störung behoben\nWebsite-Auslieferung\nPrüfung: 2026-11-30T08:05:49.883Z"
+    }
+  ],
   "dailyDate": "2026-11-30",
   "public_delivery": {
     "started_at": "2026-09-14T05:06:00.782Z",
@@ -4185,7 +4186,7 @@
       }
     },
     "last_new_at": "2026-11-22T23:20:51.984Z",
-    "checked_at": "2026-11-30T07:51:06.409Z",
+    "checked_at": "2026-11-30T08:05:49.883Z",
     "last_current_new_at": "2026-11-22T22:20:51.616Z"
   },
   "recovery_attempts": [
