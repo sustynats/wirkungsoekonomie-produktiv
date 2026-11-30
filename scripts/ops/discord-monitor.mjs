@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { buildCaseFiles } from '../news/case-files.mjs';
 import { reportOperationallyHealthy, sourceCoverageDegraded } from '../news/check-run-health.mjs';
 import { summarizeSourceFunnel } from '../news/source-funnel.mjs';
@@ -62,31 +63,40 @@ const merged = story => story.retirement?.reason_code === 'MERGED_INTO_LIVING_FI
 // Reading without it used to fail and then turn an unknown queue into zero
 // parked/exhausted orders. Keep this short and never hold the lane over probes,
 // Discord delivery or GitHub calls. No expiry/lock stealing is involved.
-async function withMonitorLane(session, now, env, suffix, action) {
-  await session.store.acquire(now, 'import', {
+async function withMonitorLane(session, now, env, suffix, action, wait) {
+  const acquire = () => session.store.acquire(now, 'import', {
     manualRunId: `${env.GITHUB_RUN_ID}:${env.GITHUB_RUN_ATTEMPT || '1'}${suffix}`,
   });
+  try {
+    await acquire();
+  } catch (error) {
+    // These rejections precede acquisition. The remote already retries busy
+    // calls, so allow one additional attempt at this boundary.
+    if (!['BRIDGE_RUN_LOCKED', 'BRIDGE_OPERATION_BUSY'].includes(error?.message)) throw error;
+    await wait(2000);
+    await acquire();
+  }
   let succeeded = false;
   try { const result = await action(); succeeded = true; return result; }
   finally { await session.store.release(succeeded); }
 }
 
-export async function readEditorialMonitorStatus({ session, now, env = process.env }) {
+export async function readEditorialMonitorStatus({ session, now, env = process.env, wait = sleep }) {
   try {
     return await withMonitorLane(session, now, env, '7', async () => {
       const exhausted = await session.store.observation(EXHAUSTED_ORDERS_KEY);
       const delivery = await session.store.observation(PARKED_KEY);
       return { available: true, exhaustedOrders: exhausted?.orders || [], parked: delivery?.parked || [],
         awaitingReceipt: Number(delivery?.awaiting) || 0, awaitingSince: delivery?.awaiting_since || null };
-    });
+    }, wait);
   } catch (error) {
     const code = /^[A-Z_0-9:.-]+$/.test(error?.message || '') ? error.message : 'EDITORIAL_STATUS_UNAVAILABLE';
     return { available: false, error: code };
   }
 }
 
-export async function writeEditorialMonitorStatus({ session, now, status, env = process.env }) {
-  return withMonitorLane(session, now, env, '8', () => session.store.observe(OPS_STATUS_KEY, status));
+export async function writeEditorialMonitorStatus({ session, now, status, env = process.env, wait = sleep }) {
+  return withMonitorLane(session, now, env, '8', () => session.store.observe(OPS_STATUS_KEY, status), wait);
 }
 
 export function publicationFlow(usage, report, now) {
@@ -384,6 +394,7 @@ export function evaluateChecks(data, now) {
   // Vermerk in data.parked, damit diese Pruefung synchron bleibt.
   const parked = Array.isArray(data.parked) ? data.parked : [];
   const summary = summarizeNews(data, now);
+  const legacyFeed = !data.sdg || data.sdg.status === 'legacy';
   const bridgeMode = data.processing_mode === 'dropbox_chatgpt_bridge' || data.report?.processing_mode === 'dropbox_chatgpt_bridge';
   const checks = (data.probes || []).map(p => ({ id: p.id, name: p.name, ok: p.ok, reason: p.ok ? 'erreichbar' : p.error, immediate: false }));
   if (data.editorialStatus) checks.push({ id: 'editorial-status', name: 'Private Redaktionsverarbeitung',
@@ -410,11 +421,15 @@ export function evaluateChecks(data, now) {
   // wird jetzt, was die Leserin sieht: hat eine veröffentlichte Meldung ein
   // nutzbares Titelbild? Der Anbieterhinweis bleibt als Beifang im Text.
   const usableTitleImage = (story) => Boolean(story?.title_image?.og?.url && story.title_image?.square?.url);
-  const livePublished = data.stories.filter((s) => s.published && s.listed !== false);
+  // SDG editions have their own impact visuals. Keep the story-image check
+  // for individually approved news and the old automatic stream in legacy mode.
+  const livePublished = data.stories.filter(s => s.published && s.listed !== false
+    && (legacyFeed || s.editorial_approval_hash));
   const missingImages = livePublished.filter((s) => !usableTitleImage(s)).length;
   const providerFallbacks = livePublished.filter((s) => usableTitleImage(s)
     && /^HIGGSFIELD_/.test(s.title_image?.refresh_failure || s.title_image?.fallback_reason || '')).length;
-  checks.push({ id: 'images', name: 'Titelbilder', ok: missingImages === 0, immediate: false,
+  checks.push({ id: 'images', name: legacyFeed ? 'Titelbilder' : 'Titelbilder freigegebener Meldungen',
+    ok: missingImages === 0, immediate: false,
     // "gewollter Zustand" stand hier, als der Bilddienst nach dem Umbau vom
     // 15.09.2026 gar nicht mehr angebunden war - so blieb unbemerkt, dass seit
     // dem 12.09. keine Meldung mehr ein Symbolmotiv bekam. Ein Kartenfallback
@@ -453,7 +468,6 @@ export function evaluateChecks(data, now) {
   checks.push({ id: 'editorial-coverage', name: 'Redaktionelle Themenabdeckung', ok: !freshCoverage || !gaps.length, kind: 'editorial',
     reason: gaps.length ? `${gaps.length} Hinweise auf überfällige Themen-/Ereignislücken im beobachteten Quellenbestand. Nachprüfungen laufen in der bestehenden Queue; hohe Relevanz ersetzt keine Belege. Kein Nachweis eines KI-Ausfalls.` : 'Keine belegte überfällige Abdeckungslücke im aktuellen Beobachtungsausschnitt.', immediate: false });
   const feedAvailable = Array.isArray(data.liveFeed?.items);
-  const legacyFeed = !data.sdg || data.sdg.status === 'legacy';
   checks.push({ id: 'publication', name: legacyFeed ? 'Veröffentlichung' : 'Öffentlicher Ticker-Feed',
     ok: feedAvailable && summary.pendingPublication === 0, immediate: false,
     reason: !feedAvailable ? 'Live-Feed nicht lesbar.' : legacyFeed
