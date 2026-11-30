@@ -177,9 +177,12 @@ jobs:
           # Shared publication gates compare institute prose with its current
           # source snapshot, not with HTML left over from an earlier full build.
           node scripts/site/build-institut-projects.mjs
-          # Regenerate approved SDG+ routes without rewriting badges on historical pages.
+          # Build the glossary and its source pages before checking public links.
           node scripts/glossary/build-glossary-registry.mjs
           node scripts/glossary/build-glossary-pages.mjs
+          node scripts/quellenarchiv/build-quellenarchiv-pages.mjs
+          node scripts/quellenarchiv/check-quellenarchiv-quality.mjs
+          # Regenerate approved SDG+ routes without rewriting badges on historical pages.
           node scripts/portal/build-sdg-reference.mjs --reference-pages-only
           node --test tests/site/sdgplus-reference.test.mjs
           # Footer refresh makes historical pages enter the shell-integrity
