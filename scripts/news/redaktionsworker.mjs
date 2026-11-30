@@ -382,7 +382,7 @@ export function normalizeEditorialPreview(preview, { links = [], attachments = [
         && /^##\s+Sendungsdaten\s*$/i.test(line)) {
         kept.push('## Originalfolge'); repairs.push('markdown:Sendungsmetadaten als Originalfolge kanonisiert'); continue;
       }
-      if (/^##\s+Quellen und (?:Werkmetadaten|Aussagegrenzen)\s*$/i.test(line)) {
+      if (/^##\s+Quellen und (?:Werkmetadaten|Aussagegrenzen|Sendungsdaten)\s*$/i.test(line)) {
         kept.push('## Quellen'); repairs.push('markdown:Quellenüberschrift kanonisiert'); continue;
       }
       const heading = /^#\s+(.*)$/.exec(line);

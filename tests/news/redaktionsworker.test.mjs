@@ -333,14 +333,14 @@ test('free cached recovery runs even when the editorial daily quota is exhausted
   assert.equal(result.recovered_outputs[0].status, 'cached_output_redelivered');
 });
 
-function unsentMediaAnswer() {
+function unsentMediaAnswer(appendix = 'Sendungsdaten') {
   const job = queuedJob(); job.input.request.kind = 'listened';
   job.input.input_hash = hash(job.input.request);
   const output = { preview: { ...preview(), format: 'listened', source_media: {
     show: 'Synthetische Testsendung', episode_title: 'Eine fiktive Folge',
     original_release_date: '2026-09-15', original_url: 'https://example.org/source',
   } } };
-  output.preview.markdown += '\n\n## Sendungsdaten\n\nSynthetische Testsendung, 15. September 2026. [Original](https://example.org/source).';
+  output.preview.markdown += `\n\n## ${appendix}\n\nSynthetische Testsendung, 15. September 2026. [Original](https://example.org/source).`;
   const record = { job_id: jobId, input_hash: job.input.input_hash, pass: 0, at: now(),
     model: 'gpt-5.6-luna', usage: null, cost_usd: 0.02, web_searches: 1,
     output, answer: JSON.stringify(output) };
@@ -479,6 +479,36 @@ test('the restored media answer stages in the unchanged editorial app but cannot
     assert.equal(staged.approval, null);
     assert.deepEqual(desk.claimPublications(), []);
     assert.match(desk.preview(owner, jobId).html, /Originalfolge/);
+  } finally { desk.db.close(); }
+});
+
+test('a cached media source appendix is recovered unchanged as a private draft without another model call', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { EditorialApproval } = await import('../../scripts/news/bridge/editorial-approval.mjs');
+  const appendix = 'Quellen und Sendungsdaten';
+  const { job, raw, archive, session } = unsentMediaAnswer(appendix);
+  const original = JSON.parse(raw).output.preview;
+  assert.throws(() => validateEditorialDelivery({
+    schema_version: '1.0', job_id: jobId, input_hash: job.input.input_hash, processed_at: now(), preview: original,
+  }, job.input, now()), /FINAL_PERSPECTIVE_REQUIRED/);
+
+  let modelCalls = 0;
+  const result = await runRedaktionsworker({ session, knowledge, now, env: {},
+    draft: async () => { modelCalls++; assert.fail('cached recovery must not call a model'); } });
+  assert.equal(modelCalls, 0);
+  assert.equal(result.paid_this_run, 0);
+  assert.equal(result.recovered_outputs[0].status, 'cached_output_redelivered');
+  assert.equal(result.recovered_outputs[0].provider_called, false);
+  assert.equal(session.files.get(archive), raw);
+  const delivered = JSON.parse(session.files.get(bridgePath('20_OUTPUT_READY', `${jobId}.output.json`)));
+  assert.deepEqual(delivered.preview, { ...original, markdown: original.markdown.replace(`## ${appendix}`, '## Quellen') });
+
+  const desk = new EditorialApproval(new DatabaseSync(':memory:'), { now });
+  try {
+    const staged = desk.stage(job, delivered.preview);
+    assert.equal(staged.status, 'AWAITING_FINAL_APPROVAL');
+    assert.equal(staged.approval, null);
+    assert.deepEqual(desk.claimPublications(), []);
   } finally { desk.db.close(); }
 });
 
