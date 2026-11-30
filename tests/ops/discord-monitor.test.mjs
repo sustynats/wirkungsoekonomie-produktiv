@@ -45,7 +45,7 @@ test('editorial monitor owns a short lane for journal reads and a separate slot 
 
 test('blocked or unreadable editorial state is unknown, never an empty healthy queue', async () => {
   const env = { GITHUB_RUN_ID: '123' };
-  const locked = await readEditorialMonitorStatus({ env, now, session: { store: {
+  const locked = await readEditorialMonitorStatus({ env, now, wait: async () => {}, session: { store: {
     acquire: async () => { throw Error('BRIDGE_RUN_LOCKED'); },
     observation: () => assert.fail('must not read without ownership'),
     release: () => assert.fail('must not release another writer'),
@@ -60,6 +60,69 @@ test('blocked or unreadable editorial state is unknown, never an empty healthy q
     release: async success => { released = success; },
   } } });
   assert.equal(unreadable.available, false); assert.equal(released, false);
+});
+
+test('monitor retries one definite import-lane rejection with the same slot', async () => {
+  const env = { GITHUB_RUN_ID: '123', GITHUB_RUN_ATTEMPT: '1' };
+  const acquired = [], delays = [], written = [], releases = [];
+  const status = { checked_at: now };
+  const session = { store: {
+    acquire: async (at, lane, { manualRunId }) => {
+      assert.equal(at, now);
+      assert.equal(lane, 'import');
+      if (!acquired.includes(manualRunId)) {
+        acquired.push(manualRunId);
+        throw Error(manualRunId.endsWith('7') ? 'BRIDGE_RUN_LOCKED' : 'BRIDGE_OPERATION_BUSY');
+      }
+      acquired.push(manualRunId);
+    },
+    observation: async () => null,
+    observe: async (...args) => { written.push(args); },
+    release: async success => { releases.push(success); },
+  } };
+  const args = { session, now, env, wait: async (ms) => { delays.push(ms); } };
+  assert.equal((await readEditorialMonitorStatus(args)).available, true);
+  await writeEditorialMonitorStatus({ ...args, status });
+  assert.deepEqual(acquired, ['123:17', '123:17', '123:18', '123:18']);
+  assert.deepEqual(delays, [2000, 2000]);
+  assert.deepEqual(written, [['ops-status', status]]);
+  assert.deepEqual(releases, [true, true]);
+});
+
+test('monitor ends after the second definite rejection and never retries uncertain acquisition', async () => {
+  for (const [code, expectedAttempts] of [
+    ['BRIDGE_RUN_LOCKED', 2], ['BRIDGE_OPERATION_BUSY', 2],
+    ['BRIDGE_REMOTE_INVALID_RESPONSE', 1], ['BRIDGE_REMOTE_TIMEOUT', 1],
+  ]) {
+    let attempts = 0, waits = 0;
+    const session = { store: {
+      acquire: async () => { attempts++; throw Error(code); },
+      observe: () => assert.fail('must not write without ownership'),
+      release: () => assert.fail('must not release without ownership'),
+    } };
+    await assert.rejects(writeEditorialMonitorStatus({ session, now, status: {},
+      wait: async () => { waits++; } }), { message: code });
+    assert.equal(attempts, expectedAttempts);
+    assert.equal(waits, expectedAttempts - 1);
+  }
+});
+
+test('monitor never reacquires or repeats a status write with an uncertain acknowledgement', async () => {
+  for (const failingOperation of ['observe', 'release']) {
+    const calls = [];
+    const record = (operation) => async (value) => {
+      calls.push([operation, value]);
+      if (operation === failingOperation) throw Error('BRIDGE_REMOTE_INVALID_RESPONSE');
+    };
+    const session = { store: {
+      acquire: record('acquire'),
+      observe: record('observe'),
+      release: record('release'),
+    } };
+    await assert.rejects(writeEditorialMonitorStatus({ session, now, status: {},
+      wait: () => assert.fail('must not retry after acquiring') }), { message: 'BRIDGE_REMOTE_INVALID_RESPONSE' });
+    assert.deepEqual(calls, [['acquire', now], ['observe', 'ops-status'], ['release', failingOperation !== 'observe']]);
+  }
 });
 
 test('monitor sparse checkout includes the complete local module dependency graph', () => {
@@ -253,6 +316,27 @@ test('archive stories absent from the SDG feed never trigger a Pages recovery', 
 
   snapshot['redaktionsworker.yml'].push({ status: 'completed', conclusion: 'failure', created_at: at });
   assert.equal(recover(result)[0].workflow, 'redaktionsworker.yml', 'editorial recovery is independent');
+});
+
+test('SDG mode disregards archived story images and still checks approved news images', () => {
+  const at = '2026-10-25T05:20:00.000Z';
+  const archived = { story_id: 'archived', slug: 'archived', published: true, published_at: openingAt };
+  const approved = { ...archived, story_id: 'approved', slug: 'approved', editorial_approval_hash: morningHash };
+  const sdg = { status: 'active', due: [{ id: openingId, scheduledAt: openingAt, sha256: openingHash }] };
+  const sdgDelivery = { status: 'observed', bound: new Set([openingId]), latest: openingId };
+  const checksFor = (stories, mode = sdg) => evaluateChecks({ ...fixture(), sdg: mode, sdgDelivery, stories }, at).checks;
+  const images = checks => checks.find(c => c.id === 'images');
+
+  assert.equal(images(checksFor([archived], { status: 'legacy' })).ok, false);
+  assert.equal(images(checksFor([archived])).ok, true);
+  assert.equal(images(checksFor([archived, approved])).ok, false);
+  assert.match(images(checksFor([archived, approved])).reason, /^1 veröffentlichte Meldung/);
+  const usable = { ...approved, title_image: { og: { url: '/og.png' }, square: { url: '/square.png' } } };
+  assert.equal(images(checksFor([archived, usable])).ok, true);
+  assert.equal(checksFor([archived, usable]).find(c => c.id === 'sdg-delivery').ok, true);
+  const invalid = checksFor([archived], { status: 'invalid' });
+  assert.equal(invalid.find(c => c.id === 'sdg-catalog').ok, false);
+  assert.equal(images(invalid).ok, true);
 });
 
 test('feed access, SDG delivery and editorial receipts are independently checked in SDG mode', () => {
