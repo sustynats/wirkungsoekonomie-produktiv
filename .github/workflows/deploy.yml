@@ -171,6 +171,8 @@ jobs:
           npm run polls:test
           npm run polls:build
           npm run news:build
+          # Refresh the journal archive and index together before rebuilding search.
+          npm run check:journal
           node scripts/feeds/build-feeds-page.mjs
           # Shared publication gates compare institute prose with its current
           # source snapshot, not with HTML left over from an earlier full build.
