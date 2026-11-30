@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { advanceState, monitorRepository, berlinParts, evaluateChecks, summarizeNews, dailyReport, probe, sendDiscord, openPrivateDiscordDelivery, publicationFlow, lageCheck, selbsttestCheck, readEditorialMonitorStatus, writeEditorialMonitorStatus, observeSdgDelivery, readSdgMonitorSchedule } from '../../scripts/ops/discord-monitor.mjs';
+import { planRecovery } from '../../scripts/ops/news-recovery.mjs';
 
 const now = '2026-09-04T06:00:00Z';
 const fixture = () => ({ report: { status: 'ok', operational_status: 'ok', completed_at: now, source_failures: 0, monthly_budget_usd: 18.9, budget_policy: { status: 'ok', fx: { rate_date: '2026-09-03', rate_usd_per_eur: 1.16 } }, source_health: [], queue: { status: 'clear', total: 0, capacity: 0, technical: 0, editorial: 0 }, source_funnel: [] }, usage: { runs: [] }, stories: [], liveFeed: { items: [] }, probes: [] });
@@ -220,6 +221,53 @@ test('active SDG checks silently retire legacy outages while keeping editorial a
   assert.deepEqual(state.outbox.map(event => event.id), ['site-alert']);
   assert.equal(state.incidents.run, undefined);
   assert.equal(state.incidents.main.active, true);
+});
+
+test('archive stories absent from the SDG feed never trigger a Pages recovery', () => {
+  const at = '2026-10-25T05:20:00.000Z';
+  const data = { ...fixture(),
+    stories: [{ story_id: 'archived', slug: 'archived', published: true, listed: true, published_at: openingAt }],
+    liveFeed: { items: [{ url: `https://wirkungsoekonomie.de/wirkungsticker/sdg/ausgabe/${openingId}/` }] },
+    editorialStatus: { available: true } };
+  const sdg = { status: 'active', due: [{ id: openingId, scheduledAt: openingAt, sha256: openingHash }] };
+  const sdgDelivery = { status: 'observed', bound: new Set([openingId]), latest: openingId };
+  const snapshot = { 'wirkungsticker.yml': [], 'deploy.yml': [], 'redaktionsworker.yml': [] };
+  const recover = ({ summary }) => planRecovery({ head: openingHash.slice(0, 40), snapshot, now: at,
+    pendingPublication: summary.pendingPublication });
+  const result = evaluateChecks({ ...data, sdg, sdgDelivery }, at);
+  assert.equal(result.summary.active, 1, 'archive inventory still counts the story');
+  assert.equal(result.summary.pendingPublication, 0);
+  assert.equal(result.checks.find(c => c.id === 'publication').ok, true);
+  assert.equal(result.checks.find(c => c.id === 'sdg-delivery').ok, true);
+  assert.deepEqual(recover(result), []);
+
+  const legacy = evaluateChecks({ ...data, sdg: { status: 'legacy' } }, at);
+  assert.equal(legacy.summary.pendingPublication, 1);
+  assert.equal(legacy.checks.find(c => c.id === 'publication').ok, false);
+  assert.equal(recover(legacy)[0].workflow, 'deploy.yml');
+
+  const invalid = evaluateChecks({ ...data, sdg: { status: 'invalid' } }, at);
+  assert.equal(invalid.checks.find(c => c.id === 'sdg-catalog').ok, false);
+  assert.equal(invalid.summary.pendingPublication, 0);
+  assert.deepEqual(recover(invalid), []);
+
+  snapshot['redaktionsworker.yml'].push({ status: 'completed', conclusion: 'failure', created_at: at });
+  assert.equal(recover(result)[0].workflow, 'redaktionsworker.yml', 'editorial recovery is independent');
+});
+
+test('feed access, SDG delivery and editorial receipts are independently checked in SDG mode', () => {
+  const at = '2026-10-25T05:20:00.000Z';
+  const sdg = { status: 'active', due: [{ id: openingId, scheduledAt: openingAt, sha256: openingHash }] };
+  const sdgDelivery = { status: 'observed', bound: new Set([openingId]), latest: openingId };
+  const check = (changes, id) => evaluateChecks({ ...fixture(), sdg, sdgDelivery, ...changes }, at)
+    .checks.find(item => item.id === id);
+  for (const liveFeed of [null, { items: null }]) {
+    assert.equal(check({ liveFeed }, 'publication').ok, false);
+    assert.equal(check({ liveFeed }, 'sdg-delivery').ok, true);
+  }
+  assert.equal(check({ sdgDelivery: { status: 'unavailable' } }, 'publication').ok, true);
+  assert.equal(check({ sdgDelivery: { status: 'unavailable' } }, 'sdg-delivery').ok, false);
+  assert.equal(check({ awaitingReceipt: 1, awaitingSince: openingAt }, 'freigabe-quittung').ok, false);
 });
 
 test('SDG monitor separates canonical and public delivery grace and accepts an empty issue', async () => {
