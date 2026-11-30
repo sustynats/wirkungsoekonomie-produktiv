@@ -4231,7 +4231,7 @@ const WirkungsraumLayer = (() => {
 
     const main = document.querySelector("main");
     if (main) {
-      const firstSection = main.querySelector(".section, .content-band, article");
+      const firstSection = main.querySelector(":scope > :is(.section, .content-band, article)");
       main.insertBefore(row, firstSection || main.firstChild);
       return { container: row, panelAfter: row };
     }
