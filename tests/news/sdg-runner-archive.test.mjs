@@ -9,7 +9,7 @@ import { EditionLedger } from '../../scripts/news/sdg/editions.mjs';
 import { registerSdgEdition } from '../../scripts/news/sdg/register-edition.mjs';
 import { SDG_PAGES_REPOSITORY, SDG_PAGES_RELEASE_PATH } from '../../scripts/news/sdg/pages-release.mjs';
 import { readSdgPublicNativeMetadata, reconcileRunnerSdgPagesDelivery } from '../../scripts/news/sdg/confirm-pages-delivery.mjs';
-import { reconcileSdgReceiptFromRunner } from '../../scripts/news/sdg/import-bridge-editions.mjs';
+import { reconcileSdgReceiptFromRunner, receiveSdgBridgeEditions } from '../../scripts/news/sdg/import-bridge-editions.mjs';
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
@@ -73,7 +73,7 @@ sys.stdout.buffer.write(buf.getvalue())
   const sdg = { reconcile: (cursor, archive) => reconcileRunnerSdgPagesDelivery({
     root, ledger, committed: cursor, evidenceDirectory: path.join(dir, 'receipts'),
   }, archive, options) };
-  return { archive, committed, ledger, edition, native, publicBytes, sdg };
+  return { root, archive, committed, ledger, edition, native, publicBytes, sdg };
 }
 
 test('the runner downloads just the requested ZIP and Oracle uses its own metadata and public bytes to acknowledge', async t => {
@@ -90,6 +90,53 @@ test('the runner downloads just the requested ZIP and Oracle uses its own metada
   assert.equal(downloads, 1);
   assert.equal(f.native.size, 0);
   assert.equal(f.publicBytes.size, 0);
+});
+
+test('a scheduled receipt waits for the import lane before reconciling once', async t => {
+  const f = fixture(t);
+  const calls = [];
+  let attempts = 0;
+  const result = await receiveSdgBridgeEditions({
+    root: f.root, run: '41:2',
+    laneWait: { async wait(ms) { calls.push(['wait', ms]); } },
+    connect: () => ({
+      store: {
+        acquire(_now, phase, { manualRunId }) {
+          calls.push(['acquire', phase, manualRunId]);
+          if (++attempts === 1) throw Error('BRIDGE_RUN_LOCKED');
+        },
+        release(success) { calls.push(['release', success]); },
+      },
+      sdg: {
+        reconcile(committed) {
+          calls.push(['reconcile', committed]);
+          return { status: 'current' };
+        },
+      },
+    }),
+  });
+  assert.deepEqual(result, { changed: false, count: 0 });
+  assert.deepEqual(calls, [
+    ['acquire', 'combined', '41:2'], ['wait', 5000], ['acquire', 'combined', '41:2'],
+    ['reconcile', f.committed], ['release', true],
+  ]);
+});
+
+test('a receipt with an uncertain acquisition does not repeat it or touch the SDG ledger', async t => {
+  const f = fixture(t);
+  let attempts = 0;
+  await assert.rejects(receiveSdgBridgeEditions({
+    root: f.root, run: '41:2',
+    laneWait: { async wait() { assert.fail('Only definite lock contention may wait'); } },
+    connect: () => ({
+      store: {
+        acquire() { attempts++; throw Error('BRIDGE_REMOTE_INVALID_RESPONSE'); },
+        release() { assert.fail('No lane was confirmed'); },
+      },
+      sdg: { reconcile() { assert.fail('The receipt needs an acquired lane'); } },
+    }),
+  }), /BRIDGE_REMOTE_INVALID_RESPONSE/);
+  assert.equal(attempts, 1);
 });
 
 test('Oracle rejects the wrong artifact ID and tampered ZIP without losing its checked metadata', async t => {

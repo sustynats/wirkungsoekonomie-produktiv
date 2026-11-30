@@ -109,7 +109,7 @@ export function publicationFlow(usage, report, now) {
   return { stalled, observed_runs: rows.length, observed_minutes: observedMinutes, publication_actions: actions, queue_completed: completions, capacity };
 }
 
-export function summarizeNews({ report, usage, stories, liveFeed, publicDelivery }, now) {
+export function summarizeNews({ report, usage, stories, liveFeed, publicDelivery, sdg }, now) {
   const today = berlinParts(now).date;
   const yesterday = new Date(Date.parse(`${today}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
   const rows = uniqueRuns(usage);
@@ -137,15 +137,20 @@ export function summarizeNews({ report, usage, stories, liveFeed, publicDelivery
     const caseFile = caseState.caseByStory.get(story.story_id);
     return !caseFile || caseFile.representative_id === story.story_id;
   });
-  const live = new Map((liveFeed?.items || []).map(item => [item.url, item.date_modified || item.date_published]));
-  const pendingPublication = active.filter(s => {
-    const modified = s.last_updated || s.published_at;
-    if (age(modified, now) < 45) return false;
-    const url = `https://wirkungsoekonomie.de/wirkungsticker/${s.slug}/`;
-    // The public feed deliberately keeps the source/event date. Comparing it
-    // with an MPD correction/import timestamp falsely flags delivered stories.
-    return !live.has(url) || Date.parse(live.get(url)) < Date.parse(feedDate(s));
-  });
+  let pendingPublication = 0;
+  // Only legacy publishing mode expects these stories in the feed. The SDG
+  // feed lists editions, while historical stories remain at their own URLs.
+  if (!sdg || sdg.status === 'legacy') {
+    const items = Array.isArray(liveFeed?.items) ? liveFeed.items : [];
+    const live = new Map(items.map(item => [item.url, item.date_modified || item.date_published]));
+    pendingPublication = active.filter(s => {
+      const modified = s.last_updated || s.published_at;
+      if (age(modified, now) < 45) return false;
+      const url = `https://wirkungsoekonomie.de/wirkungsticker/${s.slug}/`;
+      // The public feed keeps the source/event date, even after an MPD correction.
+      return !live.has(url) || Date.parse(live.get(url)) < Date.parse(feedDate(s));
+    }).length;
+  }
   const updatesToday = todayRuns.reduce((n, r) => n + Number(r.counts?.updated_stories || 0), 0);
   const newToday = published(today);
   const usdToday = costs(todayRuns);
@@ -198,7 +203,7 @@ export function summarizeNews({ report, usage, stories, liveFeed, publicDelivery
     missingCostRuns: monthRuns.filter(r => Number(r.counts?.ai_requests ?? r.counts?.ai_stories ?? 0) > 0 && !Number.isFinite(r.ai?.estimated_cost_usd)).length,
     runCompleted: report?.completed_at || null, runAgeMinutes: age(report?.completed_at, now),
     pendingCount: stories.filter(s => !merged(s) && (s.pending_update || (!s.published && s.listed !== false))).length,
-    pendingPublication: pendingPublication.length,
+    pendingPublication,
     sourceFailures: Number(report?.source_failures || 0),
     activeSources: (report?.source_health || []).filter(s => s.status === 'active').length,
     queue,
@@ -447,7 +452,13 @@ export function evaluateChecks(data, now) {
   const freshCoverage = age(summary.coverageAudit?.checked_at, now) >= 0 && age(summary.coverageAudit?.checked_at, now) <= 45;
   checks.push({ id: 'editorial-coverage', name: 'Redaktionelle Themenabdeckung', ok: !freshCoverage || !gaps.length, kind: 'editorial',
     reason: gaps.length ? `${gaps.length} Hinweise auf überfällige Themen-/Ereignislücken im beobachteten Quellenbestand. Nachprüfungen laufen in der bestehenden Queue; hohe Relevanz ersetzt keine Belege. Kein Nachweis eines KI-Ausfalls.` : 'Keine belegte überfällige Abdeckungslücke im aktuellen Beobachtungsausschnitt.', immediate: false });
-  checks.push({ id: 'publication', name: 'Veröffentlichung', ok: data.liveFeed !== null && summary.pendingPublication === 0, reason: data.liveFeed === null ? 'Live-Feed nicht lesbar.' : `${summary.pendingPublication} sichtbare Lagen oder Einzelakten seit über 45 Minuten nicht im Live-Feed.`, immediate: false });
+  const feedAvailable = Array.isArray(data.liveFeed?.items);
+  const legacyFeed = !data.sdg || data.sdg.status === 'legacy';
+  checks.push({ id: 'publication', name: legacyFeed ? 'Veröffentlichung' : 'Öffentlicher Ticker-Feed',
+    ok: feedAvailable && summary.pendingPublication === 0, immediate: false,
+    reason: !feedAvailable ? 'Live-Feed nicht lesbar.' : legacyFeed
+      ? `${summary.pendingPublication} sichtbare Lagen oder Einzelakten seit über 45 Minuten nicht im Live-Feed.`
+      : 'Ticker-Feed ist lesbar. SDG-Auslieferung und Redaktionsquittungen werden separat geprüft.' });
   const budgetBlocked = Boolean(data.report?.budget_blocked || data.report?.budget_stage >= 3 || data.report?.budget_policy?.status !== 'ok' || summary.usdMonth >= Number(data.report?.monthly_budget_usd));
   checks.push({ id: 'budget', name: 'KI-Monatsbudget', ok: !budgetBlocked, reason: budgetBlocked ? 'Monatslimit oder Wechselkurs-Sicherheitsgate hält neue KI-Anfragen an; die Warteschlange bleibt erhalten.' : 'innerhalb der technischen Budgetgrenze', immediate: false });
   if (bridgeMode) {

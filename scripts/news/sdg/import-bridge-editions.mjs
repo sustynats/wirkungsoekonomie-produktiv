@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { acquireLane } from '../bridge/acquire-lane.mjs';
 import { bridgeSession } from '../bridge/remote.mjs';
 import { writeRepositoryJson } from '../newsroom-store.mjs';
 import { writeSdgEditionCandidate } from './package-edition.mjs';
@@ -180,14 +181,16 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   }
 }
 
-export async function receiveSdgBridgeEditions({ root, run, connect = bridgeSession, downloadArchive }) {
+export async function receiveSdgBridgeEditions({ root, run, connect = bridgeSession, downloadArchive, laneWait }) {
   const active = loadSdgTickerPresentation(root);
   const { releases } = active ?? readSdgReleaseCatalog(root);
   if (!releases.length) return { changed: false, count: 0 };
   const committed = releases.at(-1);
 
   const { store, sdg } = connect();
-  await store.acquire(new Date().toISOString(), 'combined', { manualRunId: run });
+  // The editorial poll can temporarily own the same import lane.
+  await acquireLane(() => store.acquire(new Date().toISOString(), 'combined', { manualRunId: run }),
+    { retries: 24, ...laneWait });
   let success = false;
   try {
     try {

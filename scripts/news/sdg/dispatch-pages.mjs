@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { acquireLane } from '../bridge/acquire-lane.mjs';
 import { bridgeSession } from '../bridge/remote.mjs';
 import { loadSdgTickerPresentation } from './release-catalog.mjs';
 import { SDG_PAGES_REPOSITORY } from './pages-release.mjs';
@@ -26,18 +27,35 @@ function releaseIntent(root, runGit) {
   return { sourceCommit, committed: { edition_id, sha256: editionHash, catalog_sha256: catalog.sha256 } };
 }
 
+export async function reserveSdgPagesDispatch(committed, sourceCommit, mainMatches, {
+  connect = bridgeSession, laneWait,
+} = {}) {
+  const { store, sdg } = connect();
+  await acquireLane(() => store.acquire(new Date().toISOString(), 'combined'),
+    { retries: 24, ...laneWait });
+  let safe = false;
+  try {
+    // The branch can move during acquisition, including transport backoff.
+    if (!mainMatches()) return { status: 'main_moved' };
+    const ticket = await sdg.reserveDispatch(committed, sourceCommit);
+    safe = true;
+    return ticket;
+  } finally { await store.release(safe); }
+}
+
 export async function dispatchSdgPagesRelease({
-  root, withReservation, send, runGit = args => execFileSync('git', args, {
+  root, withReservation = reserveSdgPagesDispatch, send, runGit = args => execFileSync('git', args, {
     cwd: root, timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'],
   }),
 }) {
   const intent = releaseIntent(root, runGit);
   if (!intent) return { status: 'no_committed_sdg_dispatch' };
   const { committed, sourceCommit } = intent;
-  const upstream = runGit(['ls-remote', '--exit-code', 'origin', 'refs/heads/main']).toString().trim();
-  if (upstream !== `${sourceCommit}\trefs/heads/main`) return { status: 'main_moved' };
-  const ticket = await withReservation(committed, sourceCommit);
-  if (ticket?.status === 'already_confirmed' || ticket?.status === 'dispatch_held') return ticket;
+  const mainMatches = () => runGit(['ls-remote', '--exit-code', 'origin', 'refs/heads/main']).toString().trim() ===
+    `${sourceCommit}\trefs/heads/main`;
+  if (!mainMatches()) return { status: 'main_moved' };
+  const ticket = await withReservation(committed, sourceCommit, mainMatches);
+  if (['already_confirmed', 'dispatch_held', 'main_moved'].includes(ticket?.status)) return ticket;
   if (ticket?.status !== 'reserved') throw Error('SDG_PAGES_DISPATCH_RESERVATION_REQUIRED');
   // A failed or lost request is ambiguous. The existing publisher may finish,
   // so the reservation must outlive the runner and cannot be replayed.
@@ -51,16 +69,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   }
   const result = await dispatchSdgPagesRelease({
     root: process.cwd(),
-    async withReservation(committed, sourceCommit) {
-      const { store, sdg } = bridgeSession();
-      await store.acquire(new Date().toISOString(), 'combined');
-      let safe = false;
-      try {
-        const ticket = await sdg.reserveDispatch(committed, sourceCommit);
-        safe = true;
-        return ticket;
-      } finally { await store.release(safe); }
-    },
     send(commit, catalogHash) {
       try {
         execFileSync('gh', ['workflow','run','deploy.yml','--repo',SDG_PAGES_REPOSITORY,'--ref','main',

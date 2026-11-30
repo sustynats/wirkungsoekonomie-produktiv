@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { hash } from '../../scripts/news/bridge/contract.mjs';
-import { dispatchSdgPagesRelease } from '../../scripts/news/sdg/dispatch-pages.mjs';
+import { dispatchSdgPagesRelease, reserveSdgPagesDispatch } from '../../scripts/news/sdg/dispatch-pages.mjs';
 import { EditionLedger } from '../../scripts/news/sdg/editions.mjs';
 import { writeSdgEditionCandidate } from '../../scripts/news/sdg/package-edition.mjs';
 
@@ -48,13 +48,21 @@ function fixture(t) {
   return { root, database, releases, catalogFile, catalogHash, head, git, runGit };
 }
 
-test('a committed SDG catalog survives a lost runner before dispatch and never replays an ambiguous POST', async t => {
+test('the SDG dispatch waits for the lane and never replays an ambiguous POST', async t => {
   const setup = fixture(t);
   const { root, runGit, database, releases, catalogHash, head } = setup;
   let sends = 0;
-  const options = {
-    root, runGit,
-    withReservation(committed, sourceCommit) {
+  let attempts = 0;
+  const waits = [], released = [];
+  const store = {
+    acquire(_now, phase) {
+      assert.equal(phase, 'combined');
+      if (++attempts === 1) throw Error('BRIDGE_RUN_LOCKED');
+    },
+    release(success) { released.push(success); },
+  };
+  const sdg = {
+    reserveDispatch(committed, sourceCommit) {
       assert.deepEqual(committed, { ...releases[1], catalog_sha256: catalogHash });
       assert.equal(sourceCommit, head);
       const ledger = new EditionLedger(database);
@@ -62,6 +70,15 @@ test('a committed SDG catalog survives a lost runner before dispatch and never r
         return ledger.reservePagesDispatch({ editionId: committed.edition_id, editionHash: committed.sha256,
           catalogHash: committed.catalog_sha256, sourceCommit, runOwner: '42:1', reservedAt: '2026-11-24T11:10:00.000Z' });
       } finally { ledger.close(); }
+    },
+  };
+  const options = {
+    root, runGit,
+    withReservation(committed, sourceCommit, mainMatches) {
+      return reserveSdgPagesDispatch(committed, sourceCommit, mainMatches, {
+        connect: () => ({ store, sdg }),
+        laneWait: { async wait(ms) { waits.push(ms); } },
+      });
     },
     send(sourceCommit, expectedCatalogHash) {
       assert.equal(sourceCommit, head);
@@ -72,7 +89,63 @@ test('a committed SDG catalog survives a lost runner before dispatch and never r
   };
   await assert.rejects(dispatchSdgPagesRelease(options), /response lost/);
   assert.deepEqual(await dispatchSdgPagesRelease(options), { status: 'dispatch_held' });
+  assert.equal(attempts, 3);
+  assert.deepEqual(waits, [5000]);
+  assert.deepEqual(released, [true, true]);
   assert.equal(sends, 1);
+});
+
+test('a main branch move during the first acquisition prevents reservation and dispatch', async t => {
+  const { root, runGit } = fixture(t);
+  let attempts = 0;
+  let isMainMoved = false;
+  const released = [];
+  const options = {
+    root,
+    runGit: args => isMainMoved && args[0] === 'ls-remote'
+      ? Buffer.from(`${'f'.repeat(40)}\trefs/heads/main\n`) : runGit(args),
+    withReservation(committed, sourceCommit, mainMatches) {
+      return reserveSdgPagesDispatch(committed, sourceCommit, mainMatches, {
+        connect: () => ({
+          store: {
+            acquire() { attempts++; isMainMoved = true; },
+            release(success) { released.push(success); },
+          },
+          sdg: { reserveDispatch() { assert.fail('The stale commit must not be reserved'); } },
+        }),
+        laneWait: { async wait() { assert.fail('The outer acquisition must not retry'); } },
+      });
+    },
+    send: () => assert.fail('The stale commit must not be dispatched'),
+  };
+  assert.deepEqual(await dispatchSdgPagesRelease(options), { status: 'main_moved' });
+  assert.equal(attempts, 1);
+  assert.deepEqual(released, [false]);
+});
+
+test('persistent lock contention fails before reservation or Pages dispatch', async t => {
+  const { root, runGit } = fixture(t);
+  const waits = [];
+  let attempts = 0;
+  await assert.rejects(dispatchSdgPagesRelease({
+    root, runGit,
+    withReservation(committed, sourceCommit, mainMatches) {
+      return reserveSdgPagesDispatch(committed, sourceCommit, mainMatches, {
+        connect: () => ({
+          store: {
+            acquire() { attempts++; throw Error('BRIDGE_RUN_LOCKED'); },
+            release() { assert.fail('No lane was acquired'); },
+          },
+          sdg: { reserveDispatch() { assert.fail('No lane was acquired'); } },
+        }),
+        laneWait: { async wait(ms) { waits.push(ms); } },
+      });
+    },
+    send: () => assert.fail('No reservation was possible'),
+  }), /BRIDGE_RUN_LOCKED/);
+  assert.equal(attempts, 25);
+  assert.equal(waits.length, 24);
+  assert.equal(waits.reduce((sum, ms) => sum + ms, 0), 120000);
 });
 
 test('a moved main, altered catalog or later editorial commit never reserves the old automatic dispatch', async t => {
