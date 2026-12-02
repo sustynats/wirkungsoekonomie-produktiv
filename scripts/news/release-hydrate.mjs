@@ -16,7 +16,13 @@ export async function downloadHydrationPart(url, maxBytes, {run = exec} = {}) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     try { return (await run(spec.command, spec.args, {...spec.options, encoding: 'buffer'})).stdout; }
     catch (error) {
-      if (spec.private) throw privateReleaseDownloadError(error);
+      if (spec.private) {
+        const diagnostic = privateReleaseDownloadError(error);
+        // Retry the same pinned read once after a confirmed upstream 502.
+        if (attempt !== 1 || diagnostic.category !== 'HTTP_502') throw diagnostic;
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        continue;
+      }
       const stderr = String(error.stderr || '').trim();
       failure = error;
       // A completed curl process can identify an interrupted GET. Do not
