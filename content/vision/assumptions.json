@@ -1,0 +1,49 @@
+{
+  "version": "0.1.0",
+  "baseYear": 2025,
+  "endYear": 2040,
+  "parameters": {
+    "productivity": ["Exogenes Produktivitätswachstum", "% pro Jahr", 0, 0.8, 1.6, "Gemeinsame Vergleichsannahme. Arbeitsvolumen und Produktivität bestimmen das reale BIP.", "Arbeitsvolumen"],
+    "population": ["Bevölkerungsveränderung", "% pro Jahr", -0.5, -0.15, 0.25, "Stilisierter Pfad im Kontext der 16. Bevölkerungsvorausberechnung. Keine Wiedergabe einer amtlichen Variante.", "Anspruchszahl und Erwerbstätigkeit"],
+    "participation": ["Erwerbstätigkeit je Einwohner", "% Änderung pro Jahr", -0.7, -0.25, 0.25, "Nähert Demografie, Erwerbsbeteiligung und Beschäftigung gemeinsam an. Keine gesonderte Arbeitsmarktprognose.", "Bevölkerung"],
+    "inflation": ["Gemeinsamer Preisauftrieb", "% pro Jahr", 1, 2, 4, "Ein Preisindex übersetzt Modellwerte in nominale Euro. Kein differenziertes Preisniveau nach Gütern.", "Kapazitäten"],
+    "interest": ["Effektiver Zins auf den Schuldenbestand", "% pro Jahr", 1, 2.2, 5, "Glatter Übergang vom beobachteten Durchschnittszins. Keine Laufzeitenstruktur.", "Nominaler Schuldenbestand des Vorjahres"],
+    "agePressure": ["Zusätzliche reale Dynamik der Sozialleistungen", "% pro Jahr", 0, 0.35, 1, "Stilisierter Mehraufwand für Alterung oberhalb der BIP-Dynamik.", "Sozialleistungen"],
+    "capacity": ["Reale jährliche Kapazität für Zusatzinvestitionen", "Mrd. € von 2025", 8, 22, 38, "Grobe Grenze für zusätzliche Planung, Bau, Personal und Material in Summe.", "Investitionsbedarf"],
+    "discount": ["Realer Diskontsatz", "% pro Jahr", 0, 2, 5, "Sensitivität für fiskalische Zahlungsströme, keine Wohlfahrtsdiskontierung.", "Reale Nettokosten zum Jahr 2025"],
+    "automation": ["Zusätzlicher Brutto-Produktivitätseffekt der Automatisierung", "% pro Jahr bei Vollausbau", 0, 0.35, 0.8, "Szenario, abzüglich eigenständig modellierter Investitionskosten. Mögliches Potenzial.", "Zeitpfad, Wirtschaftsleistung"],
+    "hours": ["Änderung der Stunden je Erwerbstätigen", "% bis 2040", -8, -3, 0, "Frei gewählte Arbeitszeitreaktion. Trifft auf Beschäftigungspfad.", "Erwerbstätigkeit"],
+    "investment": ["Gewünschte zusätzliche Investition", "Mrd. € pro Jahr von 2025", 0, 25, 48, "Zusätzliche reale Nachfrage für Gebäude, Energie, Digitalisierung, Bildung und Prävention. Kapazität begrenzt Umsetzung.", "Kapazität, Staat und Unternehmen"],
+    "taxRate": ["Produktwirkungssteuer, Beispieltarif", "% der gesonderten Bemessungsgrundlage", 0, 8, 12, "Hypothetischer Beispieltarif. Der Simulator kennt keine Zuordnung aus einer Wirkungsklasse.", "Bemessungsgrundlage"],
+    "taxBase": ["Erfasster repräsentativer Markt", "Mrd. € Nettoumsatz von 2025", 0, 85, 145, "Stilisierter Warenkorb mit einem Gegenstand. Seine separate Bemessungsgrundlage ist modellhaft proportional. Kein amtlich ermittelter Steuerbestand.", "BIP, Absatz"],
+    "erosion": ["Jährlicher Rückgang erfasster Belastungen", "% pro Jahr", 0, 3, 7, "Modelliert Umstieg und Minderung der belasteten Bemessungsgrundlage zusätzlich zur Preisreaktion.", "Steueraufkommen"],
+    "passThrough": ["Weitergabe der Produktwirkungssteuer", "%", 20, 75, 100, "Der übrige Teil mindert den Deckungsbeitrag des Verkäufers. Kein Schätzwert.", "Preis, Absatz und Umsatzsteuer"],
+    "elasticity": ["Betrag der Preiselastizität", "dimensionslos", 0, 0.8, 2, "Konstante Eigenpreiselastizität für einen stilisierten Markt. Substitution außerhalb des Markts bleibt offen.", "Bruttopreis und Absatz"],
+    "relief": ["Transfer an Verbraucher", "% des Produktwirkungssteueraufkommens", 0, 20, 35, "Separater staatlicher Transfer. Die Rechts- und Verteilungswirkung hängt vom Instrument ab.", "Steueraufkommen und öffentliche Ausgaben"],
+    "fundShare": ["Zuweisung an den Wirkungsfonds", "% des Produktsteueraufkommens nach Entlastung", 0, 35, 65, "Die Zuweisung wird im Staatshaushalt als Ausgabe erfasst.", "Aufkommen und Entlastung"],
+    "machineShare": ["Maschinenwertschöpfungsbeitrag auf verteilbaren Mehrertrag", "%", 0, 10, 20, "Szenariomodul, nach privaten Investitionskosten. Verbindung zwischen Unternehmenssaldo und Fonds. Rechtsgrundlage offen.", "Produktivität und private Transformationsinvestitionen"],
+    "program": ["Gewünschte Grunddividende", "€ pro Person und Monat von 2025", 0, 25, 100, "Reine Zielgröße. Die tatsächliche Ausschüttung ist auf den verfügbaren Fondsbestand begrenzt.", "Anzahl Anspruchsberechtigter, Verwaltung, Boni"],
+    "payoutCoverage": ["Anspruchsberechtigte", "% der Bevölkerung", 10, 100, 100, "Variiert die Reichweite des Modelltransfers. Ein konkretes Anspruchsrecht ist offen.", "Bevölkerung"],
+    "cashSavings": ["Maximale realisierbare Präventionsentlastung", "Mrd. € pro Jahr von 2025", 0, 1.5, 5, "Vermeidbare Kassenkosten sind eine unvalidierte Annahme. Ansatz erst nach Verzögerung und gemessen an umgesetzten Investitionen.", "Sozialversicherung und Präventionsbeginn"],
+    "lag": ["Wartezeit vor Präventionsergebnis", "Jahre", 2, 5, 9, "Zeitverzögerung zwischen Ausgaben und Einsparung.", "Investitionszeitpfad"],
+    "importReduction": ["Zusätzliche Minderung der Strom-Nettoimporte", "% bis 2040", 0, 15, 40, "Physische Sensitivität, kein Dispatch-Modell und keine Umrechnung in Budgeteinnahmen.", "Investitionsgrad"],
+    "emissionsReduction": ["Zusätzliche territoriale Emissionsminderung", "% bis 2040", 0, 12, 35, "Physische Sensitivität gegenüber glattem Referenzpfad. Verbrauchsbezogene THG-Wirkung und Attribution bleiben offen.", "Investitionsgrad"],
+    "annualCarbon": ["Exogener Rückgang der territorialen Emissionen", "% pro Jahr", 0, 2, 4, "Gemeinsamer stilisierter Pfad. Amtliche Projektionen dienen als externer Vergleich.", "UBA-Inventar, nicht als Landnutzungssaldo"]
+  },
+  "scenarios": {
+    "referenz": {"label":"Referenz", "values":{"automation":0,"hours":0,"investment":0,"taxRate":0,"program":0,"cashSavings":0,"importReduction":0,"emissionsReduction":0}},
+    "vorsichtig": {"label":"Vorsichtig", "values":{"automation":0.12,"hours":-1,"investment":10,"taxRate":4,"taxBase":45,"fundShare":25,"machineShare":5,"program":10,"cashSavings":0.5,"lag":7,"importReduction":5,"emissionsReduction":6}},
+    "mittel": {"label":"Mittlerer Umbau", "values":{}},
+    "ambitioniert": {"label":"Ambitioniert", "values":{"automation":0.65,"hours":-6,"investment":48,"taxRate":12,"taxBase":145,"fundShare":55,"machineShare":16,"program":60,"cashSavings":4,"lag":5,"importReduction":40,"emissionsReduction":35}},
+    "stress": {"label":"Stress", "values":{"productivity":0.25,"participation":-0.65,"interest":4,"agePressure":0.85,"capacity":12,"automation":0.08,"hours":-3,"investment":45,"taxRate":7,"taxBase":45,"passThrough":95,"elasticity":1.8,"cashSavings":0.2,"lag":9,"importReduction":5,"emissionsReduction":5}}
+  },
+  "fixed": {
+    "rolloutYears": 10,
+    "publicInvestmentShare": 0.5,
+    "fundAdministrationShare": 0.06,
+    "bonusShare": 0.12,
+    "capacityInflationFactor": 0.35,
+    "wageShareAutomation": 0.5,
+    "priceBasisVatRate": 0.19
+  }
+}
