@@ -555,7 +555,7 @@ for (const term of JSON.parse(fs.readFileSync(path.join(root, "content/glossary/
 for (const term of JSON.parse(fs.readFileSync(path.join(root, "content/glossary/imports/model-and-controlling-2026-09-06.json"), "utf8")).terms) canonicalTermOverrides.set(term.termId, term);
 
 // Current web clarification wins over historical import snapshots and older overrides.
-for (const file of ["iooi-wirkpfad-clarification-2026-09-30.json", "guide-v1.8-corrections-2026-11-14.json"]) {
+for (const file of ["iooi-wirkpfad-clarification-2026-09-30.json", "guide-v1.8-corrections-2026-11-14.json", "einkommensrevision-2026-12-02.json"]) {
   for (const term of JSON.parse(fs.readFileSync(path.join(root, "content/glossary/imports", file), "utf8")).terms) {
     canonicalTermOverrides.set(term.termId, { ...canonicalTermOverrides.get(term.termId), ...term });
   }

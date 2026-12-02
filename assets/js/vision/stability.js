@@ -1,13 +1,15 @@
+import { annualPayout, monthlyFromBudget } from "../woek-income-revision.js";
+
 // Inputs are in one real price basis. Only secured incremental funds may
 // cover incremental obligations. Unmodelled positions remain open.
 export function financingBridge({ eligible, monthlyTarget, bonus = 0, additionalBenefits = 0, transition = 0,
-  opening = 0, replaceable = 0, netTax = 0, machine = 0, distributions = 0, cashSavings = 0 }) {
-  const target = eligible * monthlyTarget * 12;
+  opening = 0, replaceable = 0, netTax = 0, machine = 0, distributions = 0, cashSavings = 0, children = 0, childMonthly = 0 }) {
+  const target = annualPayout({adults:eligible,children,adultMonthly:monthlyTarget,childMonthly});
   const extraCosts = bonus + additionalBenefits + transition;
   const secured = opening + replaceable + netTax + machine + distributions + cashSavings;
   const capacity = Math.max(0, secured - extraCosts);
   const paid = Math.min(capacity, target);
-  return { target, extraCosts, secured, paid, ceiling: eligible ? capacity / eligible / 12 : 0,
+  return { target, extraCosts, secured, paid, ceiling: monthlyFromBudget({annualNet:capacity,adults:eligible,children,childRatio:monthlyTarget ? childMonthly/monthlyTarget : 0}) ?? 0,
     gap: Math.max(0, target + extraCosts - secured), otherGap: Math.max(0, extraCosts - secured) };
 }
 

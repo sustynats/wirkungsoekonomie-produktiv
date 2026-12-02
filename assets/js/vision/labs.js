@@ -55,7 +55,7 @@ export const labs = {
   },
   finanzierungsbruecke: {
     title:"Grunddividende rückwärts finanzieren",
-    intro:"Die Zielrechnung beginnt bei 2.000 Euro. Jede Quelle ist als tatsächlich gesicherter jährlicher Nettozufluss zu belegen. Bestehende Ansprüche, nicht liquiditätswirksame Nutzen sowie bereits gebuchte Fondsmittel können die Lücke nicht schließen.",
+    intro:"Die Rechnung startet mit dem historischen Vergleich von 2.000 Euro. Der Betrag ist frei wählbar. Jede Quelle ist als tatsächlich gesicherter jährlicher Nettozufluss zu belegen. Bestehende Ansprüche, nicht liquiditätswirksame Nutzen sowie bereits gebuchte Fondsmittel können die Lücke nicht schließen.",
     fields:{
       eligible:count("Anspruchspersonen",83500000,1,100000000), monthlyTarget:eur("Realer Monatsbetrag je Person",2000,0,5000),
       bonus:count("Wirkungsboni",0,0,3500,"Mrd. €"), additionalBenefits:count("Zusätzlich verbleibende oder neue Leistungen",0,0,3500,"Mrd. €"),
