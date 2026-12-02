@@ -176,6 +176,11 @@ test("publishable routes, source anchors, canonical URLs and exports",()=>{
   }
   assert.match(fs.readFileSync("index.html","utf8"),/href="\/vision\/">Vision 2040 erleben/);
   assert.match(fs.readFileSync("blog/zwei-t-shirts-true-cost-wirkungssteuer.html","utf8"),/data-vision-tax-note/);
+  for (const file of ["erleben/wirkungsrenten-rechner/index.html","fuer/rente.html","wirkungsfelder/rente-soziale-sicherung/lebenswirkungs-faktor/index.html"]) {
+    const historical=fs.readFileSync(file,"utf8");
+    assert.equal([...historical.matchAll(/data-vision-pension-note/g)].length,1);
+    assert.match(historical,/href="\/vision\/simulator\/#rente"/);
+  }
   const csv=fs.readFileSync("vision/szenarien.csv","utf8");
   assert.equal(csv.trim().split("\n").length,81);
   assert.equal(new Set(Object.values(data).map(row=>row.id)).size,Object.keys(data).length);
