@@ -11,13 +11,16 @@ for (const [route,role] of audit) {
   const url = new URL(route.endsWith("/") ? route+"index.html" : route,root);
   if (!fs.existsSync(url)) continue;
   const before = fs.readFileSync(url,"utf8");
-  if (before.includes("data-vision-tax-note")) continue;
+  const journal = route.startsWith("blog/");
+  if (!journal && before.includes("data-vision-tax-note")) continue;
   const type = role === "Themenportal" ? "Die verlinkten älteren Produktsteuerkonzepte dokumentieren die Entwicklung der WÖk."
     : role === "Referenzentwurf WStG 3.0" ? "Der Entwurf von 2026 dokumentiert auch eine damals diskutierte langfristige EU-Option. Die Vision verwendet den eigenständigen Produktsteuerpfad."
     : "Diese Fassung dokumentiert einen früheren Entwicklungsstand.";
   const notice = `<aside class="section" data-vision-tax-note aria-label="Standhinweis zur Produktwirkungssteuer"><div class="callout"><p><strong>Wirkungssteuer in Vision 2040</strong></p><p>${type} ${intro}</p><p>${currentLink}</p></div></aside>`;
-  const after = route.startsWith("blog/")
-    ? before.replace(/(<section class="article-page"><div class="article-body">)/i,"$1"+notice)
+  // A dated Journal PDF uses <main> as its source. The online edition notice
+  // is publication context and sits before the original, versioned article.
+  const after = journal
+    ? before.replace(/<aside class="section" data-vision-tax-note[\s\S]*?<\/aside>/i,"").replace(/<main\b/i,notice+"<main")
     : before.replace(/(<\/h1>[\s\S]*?<\/section>)/i,"$1"+notice);
   if (before !== after) fs.writeFileSync(url,after);
 }
