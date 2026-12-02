@@ -1,0 +1,52 @@
+{
+  "edition": "2026.12.1",
+  "status": "Fachliche Neuausrichtung mit prüfbarem, noch nicht vollständig kalibriertem Rechenstand",
+  "priceYear": 2025,
+  "demography": {
+    "date": "2025-01-01",
+    "adults": 69602098,
+    "children": 13975042,
+    "childBands": {"0–5":4491670,"6–13":6349195,"14–17":3134177},
+    "source": "population"
+  },
+  "variants": [
+    {"id":"historisch","label":"Historisches Buchszenario","adult":2000,"child":2000},
+    {"id":"a","label":"Staffelung A","adult":2000,"child":1000},
+    {"id":"b","label":"Staffelung B","adult":1500,"child":750},
+    {"id":"c","label":"Staffelung C","adult":1200,"child":600},
+    {"id":"d","label":"Staffelung D","adult":1000,"child":500}
+  ],
+  "householdTypes": [
+    {"id":"single","label":"Eine alleinlebende Person","publishedTotal":1918,"amounts":[254,60,817,77,61,195,108,149,9,113,5,69]},
+    {"id":"singleParent","label":"Alleinerziehender Haushalt","publishedTotal":2594,"amounts":[416,118,1031,95,47,243,126,216,40,141,5,115]},
+    {"id":"couple","label":"Paar ohne minderjährige Kinder","publishedTotal":3523,"amounts":[495,116,1278,172,156,424,149,321,13,266,7,126]},
+    {"id":"family","label":"Paar mit minderjährigen Kindern","publishedTotal":4305,"amounts":[658,190,1493,205,90,536,179,385,82,318,7,162]}
+  ],
+  "basket": [
+    ["food","Lebensmittel, Getränke, Tabak",116.7,121.9],
+    ["clothes","Kleidung und Schuhe",106.1,110.2],
+    ["home","Wohnen, Energie und Instandhaltung",114.5,117.5],
+    ["household","Haushaltsgegenstände",117.6,118],
+    ["health","Gesundheit",104.9,110.8],
+    ["transport","Mobilität",123.6,127.1],
+    ["communication","Information und Kommunikation",99.8,98.4],
+    ["culture","Freizeit und Kultur",114,117.6],
+    ["education","Bildungsausgaben",108.9,119.8],
+    ["restaurants","Gastronomie und Beherbergung",119.5,131.7],
+    ["insurance","Versicherungs- und Finanzdienstleistungen",116.7,121.9],
+    ["other","Sonstige Waren und Dienstleistungen",113,127]
+  ],
+  "sectors": {
+    "household":"Haushalte","firms":"Nichtfinanzielle Unternehmen","finance":"Finanzunternehmen","state":"Staat",
+    "insurance":"Sozialversicherungen","fund":"Wirkungsfonds","foreign":"Ausland"
+  },
+  "sources": {
+    "population":{"name":"Eurostat demo_pjan: Bevölkerung nach Einzelalter am 1. Januar 2025, Deutschland","url":"https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?lang=de&freq=A&unit=NR&sex=T&geo=DE&time=2025"},
+    "basket":{"name":"Destatis EVS 2023: private Konsumausgaben nach Haushaltstyp","url":"https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Einkommen-Konsum-Lebensbedingungen/Konsumausgaben-Lebenshaltungskosten/Tabellen/privater-konsum-haushaltstyp-evs.html"},
+    "prices":{"name":"Destatis: Jahresdurchschnitte des Verbraucherpreisindex, Gesamtindex und Abteilungen, 2023 und 2025","url":"https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Tabellen/Verbraucherpreise-12Kategorien.html"},
+    "constitutional":{"name":"Bundesverfassungsgericht: Gewährleistung des menschenwürdigen Existenzminimums, 1 BvL 1/09 u. a.","url":"https://www.bundesverfassungsgericht.de/SharedDocs/Entscheidungen/DE/2010/02/ls20100209_1bvl000109.html"},
+    "comparison":{"name":"Bernhard et al. (2025): Basic Income and Labor Supply, DIW Discussion Paper 2123","url":"https://www.diw.de/documents/publikationen/73/diw_01.c.960424.de/dp2123.pdf#page=3"},
+    "book":{"name":"Buch, Kapitel 57, historische Betragsdefinition und Finanzierung","url":"/referenz/kapitel-057-wirkungseinkommen/#woek-main-2026-k057-s003"},
+    "vision":{"name":"Vision 2040: veröffentlichte Modellbasis v0.2.0 mit fünf Jahrespfaden","url":"/vision/szenarien.csv"}
+  }
+}

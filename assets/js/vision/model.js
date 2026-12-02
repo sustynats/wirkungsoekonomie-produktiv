@@ -1,3 +1,4 @@
+import { annualPayout, monthlyFromBudget } from "../woek-income-revision.js";
 import { capacityPressure, financingBridge } from "./stability.js";
 
 const roundMoney = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
@@ -32,11 +33,11 @@ export function fundBudget({ opening = 0, receipts, admin, bonus, reserves = 0, 
   const available = opening + receipts;
   const obligations = admin + bonus + reserves;
   const distributable = Math.max(0, available - obligations);
-  const requested = eligible * monthlyTarget * 12;
+  const requested = annualPayout({adults:eligible,children:0,adultMonthly:monthlyTarget,childMonthly:0});
   const paid = Math.min(requested, distributable);
   const coverageGap = Math.max(0, obligations - available);
-  return { available, obligations, requested, paid, monthly: eligible ? paid / eligible / 12 : 0,
-    ceiling: eligible ? distributable / eligible / 12 : 0, coverageGap, gap: requested - paid + coverageGap,
+  return { available, obligations, requested, paid, monthly: monthlyFromBudget({annualNet:paid,adults:eligible}) ?? 0,
+    ceiling: monthlyFromBudget({annualNet:distributable,adults:eligible}) ?? 0, coverageGap, gap: requested - paid + coverageGap,
     closing: Math.max(0, available - obligations - paid) };
 }
 
