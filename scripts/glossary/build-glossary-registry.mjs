@@ -37,6 +37,7 @@ const supplementSources = [
   path.join(root, "content/glossary/imports/gesamtstudie-wirkungsdilemmata-kooperation-sdgplus-crosslinks.json"),
   path.join(root, "content/glossary/imports/begriffsleitfaden-v1.5.json"),
   path.join(root, "content/glossary/imports/innovationsdividende-v1.json"),
+  path.join(root, "content/glossary/imports/markteinkommen-2026-12-02.json"),
 ];
 const out = path.join(root, "public/data/glossary.terms.json");
 const modelOut = path.join(root, "assets/data/glossary-model.json");

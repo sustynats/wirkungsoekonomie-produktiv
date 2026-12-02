@@ -56,11 +56,26 @@ test("need, financing, supply and unconfirmed feedback remain distinct",()=>{
   close(low.monthly,.5);
 });
 
+test("statutory comparison and older workpapers do not supply automatic funding",()=>{
+  const example=data.worksheetExample;
+  assert.equal(example.childBands.reduce((total,row)=>total+row.people,0),data.demography.children);
+  close((example.adultMonthly*data.demography.adults+example.childBands.reduce((total,row)=>total+row.people*row.monthly,0))*12/1e9,120);
+  assert.equal(data.publicBenchmarks.socialBudget.rows.find(([id])=>id==="0")[2],1430950);
+  const [balance,simple]=data.historicalWorkpapers;
+  assert.equal(balance.sourcesBillions.reduce((total,[,amount])=>total+amount,0),1170);
+  assert.equal(balance.proposedBasicBillions+balance.proposedBonusBillions[0]+balance.illustratedAdminBillions-balance.claimedInflowBillions,70);
+  assert.equal(simple.annual,720e9);
+  close(monthlyFromBudget({annualNet:simple.exampleExtraFundingBillions*1e9,adults:simple.quantity}),1000/6);
+});
+
 test("revision, current book, calculator and training entry use the same release",()=>{
   const reference=fs.readFileSync("referenz/einkommensrevision/index.html","utf8");
   assert.match(reference,/data-income-finance/);
   assert.match(reference,/data-income-needs/);
   assert.match(reference,/Historisches Buchszenario/);
+  const manualGenerator=fs.readFileSync("tools/generate_fuer_pages.py","utf8");
+  assert.doesNotMatch(manualGenerator,/income-dividend|pension-factor|Wirkungsfaktor/);
+  assert.match(fs.readFileSync("fuer/rente.html","utf8"),/vision\/simulator\/#rente/);
   const ids = [...reference.matchAll(/\bid="(revision-[^"]+)"/g)].map(([,id])=>id);
   assert.equal(new Set(ids).size,ids.length);
   assert.match(fs.readFileSync("referenz/kapitel-057-wirkungseinkommen/index.html","utf8"),/einkommensrevision-2026:start/);

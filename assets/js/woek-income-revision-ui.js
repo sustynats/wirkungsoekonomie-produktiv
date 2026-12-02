@@ -56,7 +56,7 @@ state.then(model=>{
     attach(finance,out,values=>{
       const n = key=>Number(values.get(key));
       const scenario=model.scenarios[values.get("scenario")];
-      const year=scenario.years.at(-1);
+      const year=scenario.years.find(result=>result.year===n("year"));
       const extras = new Set(["westg-extra-net","social-replacement-net","capital-net","additional-cash-savings","transition","bound-reserves"]);
       const inputKeys = {"westg-extra-net":"incomeTax","social-replacement-net":"socialReplacement","capital-net":"netReturns",
         "additional-cash-savings":"cashSavings","transition":"transition","bound-reserves":"reserve"};
@@ -74,7 +74,7 @@ state.then(model=>{
       const affordableAndCovered=ceiling===null?null:Math.min(funded,ceiling);
       out.replaceChildren(node("h3","Bedarf, Geld und Versorgung getrennt"),
         resultTable([
-          ["Älterer Pilotwert 2040 je Person und Monat",money(year.historicalPayout)],
+          [`Älterer Pilotwert ${year.year} je Person und Monat`,money(year.historicalPayout)],
           ["Wiederkehrende Mittel nach Verpflichtungen",bn(ledger.recurringNet)],
           ["Erwachsenenbetrag aus den verfügbaren Mitteln",money(funded)],
           ["Entsprechender Kinderbetrag",money(funded*childRatio)],
@@ -84,7 +84,7 @@ state.then(model=>{
           ["Bei gesicherten Mitteln und getesteter Versorgung erreichbar",money(affordableAndCovered)],
           ["Bedingter Betrag mit angenommenen Rückflüssen",money(feedback.monthly)]
         ]),
-        node("p","Die Rückrechnung verwendet die amtliche Vergleichspopulation von Januar 2025. Der Pilotwert verwendet die veröffentlichte Bevölkerungsannahme für 2040. Die angebotene Kapazitätsprüfung umfasst jeweils einen Bereich und sagt keine Inflationsrate voraus."),
+        node("p","Die Rückrechnung verwendet die amtliche Vergleichspopulation von Januar 2025. Der Pilotwert verwendet die frühere Bevölkerungsannahme für das gewählte Jahr. Die angebotene Kapazitätsprüfung umfasst jeweils einen Bereich und sagt keine Inflationsrate voraus."),
         node("p","Zusätzlich eingegebene Mittel und Rückflüsse gelten als Annahmen. Den rechtlichen Anspruch oder den notwendigen Bedarf bestimmt diese Rechnung nicht."));
     });
   }

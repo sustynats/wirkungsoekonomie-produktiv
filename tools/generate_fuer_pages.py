@@ -337,100 +337,16 @@ def source_panel(page: dict[str, object]) -> str:
 def calculator(kind: str) -> str:
     if kind == "wirkungseinkommen":
         return """<section class="section section-muted" id="rechner">
-      <div class="section-header">
-        <p class="hero-kicker">Modellrechner</p>
-        <h2>Bruttovolumen und Finanzierungsstack</h2>
-        <p>Alle Werte sind Eingaben oder Modellstand. Der Rechner erzeugt keine Leistungszusage.</p>
-      </div>
-      <div class="model-calculator" data-calculator="income">
-        <div class="input-grid">
-          <label>Bevölkerung <input id="income-population" type="number" min="0" step="100000" value="83000000"></label>
-          <label>Grunddividende pro Monat <input id="income-dividend" type="number" min="0" step="50" value="2000"></label>
-          <label>Bestehende ersetzbare Transfers / Jahr <input id="income-transfers" type="number" min="0" step="1000000000" value="0"></label>
-          <label>Wirkungssteuer-Einnahmen / Jahr <input id="income-tax" type="number" min="0" step="1000000000" value="0"></label>
-          <label>Automatisierungsdividende / Jahr <input id="income-auto" type="number" min="0" step="1000000000" value="0"></label>
-          <label>Kapitalwirkungsbeiträge / Jahr <input id="income-capital" type="number" min="0" step="1000000000" value="0"></label>
-          <label>Abbau destruktiver Subventionen / Jahr <input id="income-subsidies" type="number" min="0" step="1000000000" value="0"></label>
-          <label>Vermiedene Reparaturausgaben / Jahr <input id="income-repair" type="number" min="0" step="1000000000" value="0"></label>
-        </div>
-        <div class="calculator-output" aria-live="polite">
-          <span>Bruttovolumen pro Jahr</span><strong id="income-gross">-</strong>
-          <span>Netto-Finanzierungsbedarf nach Eingaben</span><strong id="income-net">-</strong>
-          <span>Formel: Bevölkerung x Grunddividende x 12 minus freigegebene Rückflüsse und Umschichtungen.</span>
-        </div>
-      </div>
-    </section>
-    <script>
-      (() => {
-        const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-        const ids = ['population','dividend','transfers','tax','auto','capital','subsidies','repair'];
-        const el = Object.fromEntries(ids.map(id => [id, document.getElementById('income-' + id)]));
-        const outGross = document.getElementById('income-gross');
-        const outNet = document.getElementById('income-net');
-        function value(node) { return Number(node?.value || 0); }
-        function update() {
-          const gross = value(el.population) * value(el.dividend) * 12;
-          const offsets = value(el.transfers) + value(el.tax) + value(el.auto) + value(el.capital) + value(el.subsidies) + value(el.repair);
-          outGross.textContent = euro.format(gross);
-          outNet.textContent = euro.format(Math.max(0, gross - offsets));
-        }
-        Object.values(el).forEach(node => node && node.addEventListener('input', update));
-        update();
-      })();
-    </script>"""
+      <h2>Grunddividende und Finanzierung berechnen</h2>
+      <p>Der gemeinsame Rechner prüft Bedarf, wiederkehrende Mittel und verfügbare Versorgung getrennt.</p>
+      <p><a class="btn btn-primary" href="/referenz/einkommensrevision/#rechner">Zum gemeinsamen Rechner</a></p>
+    </section>"""
     if kind == "rente":
         return """<section class="section section-muted" id="rechner">
-      <div class="section-header">
-        <p class="hero-kicker">Modellrechner</p>
-        <h2>Wirkungsrente als Modellrechnung</h2>
-        <p>Arbeitsformel nach Master: keine Leistungszusage, keine finale gesetzliche oder fiskalische Bewertung.</p>
-      </div>
-      <div class="model-calculator" data-calculator="pension">
-        <div class="input-grid">
-          <label>Einkommen / Jahr <input id="pension-income" type="number" min="0" step="1000" value="35000"></label>
-          <label>Durchschnittseinkommen / Jahr <input id="pension-average" type="number" min="1" step="1000" value="50000"></label>
-          <label>Basisrente / Monat <input id="pension-base" type="number" min="0" step="50" value="1200"></label>
-          <label>Wirkungsfaktor <input id="pension-factor" type="number" step="0.1" value="2.5"></label>
-          <label>Wirkungsjahre <input id="pension-years" type="number" min="0" step="1" value="40"></label>
-          <label>Gewichtung <input id="pension-weight" type="number" min="0" step="0.1" value="1.2"></label>
-          <label>Lernfaktor <input id="pension-learning" type="number" min="0" step="0.05" value="1.1"></label>
-          <label>Optionaler Fondsanteil / Monat <input id="pension-fund" type="number" min="0" step="50" value="0"></label>
-        </div>
-        <div class="calculator-output" aria-live="polite">
-          <span>Einkommenspunkte</span><strong id="pension-income-points">-</strong>
-          <span>Wirkungspunkte</span><strong id="pension-impact-points">-</strong>
-          <span>Wirkungsdividende / Monat</span><strong id="pension-dividend">-</strong>
-          <span>Modellrente / Monat</span><strong id="pension-total">-</strong>
-        </div>
-      </div>
-    </section>
-    <script>
-      (() => {
-        const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-        const number = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
-        const ids = ['income','average','base','factor','years','weight','learning','fund'];
-        const el = Object.fromEntries(ids.map(id => [id, document.getElementById('pension-' + id)]));
-        const out = {
-          incomePoints: document.getElementById('pension-income-points'),
-          impactPoints: document.getElementById('pension-impact-points'),
-          dividend: document.getElementById('pension-dividend'),
-          total: document.getElementById('pension-total')
-        };
-        function value(node) { return Number(node?.value || 0); }
-        function update() {
-          const incomePoints = value(el.income) / Math.max(1, value(el.average));
-          const impactPoints = incomePoints * value(el.factor) * value(el.years) * value(el.weight) * value(el.learning);
-          const dividend = value(el.base) * (impactPoints / 100);
-          const total = value(el.base) + dividend + value(el.fund);
-          out.incomePoints.textContent = number.format(incomePoints);
-          out.impactPoints.textContent = number.format(impactPoints);
-          out.dividend.textContent = euro.format(dividend);
-          out.total.textContent = euro.format(total);
-        }
-        Object.values(el).forEach(node => node && node.addEventListener('input', update));
-        update();
-      })();
-    </script>"""
+      <h2>Alterssicherung im Modell prüfen</h2>
+      <p>Der Rechner weist erworbene Ansprüche und die mögliche Ergänzung getrennt aus.</p>
+      <p><a class="btn btn-primary" href="/vision/simulator/#rente">Zum Rechenbeispiel</a></p>
+    </section>"""
     return ""
 
 
@@ -910,7 +826,7 @@ PAGES: dict[str, dict[str, object]] = {
             "Die alte Ordnung koppelt Einkommen, Würde, Steuerbasis und soziale Sicherheit an Erwerbsarbeit. Die Wirkungsökonomie löst Einkommen nicht einfach von Arbeit. Sie bindet Einkommen an Wirkung zurück.",
         ],
         "why": [
-            "Konzeptstand. Das Zielmodell arbeitet mit einer Grunddividende von 2.000 Euro monatlich pro Person. Einführung, Finanzierung, Rechtsform und fiskalische Prüfung sind nicht final beschlossen. Diese Seite zeigt Wirkungslogik und Modellrechnung, keine Leistungszusage.",
+            "Die Höhe der Grunddividende wird aus tatsächlichem Bedarf, gesicherten Nettomitteln und realer Versorgung hergeleitet. Die früheren 2.000 Euro sind ein historischer Vergleich.",
             "Das heutige System setzt Arbeit, Einkommen und Leistung zu eng gleich. Gleichzeitig erzeugen KI, Robotik, Plattformen und Automatisierung Produktivität, die nicht mehr proportional zu menschlicher Erwerbsarbeit ist.",
             "Care, Pflege, Bildung, Prävention, Gemeinwesen, Demokratiearbeit, Kultur, ökologische Regeneration und soziale Stabilität erzeugen reale Wirkleistung. Im alten Einkommensmodell bleiben sie zu häufig unterbezahlt oder unsichtbar.",
         ],
@@ -921,7 +837,7 @@ PAGES: dict[str, dict[str, object]] = {
         ],
         "shift": [
             "Das Wirkungseinkommen besteht aus drei Ebenen: Grunddividende, Markteinkommen und Wirkungsbonus.",
-            "Die Grunddividende ist ein universeller Sockel von Geburt bis Tod. Im Zielmodell: 2.000 Euro pro Monat und Person. Markteinkommen bleibt zusätzlich möglich. Der Wirkungsbonus erkennt reale Wirkleistung an und bewertet nicht den Menschen, sondern die gesellschaftliche Wirkung anerkannter Tätigkeiten.",
+            "Die Grunddividende ist ein individueller Grundanspruch von Geburt bis Tod. Markteinkommen kommt hinzu. Ein Wirkungsbonus kann geeignete, nachweisbare Sorge- und Gemeinwesentätigkeit anerkennen. Die Höhe der Grunddividende und die Kriterien für Boni werden getrennt geprüft.",
             "Formel: Wirkungseinkommen = Grunddividende + Markteinkommen + Wirkungsbonus.",
             "Das Wirkungseinkommen ist nicht als ungedeckte Wunderzahlung gedacht. Produktivität, die bisher einseitig privatisiert oder als Folgekosten externalisiert wurde, wird gesellschaftlich zurückgekoppelt.",
         ],
@@ -947,17 +863,17 @@ PAGES: dict[str, dict[str, object]] = {
     },
     "rente.html": {
         "title": "Wirkungsrente",
-        "meta": "Die Wirkungsrente erweitert die alte Erwerbsbiografie zur Wirkungsbiografie. Sie kombiniert Basisrente, Wirkungsdividende und Wirkungsfonds.",
+        "meta": "Die Wirkungsrente berücksichtigt geschützte erworbene Ansprüche und prüft ergänzende Anerkennung für geeignete Tätigkeiten.",
         "kicker": "Für wen · Wirkungsrente",
-        "subtitle": "Von Erwerbsbiografie zu Wirkungsbiografie.",
+        "subtitle": "Alterssicherung mit geschützten Ansprüchen.",
         "status": "Konzeptstand / Modellrechnung. Keine Leistungszusage.",
         "sensitive": True,
         "noindex": True,
-        "tags": "Wirkungsrente, Wirkungsbiografie, Wirkungsfonds, Wirkungspunkte, Basisrente, Wirkungsdividende",
+        "tags": "Wirkungsrente, Grunddividende, Alterssicherung, Wirkungsfonds, erworbene Ansprüche",
         "hero": [
             "Das alte Rentensystem fragt vor allem: Wie lange hast du gearbeitet und wie viel hast du verdient?",
-            "Die Wirkungsrente fragt zusätzlich: Welche Wirkung hat dein Leben über die Zeit erzeugt?",
-            "Sie ersetzt nicht Würde, Solidarität oder den Generationenvertrag. Sie erweitert den Maßstab: von Erwerbsbiografie zu Wirkungsbiografie.",
+            "Das Modell prüft, wie Pflege und andere geeignete Tätigkeiten in der Alterssicherung anerkannt werden könnten.",
+            "Erworbene Ansprüche, der lebenslange Grundanspruch und individuell notwendige Hilfe sind gesondert geschützt.",
         ],
         "why": [
             "Konzeptstand. Diese Seite zeigt Wirkungslogik und Modellrechnung. Keine Leistungszusage, keine finale gesetzliche oder fiskalische Bewertung.",
@@ -971,15 +887,13 @@ PAGES: dict[str, dict[str, object]] = {
             {"title": "Kapital ohne Wirkung", "text": "Kapitaldeckung kann Zukunft stabilisieren oder Zukunftslast finanzieren."},
         ],
         "shift": [
-            "Wirkungslogik: Lebenswirkung -> Erwerbsarbeit + Care + Bildung + Pflege + Gemeinwesen + Prävention + Transformation -> Wirkungsbiografie -> Basisrente + Wirkungsdividende + Wirkungsfonds -> Alterssicherung.",
-            "Die drei Bausteine sind Basisrente, Wirkungsdividende und Wirkungsfonds / Impact-Fonds.",
-            "Arbeitsformel: Wirkungspunkte = Einkommenspunkte x Wirkungsfaktor x Wirkungsjahre x Gewichtung x Lernfaktor. Wirkungsdividende = Basisrente x (Wirkungspunkte / 100).",
-            "Wirkungsrente = Basisrente + Wirkungsdividende + Fondsanteil.",
+            "Grunddividende, erworbene Rentenansprüche und notwendige Hilfe werden getrennt ausgewiesen.",
+            "Eine mögliche tätigkeitsbezogene Ergänzung braucht geprüfte Kriterien und eine eigene Finanzierung.",
         ],
         "gains": [
             "Erwerbsarbeit, Care, Ehrenamt, Transformationszeiten und gesellschaftliche Wirkleistungen werden begrifflich sichtbar.",
             "Kapitaldeckung wird nach Wirkung gelesen.",
-            "Basisrente, Wirkungsdividende und Fondsanteil können als Modellbausteine unterschieden werden.",
+            "Erworbene Ansprüche, Grunddividende und eine mögliche Ergänzung sind getrennt zu rechnen.",
             "Generationenvertrag und Automatisierung werden gemeinsam gedacht.",
         ],
         "not": [
@@ -987,9 +901,9 @@ PAGES: dict[str, dict[str, object]] = {
             {"title": "Keine fertige Finanzarchitektur", "text": "Keine finale gesetzliche oder fiskalische Bewertung ohne Modellprüfung."},
             {"title": "Keine individuelle Leistungszusage", "text": "Alle Zahlen sind Modellrechnung, wenn sie nicht ausdrücklich freigegeben sind."},
         ],
-        "path": ["Lebenswirkung", "Erwerbsarbeit + Care + Bildung + Pflege + Gemeinwesen + Prävention + Transformation", "Wirkungsbiografie", "Basisrente", "Wirkungsdividende", "Wirkungsfonds", "Alterssicherung"],
-        "example": "Pflegekraft Anna: Einkommen 35.000 Euro, Durchschnittseinkommen 50.000 Euro, Einkommenspunkte 0,7, Wirkungsfaktor +2,5, Wirkungsjahre 40, Gewichtung 1,2, Lernfaktor 1,1. Wirkungspunkte = 92,4. Wirkungsdividende = 1.108,80 Euro. Modellrente = 2.308,80 Euro, gerundet ca. 2.310 Euro. Modellrechnung, keine Leistungszusage.",
-        "visual": {"title": "Von Erwerbsbiografie zu Wirkungsbiografie", "text": "Drei Bausteine: Basisrente + Wirkungsdividende + Wirkungsfonds. Ergänzend eine ruhige Modellgrafik mit Beispielrechnung."},
+        "path": ["Erworbene Ansprüche", "Lebenslanger Grundanspruch", "Eigene Finanzierung von Ergänzungen", "Alterssicherung"],
+        "example": "Wenn jemand im Ruhestand einen erworbenen Anspruch hat, beginnt die Rechnung damit. Der lebenslange Grundanspruch wird einmal gerechnet. Eine mögliche Ergänzung für Angehörigenpflege erfordert einen eigenen Nachweis und gesicherte Mittel.",
+        "visual": {"title": "Alterssicherung und geschützte Ansprüche", "text": "Erworbene Ansprüche, Grunddividende und mögliche Ergänzungen werden getrennt dargestellt."},
         "sources": ["Die neue Ordnung des Wohlstands, Kapitel Wirkungsrente, Wirkungseinkommen, Kapitalmärkte und Fonds", "WP_Rente", "Arbeitspapier Wirkungseinkommensteuer"],
         "links": [("Wirkungseinkommen verstehen", "wirkungseinkommen.html"), ("Rentenrechner", "#rechner"), ("Wirkungsfonds", "investoren.html"), ("Wissenschaft & Forschung", "wissenschaft-forschung.html")],
         "calculator": "rente",
@@ -1008,7 +922,7 @@ HUB_CARDS = [
     ("akademie.html", "Akademie", "Wissen allein erzeugt noch keine Wirkungskompetenz.", "Lernen folgt Wirkungspfaden, Quellen, Daten und Rückkopplung.", "Urteilskraft für komplexe Gesellschaften."),
     ("wissenschaft-forschung.html", "Wissenschaft & Forschung", "Publikationen und Drittmittel zeigen nicht automatisch gesellschaftliche Wirkung.", "Wissenschaft wird als Wirkungsinfrastruktur gelesen.", "Bessere Korrekturfähigkeit, Unsicherheitssprache und Datenqualität."),
     ("gesundheit.html", "Gesundheit", "Krankheit wird besser bezahlt als verhinderte Krankheit.", "Gesundheit wird als Systemwirkung gesteuert.", "Prävention, Pflege, Arbeit, Wohnen und Kommunen werden verbunden."),
-    ("rente.html", "Rente", "Einzahlung und Erwerbsbiografie messen nicht jede gesellschaftliche Stabilitätsleistung.", "Die Wirkungsrente erweitert zur Wirkungsbiografie.", "Basisrente, Wirkungsdividende und Wirkungsfonds als Modelllogik."),
+    ("rente.html", "Rente", "Einzahlung und Erwerbsbiografie messen nicht jede gesellschaftliche Stabilitätsleistung.", "Die Wirkungsrente schützt erworbene Ansprüche.", "Einmaliger lebenslanger Grundanspruch und eigenständig finanzierte Ergänzungen."),
     ("wirkungseinkommen.html", "Wirkungseinkommen", "Automatisierung löst Produktivität von Erwerbsarbeit.", "Einkommen wird als Wirkungsarchitektur gedacht.", "Grunddividende, Markteinkommen und Wirkungsbonus als Konzeptmodell."),
 ]
 
