@@ -154,8 +154,8 @@ for (const [slug,[heading,summary,ids,links,sim,items]] of Object.entries(topics
   const cards = [["Heute",0,2],["2040 im Szenario",2,4],["Mechanismus und Rechnung",4,9],["Risiko, Schutz und Wissen",9,13],["Erprobung und Erfolg",13,15]]
     .map(([name,from,to])=>section(name,items.slice(from,to).map((text,index)=>`<h3>${stages[from+index]}</h3>${prose(text)}`).join("")));
   const evidence = {
-    medien: [link("https://doi.org/10.1037/xge0000098","Fazio, Brashier, Payne und Marsh (2015). Experimentelle Studie zum Wahrheitseffekt.")],
-    technologie: [link("https://doi.org/10.1093/qje/qjae044","Brynjolfsson, Li und Raymond (2025). Feldstudie im Kundenservice.")],
+    medien: [link("https://www.apa.org/pubs/journals/features/xge-0000098.pdf#page=1","Fazio, Brashier, Payne und Marsh (2015). Experimentelle Studie zum Wahrheitseffekt.")],
+    technologie: [link("https://danielle.li/assets/docs/GenerativeAIatWork.pdf#page=1","Brynjolfsson, Li und Raymond (2025). Feldstudie im Kundenservice.")],
     demokratie: [link("https://www.verwaltungsvorschriften-im-internet.de/bsvwvbund_21072009_O11313012.htm","Gemeinsame Geschäftsordnung der Bundesministerien, §§ 43 und 44")]
   };
   const filmHousing = section("Zwei Wohnkostenbeispiele aus dem Film",
