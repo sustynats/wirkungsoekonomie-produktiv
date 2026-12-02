@@ -38,6 +38,11 @@ const scenarios = Object.fromEntries(Object.entries(config.scenarios).map(([id,i
   })
 }]));
 const variants = model.variants.map(item=>({...item,annual:annualPayout({...people,adultMonthly:item.adult,childMonthly:item.child})}));
+const {ruleNeeds,rent,socialBudget}=model.publicBenchmarks;
+const dynamicComparison = Object.entries(ruleNeeds.childBands).map(([age,monthly])=>({age,people:people.childBands[age],ruleNeed:monthly,ratio:monthly/ruleNeeds.adultSingle}));
+const weightedRuleRatio = dynamicComparison.reduce((total,row)=>total+row.people*row.ratio,0)/people.children;
+const worksheetExample = {annualNet:120e9,adultMonthly:monthlyFromBudget({...people,annualNet:120e9,childRatio:weightedRuleRatio}),childRatio:weightedRuleRatio};
+worksheetExample.childBands=dynamicComparison.map(row=>({...row,monthly:worksheetExample.adultMonthly*row.ratio}));
 function basketFor(type) {
   return model.basket.map(([id,label,oldIndex,newIndex],index)=>({
     id,label,amount:type.amounts[index],priceFactor:newIndex/oldIndex
@@ -45,6 +50,11 @@ function basketFor(type) {
 }
 const basketTable = model.householdTypes.map(type=>[type.label,fmt(type.publishedTotal)+" €",
   fmt(householdNeed({items:basketFor(type)}).monthlyNeed)+" €"]);
+const historicalWorkpapers=model.historicalWorkpapers.map(item=>({...item,
+  annual:annualPayout({adults:item.quantity,children:0,adultMonthly:item.monthly,childMonthly:0})
+}));
+const [earlyBalance,earlySimple]=historicalWorkpapers;
+const earlyMonthly=monthlyFromBudget({annualNet:earlySimple.exampleExtraFundingBillions*billion,adults:earlySimple.quantity});
 const targetStatic = scenarios.mittel.years.at(-1);
 const title = "Wirkungseinkommen aus Bedarf, Finanzierung und Versorgung herleiten";
 const desc = "Die Revision prüft, was Menschen zum Leben brauchen, welche Mittel wirklich bereitstehen und wie die Versorgung mit Gütern und Diensten gesichert werden kann.";
@@ -74,6 +84,7 @@ const capital = [ ["incomeTax","Zusätzlicher Nettozufluss aus Einkommensteuer (
 const financeForm = `<form class="v-panel" data-income-finance>
   <div class="v-fields">
   <label class="v-field">Szenario für Deutschland<select name="scenario">${Object.entries(scenarios).map(([id,{label}])=>`<option value="${id}"${id==="mittel"?" selected":""}>${esc(label)}</option>`).join("")}</select></label>
+  <label class="v-field">Jahr im Szenario<select name="year">${scenarios.mittel.years.map(({year})=>`<option value="${year}"${year===2040?" selected":""}>${year}</option>`).join("")}</select></label>
   ${number("q","Kinderbetrag in Prozent des Erwachsenenbetrags",100,"Der Startwert 100 übernimmt nur die Vergleichslogik des früheren Modells.",0,300)}
   ${number("whatAdult","Testbetrag Erwachsene (€ je Monat)",1000,"Dieser Betrag dient zur Rückwärtsrechnung für die Kosten. Er ist ein Beispiel.")}
   </div>
@@ -117,15 +128,26 @@ const body =
   section("haushalt","Was kostet ein gutes Leben?",
     p("Die amtliche Einkommens- und Verbrauchsstichprobe zeigt, was vergleichbare Haushalte im Durchschnitt tatsächlich ausgegeben haben. Beobachtete Ausgaben sind kein menschenwürdiger Mindestbedarf. Unterschiede bei Wohnort, Familiengröße, Alter, verfügbarer Ausstattung, Zugang zu Gesundheitsleistungen und besonderem Unterstützungsbedarf müssen zusätzlich untersucht werden.")
     +basketTableHtml()+p("Die Werte für 2025 entstehen durch Preisfortschreibung der einzelnen Ausgabengruppen. Für zusammengefasste Lebensmittel, Getränke und Tabak sowie Versicherungs- und Finanzdienste kommt ersatzweise der Gesamtindex zum Einsatz. Die gerundeten Einzelwerte können geringfügig von der veröffentlichten Gesamtsumme abweichen. Die Tabelle erfasst nur private Geldbeträge. Öffentliche Leistungen werden separat untersucht. Erwartete Einsparungen aus besserem Wohnen, Mobilität oder Versorgung können als Annahme getestet werden.")
-    +needsForm) +
+    +needsForm
+    +details("Was heutige Regelbedarfe über Alter und Haushalte zeigen",p(`In der geltenden Vergleichstabelle für 2025 stehen ${fmt(ruleNeeds.adultSingle)} Euro für die erste Regelbedarfsstufe und jeweils ${fmt(ruleNeeds.adultPartner)} Euro für erwachsene Partner mit Regelbedarfsstufe 2. Die Stufen enthalten keine individuelle Warmmiete. Für einen dynamischen Test werden die geltenden Zahlen nur als Verhältnis zum ersten Erwachsenenbetrag eingesetzt. Verfügbares Jahresbudget in dieser Übung sind angenommene ${fmt(worksheetExample.annualNet/billion)} Milliarden Euro. Erwachsenenbetrag im Test sind ${fmt(worksheetExample.adultMonthly)} Euro im Monat.`)
+      +table(["Altersgruppe","Menschen zum Vergleichsstichtag","Heutiger Regelbedarf je Monat","Betrag im dynamischen Test"],worksheetExample.childBands.map(row=>[row.age+" Jahre",fmt(row.people),fmt(row.ruleNeed)+" €",fmt(row.monthly)+" €"]))
+      +p("Heutige Regelbedarfe sind weder eine automatisch richtige Kinderquote noch eine vollständige Grundbedarfsrechnung. Eine neue Staffelung braucht aktuelle Ausgabedaten, geschützte Kinderansprüche und die Prüfung individueller und regionaler Bedarfe."))
+    +details("Wohnen macht einen großen Unterschied",p("Die folgenden Werte zeigen Nettokaltmieten im Jahr 2025. Die Beispielgröße von 60 m² dient nur dazu, den Preisunterschied vergleichbar zu machen. Heiz- und Nebenkosten sowie die Verfügbarkeit sind separat zu prüfen.")
+      +table(["Wohnsituation","Euro je m²","60 m² im Rechenbeispiel"],Object.entries(rent.observed).map(([type,price])=>[type,fmt(price)+" €",fmt(price*60)+" €"])))) +
   section("rechner","Wie viel wäre mit welchen Mitteln möglich?",
     p("Die Rückwärtsrechnung teilt die jährlich verfügbaren Mittel durch zwölf Monate und die gewichtete Zahl der Empfänger. Je höher die zusätzlichen Verpflichtungen, desto weniger bleibt für die Grunddividende. Hintergrund sind die mit der Vision veröffentlichten Jahrespfade für Haushalte, Unternehmen, Staat, Sozialversicherung, Finanzsektor, Fonds und Ausland. Die Rechnung übernimmt ihre Annahmen als Vergleich und bucht die zusätzlichen Einkommensströme mit Gegenpartei.")
     +financeForm) +
   section("vergleich","Warum kommt die Vision bisher auf niedrige Beträge?",
     history+p("Im mittleren Pfad fließen in 2040 rund 1,23 Milliarden Euro aus dem verbleibenden Aufkommen der Produktsteuer und 7,62 Milliarden Euro aus dem modellierten Maschinenwertschöpfungsbeitrag an den Fonds. Nach Verwaltung und Boni stehen rund 7,25 Milliarden Euro für die Grunddividende bereit. Kostensenkungen der Sozialversicherung werden bei ihr verbucht. WEstG-Mehrerträge, tatsächlicher Ersatz geschützter Leistungen und nachhaltig ausschüttbare Kapitalerträge wurden im bisherigen Piloten nicht mitgerechnet. Für diese Kanäle stehen Modellfelder bereit, die bis zum Nachweis bei null beginnen.")
+    +details("Was frühere Finanzierungsrechnungen angesetzt haben",p(`Eine frühere Arbeitsfassung zum sozialen Gleichgewicht kam bei ${fmt(earlyBalance.quantity/1e6)} Millionen Menschen und ${fmt(earlyBalance.monthly)} Euro pro Monat auf ${fmt(earlyBalance.annual/billion)} Milliarden Euro jährlich. Sie setzte ${fmt(earlyBalance.claimedInflowBillions)} Milliarden Euro an möglichen Fondsquellen an.`)
+      +table(["Früherer Finanzierungsansatz","Angesetzte Mrd. € pro Jahr"],earlyBalance.sourcesBillions)
+      +p("Die volle Übertragung geschützter Sozialleistungen, die damalige Änderung der Mehrwertsteuersätze und automatisch verfügbare Einsparungen sind keine heutigen Finanzierungspfade. Selbst die alte Vergleichssumme deckt die dort genannten 1.000 Milliarden Euro Grunddividende, 150 bis 200 Milliarden Euro Boni und 90 Milliarden Euro Verwaltung zusammengenommen nicht. Es fehlen dann 70 bis 120 Milliarden Euro.")
+      +p(`In einer anderen Arbeitsfassung sollten ${fmt(earlySimple.exampleExtraFundingBillions)} Milliarden Euro für ${fmt(earlySimple.quantity/1e6)} Millionen Erwachsene zusätzlich ${fmt(earlySimple.claimedExtraMonthly)} Euro im Monat ergeben. Mit denselben Eingaben sind es rund ${fmt(earlyMonthly)} Euro. Für 200 Euro wären 120 Milliarden Euro nötig, noch vor Zusatzaufgaben. Die Herkunft aus früheren Arbeitsfassungen ist belegt. Ihre genaue Entstehungszeit ist offen.`))
     +p("Sektorale Zahlungsströme und reale Größen werden getrennt geführt. Die Finanzierung enthält keine pauschalen Wachstumsgewinne. Eine ausgerechnete Rückflussquote ist eine Sensitivität. Wird sie im Modell aktiviert, wird der Zusammenhang zwischen Auszahlung und zusätzlichen Nettomitteln iterativ gelöst. Belastbare Rückflüsse müssten anhand von Daten zu Steuern, Verdrängung, Arbeitsangebot und Konsum geschätzt werden.")) +
   section("recht","Gesetz, Fonds und Schutz der Ansprüche",
     p("Die Mehrwertsteuersätze gelten weiter. Die eigenständige Produktwirkungssteuer kann nach Abzug der Verbraucherentlastung und weiterer Bindungen einen gesetzlich verfügbaren Nettozufluss liefern. Die Finanzierung der absoluten Preisumkehr und der Grunddividende darf denselben Euro nicht zweimal beanspruchen. Im WStG-Entwurf bezeichnet WEstG das Einkommensteuermodul. Die Produktwirkungssteuer und die steuerliche Behandlung von Einkommen werden getrennt geprüft. Zusätzliche Erträge aus Automatisierung dürfen nach Kosten und Reinvestitionen nur einmal in die Rechnung eingehen.")
+    +details("Sozialbudget und geschützte Leistungen",p("Das Sozialbudget weist bestehende Leistungen und Verpflichtungen aus. Der Bruttohaushalt steht der Grunddividende nicht zur Verfügung. In der Modellbasis ist kein Leistungstransfer freigegeben. Die Zeilen zeigen Institutionen und sind wegen der Abgrenzung des konsolidierten Gesamtwertes nicht zu einer eigenen Gesamtsumme zu addieren.")
+      +table(["Leistungsbereich","2025, vorläufig","Prüfregel"],socialBudget.rows.map(([,label,million,assessment])=>[label,fmt(million/1000)+" Mrd. €",assessment])))
     +p("Offen sind die rechtliche Ausgestaltung des WEstG, die steuerliche Behandlung des Grundbetrags, die Verwendung des Aufkommens, Datenschutz und Durchsetzung geschützter Kinderansprüche. Der Prüfauftrag umfasst insbesondere Gleichbehandlung, Sozialstaatsprinzip, Finanzverfassung, Europarecht und Rechtsschutz. Eine Auszahlung kann weder bestehende individuell erforderliche Hilfe noch das verfassungsrechtlich geschützte Existenzminimum nach unten begrenzen.")) +
   section("einfuhrung","Wann eine weitere Stufe vertretbar wäre",
     p("Die Ausweitung braucht dauerhaft gesicherte Nettozuflüsse, eine belastbare Angebotsreaktion und tragfähige Versorgung. Prüfe Miet- und Unterkunftskosten, Wartezeiten, offene Stellen und Arbeitsangebot, Lieferfähigkeit, Preisentwicklung, Zugänge für Menschen mit Unterstützungsbedarf und Wirkung auf die Einkommensverteilung. Auslösende Grenzen sind anhand von Vergleichsdaten und Pilotbefunden zu bestimmen. Bei einer Verschlechterung werden weitere Stufen angepasst oder zurückgestellt. Erworbene Ansprüche und notwendiger Schutz werden gesondert gesichert.")
@@ -154,5 +176,5 @@ ${renderSiteFooter("../../")}
 </body></html>\n`;
 write("referenz/einkommensrevision/index.html",shell(title,desc,body));
 write("referenz/einkommensrevision/varianten.csv",["Variante,Erwachsene_EUR_Monat,Minderjaehrige_EUR_Monat,Brutto_EUR_Jahr",...variants.map(({label,adult,child,annual})=>[label,adult,child,annual].join(","))].join("\n")+"\n");
-write("api/v1/einkommen-revision.json",JSON.stringify({...model,variants,scenarios},null,2)+"\n");
+write("api/v1/einkommen-revision.json",JSON.stringify({...model,variants,worksheetExample,historicalWorkpapers,scenarios},null,2)+"\n");
 console.log(`Einkommensrevision ${model.edition}: ${variants.length} Varianten und ${Object.keys(scenarios).length} Zahlungsstrom-Szenarien.`);

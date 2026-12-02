@@ -239,7 +239,203 @@
     "vision": {
       "name": "Vision 2040: veröffentlichte Modellbasis v0.2.0 mit fünf Jahrespfaden",
       "url": "/vision/szenarien.csv"
+    },
+    "ruleNeeds": {
+      "name": "SGB XII, Anlage zu § 28: Regelbedarfsstufen im Jahr 2025",
+      "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html"
+    },
+    "rent": {
+      "name": "BBSR / Deutschlandatlas: Wiedervermietung und Bestandsmieten 2025",
+      "url": "https://deutschlandatlas.bund.de/karten/wie-wir-wohnen/angebotsmieten"
+    },
+    "socialBudget": {
+      "name": "BMAS: Sozialbudget 2025, Tabelle II Leistungen nach Institutionen, Spalte 2025s",
+      "url": "https://www.bmas.de/DE/Service/Publikationen/Broschueren/a230-26-sozialbudget-2025.html"
+    },
+    "earlyFinance": {
+      "name": "Wenn Maschinen arbeiten, frühere Finanzierungsskizze, Kapitel 1.5, S. 8–9",
+      "url": "/assets/pdf/wenn-maschinen-arbeiten.pdf#page=8"
     }
+  },
+  "publicBenchmarks": {
+    "ruleNeeds": {
+      "year": 2025,
+      "adultSingle": 563,
+      "adultPartner": 506,
+      "childBands": {
+        "0–5": 357,
+        "6–13": 390,
+        "14–17": 471
+      },
+      "unit": "Euro pro Monat",
+      "source": "ruleNeeds"
+    },
+    "rent": {
+      "year": 2025,
+      "observed": {
+        "Bestandsmiete (BBSR-Schätzung)": 7.76,
+        "Angebot bei Wiedervermietung bundesweit": 11.11,
+        "Angebot in Städten mit mehr als 500.000 Einwohnern": 14,
+        "Angebot in Landkreisen und übrigen kreisfreien Städten": 9.8
+      },
+      "unit": "Euro netto kalt pro m² und Monat",
+      "source": "rent"
+    },
+    "socialBudget": {
+      "year": 2025,
+      "unit": "Millionen nominale Euro jährlich",
+      "status": "vorläufige Schätzung, Tabelle II",
+      "source": "socialBudget",
+      "rows": [
+        [
+          "0",
+          "Sozialbudget insgesamt",
+          1430950,
+          "Nur Vergleichsgröße. Übertragbarer Betrag nicht belegt."
+        ],
+        [
+          "11",
+          "Rentenversicherung",
+          432026,
+          "Erworbene Ansprüche und Übergang separat schützen."
+        ],
+        [
+          "12",
+          "Krankenversicherung",
+          351003,
+          "Leistungsansprüche und Versorgung gesondert absichern."
+        ],
+        [
+          "13",
+          "Pflegeversicherung",
+          73020,
+          "Individuelle Pflegesach- und Geldleistungen separat erhalten."
+        ],
+        [
+          "15",
+          "Arbeitslosenversicherung",
+          45387,
+          "Lohnersatz, Vermittlung und Beitragswirkungen getrennt prüfen."
+        ],
+        [
+          "61",
+          "Familienleistungsausgleich",
+          62189,
+          "Geldanspruch und steuerliche Komponenten einzeln prüfen."
+        ],
+        [
+          "62",
+          "Elterngeld",
+          7834,
+          "Lohnersatz, Betreuung und Erwerbsanreize getrennt rechnen."
+        ],
+        [
+          "63",
+          "Bürgergeld",
+          57510,
+          "Grundbedarf auf Überschneidungen prüfen. Wohnen, Mehrbedarf und Vollzug getrennt rechnen."
+        ],
+        [
+          "65",
+          "Ausbildungs- und Aufstiegsförderung",
+          2959,
+          "Lebensunterhalt, Ausbildungskosten und eventuelle Darlehen getrennt prüfen."
+        ],
+        [
+          "66",
+          "Sozialhilfe und Eingliederungshilfe",
+          62557,
+          "Assistenz, individuelle Mehrbedarfe und Dienste schützen."
+        ],
+        [
+          "67",
+          "Kinder- und Jugendhilfe",
+          79747,
+          "Schutz, Bildung, Betreuung und Sachleistungen bleiben eigenständig."
+        ],
+        [
+          "68",
+          "Wohngeld",
+          5406,
+          "Regionale Lücke und Übergang haushaltsbezogen prüfen."
+        ]
+      ]
+    }
+  },
+  "historicalWorkpapers": [
+    {
+      "label": "Das neue soziale Gleichgewicht",
+      "status": "frühere Arbeitsfassung, genaue Entstehungsdatierung offen",
+      "quantity": 83000000,
+      "monthly": 1000,
+      "claimedInflowBillions": 1170,
+      "sourcesBillions": [
+        [
+          "Sozialleistungen",
+          600
+        ],
+        [
+          "Wirkungseinkommensteuer",
+          250
+        ],
+        [
+          "frühere wirkungsabhängige Mehrwertsteuer",
+          150
+        ],
+        [
+          "vermiedene Kosten",
+          100
+        ],
+        [
+          "Subventionsabbau",
+          70
+        ]
+      ],
+      "proposedBasicBillions": 1000,
+      "proposedBonusBillions": [
+        150,
+        200
+      ],
+      "illustratedAdminBillions": 90,
+      "annual": 996000000000
+    },
+    {
+      "label": "Wirkungseinkommen einfach erklärt",
+      "status": "frühere Arbeitsfassung, genaue Entstehungsdatierung offen",
+      "quantity": 50000000,
+      "monthly": 1200,
+      "exampleExtraFundingBillions": 100,
+      "claimedExtraMonthly": 200,
+      "annual": 720000000000
+    }
+  ],
+  "worksheetExample": {
+    "annualNet": 120000000000,
+    "adultMonthly": 125.8328582392147,
+    "childRatio": 0.7061446200242523,
+    "childBands": [
+      {
+        "age": "0–5",
+        "people": 4491670,
+        "ruleNeed": 357,
+        "ratio": 0.6341030195381883,
+        "monthly": 79.79099536660684
+      },
+      {
+        "age": "6–13",
+        "people": 6349195,
+        "ruleNeed": 390,
+        "ratio": 0.6927175843694494,
+        "monthly": 87.16663359377218
+      },
+      {
+        "age": "14–17",
+        "people": 3134177,
+        "ruleNeed": 471,
+        "ratio": 0.8365896980461812,
+        "monthly": 105.27047287863256
+      }
+    ]
   },
   "scenarios": {
     "referenz": {
