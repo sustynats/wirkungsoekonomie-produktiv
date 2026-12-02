@@ -104,6 +104,8 @@ test("all scenarios match observed ESVG baseline and reconcile annually",()=>{
       close(Object.values(ledger).reduce((a,b)=>a+b,0),0);
       close(row.balance,ledger.state+ledger.insurance);
       close(row.finalDemand,row.gdp);
+      const gva = Object.values(row.sectorValueAdded).reduce((a,b)=>a+b,0);
+      close(gva,(data.gdp.value-data.productTaxes.value)*row.gdp/data.gdp.value,0.01);
       close(row.nominalBalance,row.balance*row.deflator);
       close(row.nominalGdp,row.gdp*row.deflator);
       close(row.debt/row.deflator,row.realDebt);
