@@ -280,26 +280,41 @@ export const households = {
 };
 
 export const householdInputs = [
-  ["people","Haushaltsgröße","Personen",1,20],["gross","Brutto-Markteinkommen","€ pro Monat",0,100000],
-  ["tax","Steuern","€ pro Monat",0,100000],["social","Sozialabgaben","€ pro Monat",0,100000],
-  ["rent","Kaltmiete und Betrieb","€ pro Monat",0,100000],["energy","Energie","€ pro Monat",0,100000],
-  ["mobility","Mobilität","€ pro Monat",0,100000],["basket","Weitere Waren und Dienste","€ pro Monat",0,100000],
-  ["care","Pflegeaufwand","€ pro Monat",0,100000],["hours","Wöchentliche Arbeitszeit","Stunden",0,168],
-  ["benefits","Bestehende Leistungen und Rente","€ pro Monat",0,100000],["children","Kinder im Haushalt","Personen",0,19],
-  ["bonus","Angenommener individueller Wirkungsbonus","€ pro Monat",0,10000],
-  ["rentChange","Reale Veränderung Wohnen","%",-90,150],["energyChange","Reale Veränderung Energie","%",-90,150],
-  ["mobilityChange","Reale Veränderung Mobilität","%",-90,150],["basketChange","Reale Veränderung Waren und Dienste","%",-90,150],
-  ["careChange","Reale Veränderung Pflege","%",-90,150]
+  ["people","Personen im Haushalt","Personen",1,20,"Zähle alle Erwachsenen und Kinder, die zu deinem Haushalt gehören."],
+  ["gross","Einkommen aus Arbeit oder Selbstständigkeit vor Abzügen","€ pro Monat",0,100000,"Hier trägst du Gehälter vor Abzügen oder Einkommen aus Selbstständigkeit ein. Die Rechnung nennt dies Markteinkommen."],
+  ["tax","Einkommensteuer","€ pro Monat",0,100000,"Rechne die Steuern auf das eingegebene Einkommen zusammen."],
+  ["social","Beiträge für die soziale Sicherung","€ pro Monat",0,100000,"Zum Beispiel deine Beiträge zur Kranken-, Pflege-, Arbeitslosen- und Rentenversicherung."],
+  ["rent","Miete und Nebenkosten ohne Energie","€ pro Monat",0,100000,"Zum Beispiel Kaltmiete, Wasser und Müllabfuhr. Heizung und Strom erfasst du bei Energie."],
+  ["energy","Heizung und Strom","€ pro Monat",0,100000,"Hier kommt zum Beispiel dein monatlicher Abschlag für Strom und Heizung hinein."],
+  ["mobility","Wege im Alltag","€ pro Monat",0,100000,"Zum Beispiel Kosten für Bus, Bahn, Fahrrad oder Auto."],
+  ["basket","Einkäufe und andere Alltagsausgaben","€ pro Monat",0,100000,"Zum Beispiel Lebensmittel und Kleidung. Bereits einzeln erfasste Kosten zählen hier nicht erneut."],
+  ["care","Eigene Ausgaben für Pflege","€ pro Monat",0,100000,"Hier zählt nur der Teil, den euer Haushalt selbst bezahlt."],
+  ["hours","Bezahlte Arbeitszeit aller Erwachsenen zusammen","Stunden pro Woche",0,336,"Bei zwei Erwachsenen können zum Beispiel 40 und 25 Stunden zusammen 65 Stunden ergeben. Lebst du allein, trägst du nur deine eigenen Stunden ein."],
+  ["benefits","Renten und Leistungen, die ihr bereits bekommt","€ pro Monat",0,100000,"Zum Beispiel Rente oder Kindergeld. Diese Zahl wird getrennt vom Wirkungseinkommen ausgewiesen."],
+  ["children","Davon Kinder","Personen",0,19,"Zähle hier nur die Kinder. Im Modell ist ihr Anteil an der Grunddividende für sie bestimmt."],
+  ["bonus","Möglicher Wirkungsbonus im Jahr 2040","€ pro Monat",0,10000,"Lass hier 0 stehen, um ohne Bonus zu rechnen. Du kannst einen Betrag ausprobieren."],
+  ["rentChange","Wie stark verändern sich Miete und Nebenkosten?","%",-90,150,"0 bedeutet gleich teuer in vergleichbarer Kaufkraft. Bei +10 kostet die Wohnung im Beispiel zehn Prozent mehr."],
+  ["energyChange","Wie stark verändern sich Heiz- und Stromkosten?","%",-90,150,"Negative Zahlen gelten für sinkende Kosten. Bei −10 zahlst du real zehn Prozent weniger."],
+  ["mobilityChange","Wie stark verändern sich die Kosten für eure Wege?","%",-90,150,"Hier kannst du zum Beispiel günstigere Fahrten mit Bus und Bahn ausprobieren."],
+  ["basketChange","Wie stark verändern sich Einkäufe und andere Alltagsausgaben?","%",-90,150,"Hier änderst du zum Beispiel den Preis für Lebensmittel und Kleidung."],
+  ["careChange","Wie stark verändern sich eure eigenen Pflegeausgaben?","%",-90,150,"Hier ändert sich nur der Betrag, den euer Haushalt für Pflege selbst bezahlt."]
 ];
 
 export function householdExample(v, base, outcome) {
   const children = v.children ?? 0;
   if (!Number.isInteger(v.people) || !Number.isInteger(children) || children >= v.people) {
-    throw new RangeError("Ein Haushalt braucht mindestens eine erwachsene Person. Gib ganze Personenzahlen an.");
+    throw new RangeError("Zähle zuerst alle Personen im Haushalt. Darunter muss mindestens eine erwachsene Person sein.");
   }
   const wageFactor = outcome.realWagePerEmployee / base.realWagePerEmployee;
-  const expenses = [["Kaltmiete und Betrieb","rent"],["Energie","energy"],["Mobilität","mobility"],["Warenkorb","basket"],["Pflegeaufwand","care"]]
-    .map(([label,key])=>[label,v[key],"€",v[key]*(1+pct(v[key+"Change"] ?? 0))]);
+  const expenseItems = [
+    ["Miete und Nebenkosten ohne Energie","rent","Wohnung und laufende Kosten wie Wasser oder Müllabfuhr."],
+    ["Heizung und Strom","energy","Deine Ausgaben für Wärme und Strom."],
+    ["Wege im Alltag","mobility","Zum Beispiel Bus, Bahn, Fahrrad oder Auto."],
+    ["Einkäufe und andere Alltagsausgaben","basket","Zum Beispiel Lebensmittel, Kleidung und andere Dienste."],
+    ["Eigene Ausgaben für Pflege","care","Was euer Haushalt selbst für Pflege bezahlt."]
+  ];
+  const expenses = expenseItems.map(([label,key,help])=>
+    [label,v[key],"€",v[key]*(1+pct(v[key+"Change"] ?? 0)),help]);
   const fixedCosts = expenses.reduce((sum,row)=>sum+row[1],0);
   const projectedCosts = expenses.reduce((sum,row)=>sum+row[3],0);
   const disposable = v.gross-v.tax-v.social+v.benefits;
@@ -308,14 +323,31 @@ export function householdExample(v, base, outcome) {
   const projectedTax = v.tax*wageFactor;
   const pilot = outcome.monthly*(v.people-children);
   const bonus = v.bonus ?? 0;
-  const projected = projectedGross-projectedTax-projectedContribution+v.benefits+pilot+bonus;
-  const futureHours=v.hours*outcome.hoursPerWorker/base.hoursPerWorker;
-  return [
-    ["Markteinkommen",v.gross,"€",projectedGross],["Steuern",v.tax,"€",projectedTax],["Abgaben",v.social,"€",projectedContribution],
-    ["Bestandsleistungen",v.benefits,"€",v.benefits],["Modell-Grunddividende für Erwachsene",0,"€",pilot],
-    ["Geschützter Anteil der Kinder (gesondert)",0,"€",outcome.monthly*children],["Persönliche Bonusannahme",0,"€",bonus],
-    ["Verfügbares Realeinkommen",disposable,"€",projected], ...expenses,
-    ["Realer Rest nach diesen Ausgaben",disposable-fixedCosts,"€",projected-projectedCosts],["Wöchentliche Erwerbsarbeitszeit",v.hours,"Stunden",futureHours],
-    ["Wöchentlicher Zeitgewinn aus Arbeit gegenüber Basis",0,"Stunden",v.hours-futureHours]
-  ];
+  const impactIncome = projectedGross+pilot+bonus;
+  const projected = impactIncome-projectedTax-projectedContribution+v.benefits;
+  const futureHours = v.hours*outcome.hoursPerWorker/base.hoursPerWorker;
+  return {
+    income: [
+      ["Wirkungseinkommen vor Abzügen",v.gross,"€",impactIncome,"Die Summe aus Markteinkommen, Grunddividende der Erwachsenen und einem möglichen Bonus."],
+      ["Markteinkommen",v.gross,"€",projectedGross,"Was die Erwachsenen durch Arbeit oder Selbstständigkeit vor Steuern und Beiträgen verdienen."],
+      ["Grunddividende der Erwachsenen",0,"€",pilot,"Der monatliche Grundbetrag, den der Wirkungsfonds im gewählten Beispiel für die Erwachsenen finanzieren kann."],
+      ["Wirkungsbonus",0,"€",bonus,"Eine mögliche zusätzliche Zahlung für Tätigkeiten, die anderen nutzen. Hier steht der von dir eingetragene Betrag."],
+      ["Eigener Anteil der Kinder",0,"€",outcome.monthly*children,"Die Grunddividende der Kinder gehört ihnen. Sie steht hier getrennt vom Geld der Erwachsenen."]
+    ],
+    budget: [
+      ["Geld nach Steuern und Beiträgen",disposable,"€",projected,"So viel steht dem Haushalt vor den unten gezeigten Ausgaben zur Verfügung. Bestehende Renten und Leistungen zählen hier mit."],
+      ["Ausgaben für Wohnen und Alltag",fixedCosts,"€",projectedCosts,"Die Summe aus Miete, Energie, Wegen, Einkäufen und eigenen Pflegeausgaben."],
+      ["Was nach diesen Ausgaben übrig bleibt",disposable-fixedCosts,"€",projected-projectedCosts,"Das Geld nach den eingetragenen Ausgaben. Weitere Ausgaben kannst du ergänzen."]
+    ],
+    details: [
+      ["Einkommensteuer",v.tax,"€",projectedTax,"Die eingegebene Steuer entwickelt sich in der Rechnung im gleichen Verhältnis wie das Einkommen."],
+      ["Beiträge für die soziale Sicherung",v.social,"€",projectedContribution,"Dazu gehören zum Beispiel deine Beiträge für Krankenversicherung und Rente. Das Modell rechnet sie vereinfacht fort."],
+      ["Renten und Leistungen, die ihr bereits bekommt",v.benefits,"€",v.benefits,"Zum Beispiel Kindergeld oder Rente. Für den Vergleich setzt die Rechnung denselben Betrag in vergleichbarer Kaufkraft an."],
+      ...expenses
+    ],
+    work: [
+      ["Bezahlte Arbeitszeit aller Erwachsenen zusammen",v.hours,"Stunden",futureHours,"Die Summe der bezahlten Arbeitsstunden im Haushalt pro Woche."],
+      ["Mögliche Zeitersparnis pro Woche",0,"Stunden",v.hours-futureHours,"Vergleich mit der Arbeitszeit im Ausgangsjahr. Ein Minus bedeutet, dass der Haushalt mehr Stunden arbeitet."]
+    ]
+  };
 }
