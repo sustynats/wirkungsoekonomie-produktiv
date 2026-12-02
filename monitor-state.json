@@ -17,12 +17,17 @@
       "firstSeen": "2026-11-22T21:21:00.804Z",
       "active": true
     },
-    "delivery-deploy.yml": {
-      "firstSeen": "2026-12-02T17:20:58.782Z",
-      "active": true
+    "sdg-delivery": {
+      "firstSeen": "2026-12-02T18:06:12.635Z",
+      "active": false
     }
   },
-  "outbox": [],
+  "outbox": [
+    {
+      "id": "011b0e44bb6d8747e731f6d7",
+      "content": "✓ WÖk-Störung behoben\nWebsite-Auslieferung\nPrüfung: 2026-12-02T18:06:12.635Z"
+    }
+  ],
   "dailyDate": "2026-12-02",
   "public_delivery": {
     "started_at": "2026-09-14T05:06:00.782Z",
@@ -4173,7 +4178,7 @@
       }
     },
     "last_new_at": "2026-11-22T23:20:51.984Z",
-    "checked_at": "2026-12-02T17:50:55.603Z",
+    "checked_at": "2026-12-02T18:06:12.635Z",
     "last_current_new_at": "2026-11-22T22:20:51.616Z"
   },
   "recovery_attempts": [
