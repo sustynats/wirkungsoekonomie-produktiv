@@ -1,5 +1,5 @@
-import { economy, scenarioParameters, sectors } from "./model.mjs";
-import { householdExample, householdInputs, households, labs } from "./labs.mjs";
+import { economy, scenarioParameters, sectors } from "./model.js";
+import { householdExample, householdInputs, households, labs } from "./labs.js";
 
 const settings = fetch("/vision/modell.json").then(response => {
   if (!response.ok) throw new Error("Die Modelldaten konnten nicht geladen werden.");

@@ -49,9 +49,10 @@ const docs = {
 };
 
 const tools = [
-  ["Wirkungsrenten-Rechner", "Demo", "Zeigt Basisrente, klassische Anwartschaft, Lebenswirkungs-Faktor, Wirkungsdividende und Fondsanteil modellhaft.", "erleben/wirkungsrenten-rechner/"],
-  ["Lebenswirkungs-Konto", "Modul", "Macht Care, Bildung, Pflege, Ehrenamt, Transformation und Gemeinwesenbeiträge sichtbar, ohne Menschen zu bewerten.", "wirkungsfelder/rente-soziale-sicherung/lebenswirkungs-konto/"],
-  ["Lebenswirkungs-Faktor", "Berechnungslogik", "Begrenzter Pilotkorridor für anerkannte positive Wirkleistung, mit Würdegrenze und Korrekturverfahren.", "wirkungsfelder/rente-soziale-sicherung/lebenswirkungs-faktor/"],
+  ["Wirkungsrente in Vision 2040", "Szenario", "Vergleicht erworbene Ansprüche, lebenslange Grunddividende und eine gedeckte tätigkeitsbezogene Ergänzung.", "vision/simulator/#rente"],
+  ["Historischer Wirkungsrenten-Rechner", "Früherer Modellstand", "Dokumentiert eine frühere Berechnung zur Wirkungsrente.", "erleben/wirkungsrenten-rechner/"],
+  ["Lebenswirkungs-Konto", "Historische Vertiefung", "Ein früher Vorschlag zur Dokumentation gesellschaftlicher Tätigkeiten.", "wirkungsfelder/rente-soziale-sicherung/lebenswirkungs-konto/"],
+  ["Lebenswirkungs-Faktor", "Historische Vertiefung", "Eine frühere Berechnungsidee aus der Entwicklung der Wirkungsrente.", "wirkungsfelder/rente-soziale-sicherung/lebenswirkungs-faktor/"],
   ["Renten-Impact-Fonds", "Fonds", "Verbindet Alterssicherung, Kapitalwirkung, Transformationsfinanzierung und positive Netto-Wirkung.", "wirkungsfelder/rente-soziale-sicherung/renten-impact-fonds/"],
   ["Wirkungsfonds", "Querschnitt", "Fondsarchitektur für Rente, Bildung, Gesundheit, Wohnen, Demokratie, Medien, Innovation und Regeneration.", "wirkungsfelder/finanzsystem-kapital/finanzierbarkeit-wirkungsfonds/"],
   ["Wirkungseinkommensteuer", "Steuerkonzept", "Ordnet Einkommen nach Höhe, Entstehungskontext und Wirkung ein.", "werkzeuge/wirkungseinkommensteuer/"],

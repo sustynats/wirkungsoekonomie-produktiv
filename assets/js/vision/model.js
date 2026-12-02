@@ -1,4 +1,4 @@
-import { capacityPressure, financingBridge } from "./stability.mjs";
+import { capacityPressure, financingBridge } from "./stability.js";
 
 const roundMoney = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
 const sum = (values) => values.reduce((total, value) => total + value, 0);

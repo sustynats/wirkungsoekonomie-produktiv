@@ -23,15 +23,30 @@ for (const [route,role] of audit) {
 }
 
 const pensionHub = "wirkungsfelder/rente-soziale-sicherung/";
-for (const suffix of ["","lebenswirkungs-konto/","lebenswirkungs-faktor/","basisrente-wuerdesicherung/"]) {
-  const file = new URL(pensionHub+suffix+"index.html",root);
+const pensionPages = [pensionHub+"index.html", ...[
+  "konzept", "dossier", "dossiers", "detailkonzepte", "lebenswirkungs-konto", "lebenswirkungs-faktor",
+  "basisrente-wuerdesicherung", "wirkungsrente-generationenvertrag", "renten-impact-fonds", "care-bildung-ehrenamt",
+  "recht-datenschutz-korrektur", "politische-umsetzung", "automatisierung-sozialabgaben", "betriebliche-private-vorsorge"
+].map(slug=>pensionHub+slug+"/index.html"), "fuer/rente.html", "erleben/wirkungsrenten-rechner/index.html"];
+for (const relative of pensionPages) {
+  const file = new URL(relative,root);
   const old = fs.readFileSync(file,"utf8");
-  if (old.includes("data-vision-pension-note")) continue;
-  const legacy = suffix ? "Diese Fassung dokumentiert einen früheren Entwicklungsstand. " : "";
-  const notice = `<aside class="section" data-vision-pension-note aria-label="Standhinweis zur Wirkungsrente"><div class="callout"><p><strong>Wirkungsrente in Vision 2040</strong></p><p>${legacy}Die Grunddividende bleibt im Zielmodell lebenslang bestehen. Die Wirkungsrente ergänzt erworbene Ansprüche und die Grunddividende. Sie setzt tätigkeitsbezogene, rechtlich überprüfbare Kriterien voraus. Historische persönliche Wirkungsfaktoren und individuelle Wirkungskonten gehören nicht zu diesem Modell.</p><p><a href="/vision/rente/">Aktuelles Modell und offene Rechtsfragen zur Wirkungsrente</a></p></div></aside>`;
-  const updated = old.replace(/(<\/h1>[\s\S]*?<\/section>)/i,"$1"+notice);
-  if (updated === old) throw new Error("Einfügepunkt für Rentenhinweis fehlt: "+suffix);
-  fs.writeFileSync(file,updated);
+  const historic = relative !== pensionHub+"index.html";
+  const passage = historic ? "Die hier erläuterten persönlichen Faktoren, Konten und Rechenformeln dokumentieren einen früheren Entwicklungsstand. " : "";
+  const notice = `<aside class="section" data-vision-pension-note aria-label="Standhinweis zur Wirkungsrente"><div class="callout"><p><strong>Wirkungsrente in Vision 2040</strong></p><p>${passage}Die Grunddividende bleibt im Zielmodell lebenslang bestehen. Die Wirkungsrente ergänzt erworbene Ansprüche und die Grunddividende. Sie setzt tätigkeitsbezogene, rechtlich überprüfbare Kriterien voraus. Historische persönliche Wirkungsfaktoren und individuelle Wirkungskonten gehören nicht zu diesem Modell.</p><p><a href="/vision/rente/">Aktuelles Modell und offene Rechtsfragen zur Wirkungsrente</a> · <a href="/vision/simulator/#rente">Aktueller Szenariorechner</a></p></div></aside>`;
+  let updated = old.replace(/<aside class="section" data-vision-pension-note[\s\S]*?<\/aside>/i,"");
+  updated = updated.replace(/(<\/h1>[\s\S]*?<\/section>)/i,"$1"+notice);
+  if (!updated.includes("data-vision-pension-note")) throw new Error("Einfügepunkt für Rentenhinweis fehlt: "+relative);
+  if (relative === "fuer/rente.html") {
+    updated = updated.replace("Diese Seite erklärt die aktuelle Systematik der Wirkungsökonomie.", "Diese Fassung dokumentiert einen früheren Entwicklungsstand der Wirkungsrente.")
+      .replace("Wirkungsrente als Modellrechnung</h2>", "Historische Modellrechnung</h2>")
+      .replace("Arbeitsformel nach Master: keine Leistungszusage, keine finale gesetzliche oder fiskalische Bewertung.", `Diese frühere Berechnung bleibt zur Einordnung dokumentiert. <a href="/vision/simulator/#rente">Das aktuelle Szenario zur Wirkungsrente durchrechnen</a>.`);
+  }
+  if (relative.startsWith("erleben/")) {
+    updated = updated.replace(/<title>[^<]+<\/title>/i,"<title>Historischer Wirkungsrenten-Rechner | Wirkungsökonomie</title>")
+      .replace(/<h1>Wirkungsrenten-Rechner<\/h1>/i,"<h1>Historischer Wirkungsrenten-Rechner</h1>");
+  }
+  if (updated !== old) fs.writeFileSync(file,updated);
 }
 
 const route = "werkzeuge/wirkungsumsatzsteuer/";
