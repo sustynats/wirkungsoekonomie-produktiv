@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { renderSiteHeader, renderSiteFooter } from "../lib/site-shell.mjs";
-import { economy } from "../../assets/js/vision/model.mjs";
+import { economy } from "../../assets/js/vision/model.js";
 import { absolutePriceReversal } from "../../assets/js/woek-product-scenario.js";
 import { consistency, filmBridge } from "../../content/vision/consistency.mjs";
 import { fieldPages, routeLabels } from "../../content/vision/integration.mjs";
-import { labs, householdInputs, households } from "../../assets/js/vision/labs.mjs";
+import { labs, householdInputs, households } from "../../assets/js/vision/labs.js";
 import { topics, stages, economics } from "../../content/vision/topics.mjs";
 import { legal, legalSources, roadmap, questions, research } from "../../content/vision/editorial.mjs";
 
@@ -113,7 +113,7 @@ ${slug?`${areaNav(route)}<header class="v-pagehead"><p class="v-kicker">Vision 2
 ${body}
 </main>
 ${shellFooter}
-${scripts?'<script type="module" src="/assets/js/vision/main.mjs"></script>':""}
+${scripts?'<script type="module" src="/assets/js/vision/main.js"></script>':""}
 </body>
 </html>
 `);
@@ -323,7 +323,7 @@ layout("methodik","So kannst du das Modell überprüfen","Formeln, Bilanzgrenzen
   +section("Konsistenzprüfung der Wirkungsökonomie",prose("Die Prüfung dokumentiert fachliche Änderungen und offene Fragen, die beim Zusammenführen der Modelle für die Vision sichtbar geworden sind. Die Tabelle enthält die betroffenen Themen. Die Fachquellen werden auf den jeweiligen Seiten aufgeschlüsselt.")
     +table(["Kategorie","Bereich","Befund und Bearbeitung","Vertiefung"],consistency.map(([code,area,finding,routes])=>[code,esc(area),esc(finding),relatedVision(routes)]))
     +list([link("/referenz/kapitel-057-wirkungseinkommen/","Online-Buch, Kapitel 57"),link("/referenz/kapitel-058-wirkungsrente/","Online-Buch, Kapitel 58"),link("/referenz/innovationsdividende/","Fachliches Addendum zur Innovationsdividende"),link("/vision/wirkungssteuer/#audit","Dokumentierte historische Steuerdarstellungen"),link("/fuer/rente.html#rechner","Historische Rentenformel mit Standhinweis"),link("/erleben/wirkungsrenten-rechner/","Historischer Wirkungsrenten-Rechner")]),"konsistenz")
-  +section("Reproduzierbare Ergebnisse",list([link("/vision/modell.json","Modellregister und Annahmen als JSON"),link("/vision/szenarien.csv","Jahreswerte der fünf Standardszenarien als CSV"),link("/assets/js/vision/model.mjs","Berechnungsfunktionen"),link("/vision/simulator/#deutschland","Parameter ändern und Szenario teilen")])));
+  +section("Reproduzierbare Ergebnisse",list([link("/vision/modell.json","Modellregister und Annahmen als JSON"),link("/vision/szenarien.csv","Jahreswerte der fünf Standardszenarien als CSV"),link("/assets/js/vision/model.js","Berechnungsfunktionen"),link("/vision/simulator/#deutschland","Parameter ändern und Szenario teilen")])));
 
 const parameterRows=Object.entries(config.parameters).map(([id,[label,unit,low,mid,high,note,dependencies]])=>[`<span id="p-${id}">${esc(label)}</span>`,esc(unit),[low,mid,high].map(value=>format.format(value)).join(" / "),esc(note+" Abhängig von "+dependencies+".")]);
 layout("quellen","Daten, Quellen und Annahmen","Die Zahlen haben einen Ursprung, eine Einheit, einen Berichtsstand und eine Gültigkeitsgrenze. Das Register enthält die Daten und Rechenannahmen der Version "+config.version+".",

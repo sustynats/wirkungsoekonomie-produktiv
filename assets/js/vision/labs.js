@@ -1,6 +1,6 @@
-import { annuity, automationCase, fundBudget, priceEffect } from "./model.mjs";
+import { annuity, automationCase, fundBudget, priceEffect } from "./model.js";
 import { absolutePriceReversal } from "../woek-product-scenario.js";
-import { capacityPressure, financingBridge, housingCredit, purchasingPower } from "./stability.mjs";
+import { capacityPressure, financingBridge, housingCredit, purchasingPower } from "./stability.js";
 
 // A field specifies label, unit, example, minimum, maximum, step. Percentages
 // are converted once at the model boundary.

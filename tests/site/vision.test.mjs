@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { annuity, automationCase, economy, fundBudget, priceEffect, sectors } from "../../assets/js/vision/model.mjs";
+import { annuity, automationCase, economy, fundBudget, priceEffect, sectors } from "../../assets/js/vision/model.js";
 import { absolutePriceReversal } from "../../assets/js/woek-product-scenario.js";
-import { capacityPressure, financingBridge, housingCredit, purchasingPower } from "../../assets/js/vision/stability.mjs";
-import { householdExample, households, labs } from "../../assets/js/vision/labs.mjs";
+import { capacityPressure, financingBridge, housingCredit, purchasingPower } from "../../assets/js/vision/stability.js";
+import { householdExample, households, labs } from "../../assets/js/vision/labs.js";
 
 const shirts = JSON.parse(fs.readFileSync("content/examples/two-shirts-revision.json"));
 const config = JSON.parse(fs.readFileSync("content/vision/assumptions.json"));
@@ -165,6 +165,8 @@ test("publishable routes, source anchors, canonical URLs and exports",()=>{
     const html=fs.readFileSync(file,"utf8");
     const route="/"+file.replace(/index\.html$/,"");
     assert.ok(html.includes(`<link rel="canonical" href="https://wirkungsoekonomie.de${route}">`));
+    // Published runtime modules must survive the Pages artifact source-file filter.
+    assert.doesNotMatch(html, /\/assets\/js\/vision\/[^"]+\.mjs/);
     for (const [,url] of html.matchAll(/(?:href|src)="(\/[^"]+)"/g)) {
       const parsed=new URL(url,"https://wirkungsoekonomie.de");
       const target=parsed.pathname.slice(1)+(parsed.pathname.endsWith("/")?"index.html":"");
