@@ -33,7 +33,23 @@ const classOptions = tariffClasses.map(value => `<option value="${value}">${clas
 const creditCases = Object.fromEntries(Object.entries(data.chain.credit).map(([key, shares]) => [
   key, scenario.chainScenario(data.chain.net_cents, data.chain.rate, shares),
 ]));
+const funded = scenario.absolutePriceReversal(data);
+const stressed = scenario.absolutePriceReversal(data, { unitsA: 50, unitsB: 150 });
+const fundedRows = [
+  tr('Endpreis bisher', [funded.shirtA.base.gross, funded.originalB.gross].map(euro)),
+  tr('Eigenständige Wirkungssteuer', [funded.shirtA.levy, funded.shirtB.levy].map(euro)),
+  tr('Umsatzsteuer bei gleichbleibendem Satz', [funded.shirtA.vat, funded.shirtB.vat].map(euro)),
+  tr('Preis vor Fondsentlastung', [funded.shirtA.gross, funded.shirtB.gross].map(euro)),
+  tr('Kundenzahlbetrag nach Fondsleistung', [funded.shirtA.gross, funded.customerB].map(euro)),
+  tr('Stücküberschuss im Modell', [funded.shirtA.contribution, funded.shirtB.contribution].map(euro)),
+].join('');
 const values = {
+  funded_rows: fundedRows,
+  funded_tax: euro(funded.taxRevenue),
+  funded_relief: euro(funded.reliefPaid),
+  funded_remaining: euro(funded.remaining),
+  funded_vat: euro(funded.vatChange),
+  funded_stress: euro(stressed.reliefNeed - stressed.taxRevenue),
   reading_time: '3 Minuten für den Überblick',
   baseline_prices: products.map(p => `<figure class="shirt-product shirt-${p.id.toLowerCase()}">
     <img src="/assets/visuals/examples/woek-shirt-${p.id.toLowerCase()}.svg" width="320" height="345" alt="" decoding="async">

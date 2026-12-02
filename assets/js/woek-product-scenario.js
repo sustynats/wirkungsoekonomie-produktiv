@@ -96,3 +96,39 @@ export function tradeStatus(route) {
   }
   return { route, treatment: OPEN, legalEffectStatus: 'NOT_IN_FORCE' };
 }
+
+// The subsidy is attributable to a sale and included in consideration.
+// The supplier receives the same gross amount from the buyer and the fund together.
+export function absolutePriceReversal(data, {
+  unitsA = data.absolute_reversal.baseline_units[0],
+  unitsB = data.absolute_reversal.baseline_units[1],
+  passThrough = data.absolute_reversal.pass_through,
+  improvedCost = data.products[1].cost_cents,
+  securedBudget = 0,
+  commitments = 0,
+} = {}) {
+  for (const units of [unitsA, unitsB]) requireInteger(units, 0, 1_000_000);
+  for (const value of [improvedCost, securedBudget, commitments]) requireInteger(value, 0, 1_000_000_000);
+  const preset = data.absolute_reversal;
+  const [a, b] = data.products;
+  const originalB = basePrice(b, data.vat_rate);
+  const alternatives = [a, { ...b, cost_cents: improvedCost, net_cents: improvedCost + originalB.contribution }];
+  const [shirtA, shirtB] = alternatives.map((product, index) => retailScenario(product, {
+    rate: data.working_scale[preset.hypothetical_classes[index]],
+    vatRate: data.vat_rate, vatBasis: preset.vat_basis, passThrough,
+  }));
+  const targetPrice = shirtA.base.gross;
+  const needPerUnit = Math.max(0, shirtB.gross - targetPrice);
+  const taxRevenue = shirtA.levy * unitsA + shirtB.levy * unitsB;
+  const reliefNeed = needPerUnit * unitsB;
+  const available = Math.max(0, taxRevenue + securedBudget - commitments);
+  const fundedPerUnit = unitsB ? Math.min(needPerUnit, Math.floor(available / unitsB)) : 0;
+  const reliefPaid = fundedPerUnit * unitsB;
+  const customerB = shirtB.gross - fundedPerUnit;
+  const basketBefore = targetPrice * unitsA + originalB.gross * unitsB;
+  const basketAfter = shirtA.gross * unitsA + customerB * unitsB;
+  return { shirtA, shirtB, originalB, targetPrice, needPerUnit, fundedPerUnit, taxRevenue, reliefNeed, reliefPaid, customerB,
+    budgetGap: Math.max(0, reliefNeed - available), gap: reliefNeed - reliefPaid, remaining: available - reliefPaid, commitmentsGap: Math.max(0, commitments - taxRevenue - securedBudget),
+    vatChange: (shirtA.vat - shirtA.base.vat) * unitsA + (shirtB.vat - originalB.vat) * unitsB,
+    basketBefore, basketAfter, basketChangePct: basketBefore ? (basketAfter - basketBefore) * 100 / basketBefore : null };
+}

@@ -1,4 +1,6 @@
 import { annuity, automationCase, fundBudget, priceEffect } from "./model.mjs";
+import { absolutePriceReversal } from "../woek-product-scenario.js";
+import { capacityPressure, financingBridge, housingCredit, purchasingPower } from "./stability.mjs";
 
 // A field specifies label, unit, example, minimum, maximum, step. Percentages
 // are converted once at the model boundary.
@@ -8,50 +10,161 @@ const eur = (label, initial, min = 0, max = 10000000) => [label, "€", initial,
 const count = (label, initial, min = 0, max = 1000000, unit = "") => [label, unit, initial, min, max, 1];
 const pct = (value) => value / 100;
 const lines = (...rows) => rows;
-const productFields = (suffix, values) => Object.fromEntries([
-  ["net", eur("Nettopreis", values[0], 0.01)], ["base", eur("Wirkungssteuerbasis", values[1])],
-  ["tariff", rate("Wirkungssteuertarif", values[2])], ["pass", percent("Weitergabequote", 100)],
-  ["transfer", eur("Separat gewährte Verbraucherentlastung", values[3])],
-  ["unitCost", eur("Variable Stückkosten", values[4])], ["volume", count("Ausgangsabsatz", 1000)],
-  ["elasticity", ["Betrag der Eigenpreiselastizität", "", 0.8, 0, 5, 0.1]]
-].map(([key, field]) => [key + suffix, field]));
-const product = (v, suffix) => priceEffect({
-  net:v["net"+suffix], base:v["base"+suffix], tariff:pct(v["tariff"+suffix]),
-  pass:pct(v["pass"+suffix]), vat:pct(v["vat"+suffix]), transfer:v["transfer"+suffix],
-  unitCost:v["unitCost"+suffix], volume:v["volume"+suffix], elasticity:v["elasticity"+suffix]
-});
-
 export const labs = {
   produktsteuer: {
-    title: "Produktwirkungssteuer und Preise",
-    intro: "Zwei Produkte, ein unveränderter Umsatzsteuersatz je Produktkategorie. Die Wirkungsklasse dient der Dokumentation. Der Tarif stammt aus einer hypothetischen separaten Tarifentscheidung. Beide Produkte müssen vergleichbar sein.",
-    groups: [
-      ["Produkt A · bessere Wirkung", {classA:["Wirkungsklasse A", "", 2, -3, 3, 1],vatA:["Umsatzsteuer nach Produktkategorie A", "%", 19, 7, 19, 12], ...productFields("A", [100, 100, 0, 11.9, 75])}],
-      ["Produkt B · schlechtere Wirkung", {classB:["Wirkungsklasse B", "", -2, -3, 3, 1],vatB:["Umsatzsteuer nach Produktkategorie B", "%", 19, 7, 19, 12], ...productFields("B", [90, 100, 20, 0, 65])}]
-    ],
-    formula: "Steuer = separate Bemessungsgrundlage × Tarif. Umsatzsteuerbasis = Nettopreis − nicht weitergegebener Anteil + Produktsteuer. Aufwand = Endpreis − separater Transfer. Absatz = Ausgangsabsatz × (neuer effektiver Preis ÷ alter Preis) ^ −Elastizität. Die getrennten Eigenpreisreaktionen erfassen keinen Wechsel zwischen den Produkten.",
-    calculate(v) {
-      const a = product(v, "A"), b = product(v, "B");
-      const labels = [
-        ["Bisheriger Endpreis", "previous", "€"], ["Produktwirkungssteuer", "tax", "€"], ["Umsatzsteuerbasis", "vatBase", "€"],
-        ["Umsatzsteuer", "vatAmount", "€"], ["Endpreis vor Entlastung", "end", "€"], ["Tatsächlicher Aufwand", "effective", "€"],
-        ["Deckungsbeitrag je Stück", "unitMargin", "€"], ["Reagierender Absatz", "quantity", "Stück"],
-        ["Aufkommen Produktsteuer", "taxRevenue", "€"], ["Änderung Umsatzsteueraufkommen", "vatDelta", "€"],
-        ["Kosten Verbraucherentlastung", "reliefCost", "€"], ["Fiskalischer Nettoeffekt", "fiscalDelta", "€"], ["Änderung Deckungsbeitrag in Summe", "marginDelta", "€"]
-      ];
-      return labels.map(([label, key, unit]) => [label, a[key], unit, b[key]]);
+    title: "Absolute Preisumkehr und Fonds",
+    intro: "Der gemeinsame T-Shirt-Lernfall von Film und Website. Verändere Absatz, Weitergabe, gesicherte Mittel und die Kosten des besser wirkenden Shirts. Die Umsatzsteuer folgt in beiden Fällen dem Regelsatz. Die Klassen bleiben Lehrannahmen.",
+    fields: {
+      unitsA:count("Verkäufe des schlechter wirkenden Shirts A",100),
+      unitsB:count("Verkäufe des besser wirkenden Shirts B",100),
+      pass:percent("Weitergabe der Zusatzsteuer",100),
+      improvedCost:eur("Kosten je Shirt B",10),
+      securedBudget:eur("Zusätzlich gesicherte Fondsmittel",0),
+      commitments:eur("Verwaltung, Rücklagen und weitere Verpflichtungen",0)
     },
-    columns: ["Produkt A", "Produkt B"], sources: "mwst,ust12,wstg"
+    formula: "Die unabhängige Wirkungssteuer fällt im Lernfall einmal an. Die Fondsleistung an den Verkäufer ist als preisbezogener Teil der Gegenleistung angesetzt. Das Budget deckt höchstens den Bedarf und wird auf ganze Cent je verkauftem Shirt verteilt. Der unverändert zusammengesetzte Warenkorb dient allein als Vergleich.",
+    calculate(v, shirts) {
+      const row = absolutePriceReversal(shirts, {unitsA:v.unitsA,unitsB:v.unitsB,passThrough:Math.round(v.pass),
+        improvedCost:Math.round(v.improvedCost*100),securedBudget:Math.round(v.securedBudget*100),commitments:Math.round(v.commitments*100)});
+      return lines(["Shirt A bisher", row.shirtA.base.gross/100,"€"],["Shirt A nach Wirkungssteuer",row.shirtA.gross/100,"€"],
+        ["Shirt B ursprünglich",row.originalB.gross/100,"€"],["Shirt B vor Entlastung",row.shirtB.gross/100,"€"],
+        ["Kundenzahlbetrag B nach gedeckter Entlastung",row.customerB/100,"€"],["Stücküberschuss B",row.shirtB.contribution/100,"€"],
+        ["Wirkungssteueraufkommen",row.taxRevenue/100,"€"],["Entlastung für Zielpreis nötig",row.reliefNeed/100,"€"],
+        ["Tatsächlich gedeckte Entlastung",row.reliefPaid/100,"€"],["Finanzierungslücke vor Cent-Rundung",row.budgetGap/100,"€"],
+        ["Offene Zielentlastung nach Cent-Rundung",row.gap/100,"€"],
+        ["Weitere nicht gedeckte Verpflichtungen",row.commitmentsGap/100,"€"],
+        ["Rest im Fonds nach Entlastung",row.remaining/100,"€"],["Separater Umsatzsteuereffekt",row.vatChange/100,"€"],
+        ["Kundenausgaben bei derselben Absatzmenge vorher",row.basketBefore/100,"€"],
+        ["Kundenausgaben bei derselben Absatzmenge nachher",row.basketAfter/100,"€"],["Veränderung dieses Warenkorbs",row.basketChangePct,"%"]);
+    }, sources: "mwst,wallons,ust12,wstg"
+  },
+  preisreaktion: {
+    title:"Absatzreaktion und Steueraufkommen",
+    intro:"Ein Produkt mit unabhängiger Bemessungsgrundlage. Wähle die Umsatzsteuer nach Produktkategorie und variiere Weitergabe und Preiselastizität.",
+    fields:{net:eur("Nettopreis vor Einführung",12,0.01), unitCost:eur("Stückkosten",8),base:eur("Gesonderte Bemessungsgrundlage",12),
+      tariff:rate("Beispieltarif der Produktwirkungssteuer",25),pass:percent("Weitergabe",100),
+      vat:["Umsatzsteuer der Produktkategorie","%",19,7,19,1],volume:count("Absatz bisher",100),
+      elasticity:["Betrag der Eigenpreiselastizität","",0.8,0,5,0.1]},
+    formula:"Absatz = Ausgangsabsatz × (neuer Preis ÷ bisheriger Preis) hoch minus Elastizität. Der Absatz ist ein Erwartungswert. Ersatzkäufe, Marktstruktur und eine zusätzliche preisbezogene Fondsleistung bleiben hier offen.",
+    calculate(v) {
+      const row = priceEffect({...v, tariff:pct(v.tariff),pass:pct(v.pass),vat:pct(v.vat)});
+      return lines(["Endpreis bisher",row.previous,"€"],["Endpreis im Modell",row.end,"€"],["Absatz nach Preisänderung",row.quantity,"Stück"],
+        ["Stücküberschuss",row.unitMargin,"€"],["Wirkungssteueraufkommen",row.taxRevenue,"€"],
+        ["Veränderung des Umsatzsteueraufkommens",row.vatDelta,"€"],["Veränderung des Überschusses aus Absatz",row.marginDelta,"€"]);
+    }, sources:"mwst,ust12,wstg"
+  },
+  finanzierungsbruecke: {
+    title:"Grunddividende rückwärts finanzieren",
+    intro:"Die Zielrechnung beginnt bei 2.000 Euro. Jede Quelle ist als tatsächlich gesicherter jährlicher Nettozufluss zu belegen. Bestehende Ansprüche, nicht liquiditätswirksame Nutzen sowie bereits gebuchte Fondsmittel können die Lücke nicht schließen.",
+    fields:{
+      eligible:count("Anspruchspersonen",83500000,1,100000000), monthlyTarget:eur("Realer Monatsbetrag je Person",2000,0,5000),
+      bonus:count("Wirkungsboni",0,0,3500,"Mrd. €"), additionalBenefits:count("Zusätzlich verbleibende oder neue Leistungen",0,0,3500,"Mrd. €"),
+      transition:count("Verwaltung und Übergang",0,0,3500,"Mrd. €"), replaceable:count("Rechtlich und praktisch tatsächlich ersetzbare Leistungen",0,0,3500,"Mrd. €"),
+      netTax:count("Zusätzlich sicher verfügbare Nettosteuern",0,0,3500,"Mrd. €"), machine:count("Tatsächliche Nettomittel aus Automatisierung",0,0,3500,"Mrd. €"),
+      distributions:count("Ausschüttbare Nettoerträge",0,0,3500,"Mrd. €"), cashSavings:count("Nachweislich liquiditätswirksame Entlastung",0,0,3500,"Mrd. €")
+    },
+    formula:"Bruttobedarf = Anspruchspersonen × Monatsziel × 12. Vom Ziel plus Zusatzkosten gehen nur einzeln belegte, zusätzliche Mittel ab. Die erreichbare Auszahlung ergibt sich nach Abzug der anderen Verpflichtungen.",
+    calculate(v) {
+      const money = Object.fromEntries(Object.entries(v).map(([key,value])=>[key,["eligible","monthlyTarget"].includes(key)?value:value*1e9]));
+      const f=financingBridge(money);
+      return lines(["Bruttoauszahlungsbedarf",f.target/1e9,"Mrd. €"],["Zusatzverpflichtungen",f.extraCosts/1e9,"Mrd. €"],["Gesicherte Deckung",f.secured/1e9,"Mrd. €"],["Noch zu finanzieren",f.gap/1e9,"Mrd. €"],["Erreichbare Obergrenze je Monat",f.ceiling,"€"]);
+    }, sources:"population,socialBudget"
+  },
+  kaufkraft: {
+    title:"Kaufkraft und Nachfrageüberhang",
+    intro:"Der Preisindex und die knappe Kapazität beantworten verschiedene Fragen. Setze einen Preisstand und teste die zusätzlichen Ausgaben bei unterschiedlichen Konsumneigungen der Empfänger und der Finanzierenden.",
+    fields:{
+      nominal:eur("Nominale Grunddividende",2000,0,30000),
+      prices:["Preisänderung deines Warenkorbs seit dem Bezugsjahr","%",10,-50,150,0.1],
+      transfer:count("Zusätzlich verfügbarer Transfer im Jahr",100,0,3000,"Mrd. €"),
+      funding:count("Nachfrageentzug bei Finanzierenden",100,0,3000,"Mrd. €"),
+      recipient:percent("Konsumanteil bei Empfängern",85),payer:percent("Konsumanteil bei Finanzierenden",55),
+      capacity:count("Zusätzlich inländisch realisierbares Angebot im selben Zeitraum",25,0,3000,"Mrd. €")
+    },
+    formula:"Reale Kaufkraft = nominaler Betrag ÷ Preisindex. Zusätzliche Nachfrage = Auszahlung × Konsumneigung der Empfänger − Entzug × Konsumneigung der Finanzierenden. Der Vergleich mit zusätzlichem Angebot zeigt rechnerischen Druck, aus dem sich keine Inflationsrate ableitet.",
+    calculate(v) {
+      const p=purchasingPower(v.nominal,v.prices);
+      const c=capacityPressure({transfers:v.transfer,financingWithdrawal:v.funding,recipientPropensity:pct(v.recipient),payerPropensity:pct(v.payer),capacity:v.capacity});
+      return lines(["Kaufkraft in Preisen des Bezugsjahres",p.real,"€"],["Erforderlicher Betrag bei gleichem realem Ziel",p.equivalent,"€"],["Zusätzliche Konsumnachfrage netto",c.incrementalDemand,"Mrd. €"],["Rechnerischer Nachfrageüberhang",c.gap,"Mrd. €"]);
+    },sources:"vpi"
+  },
+  wohnkredit: {
+    title:"Wohnkosten und Wirkungskredit",
+    intro:"Das Filmbeispiel unterstellt gleiche Tilgung. Die Anbieter geben einen Anteil des niedrigeren Zinsaufwands vertraglich gebunden weiter.",
+    fields:{principal:eur("Ausstehendes Kreditkapital",200000),base:rate("Konventioneller Jahreszins",4),impact:rate("Modellzins im Wirkungskredit",3),
+      pass:percent("Gebundene Weitergabe an Bewohner",90),costs:eur("Monatliche Wohnkosten bisher",1140),income:eur("Verfügbares Haushaltseinkommen",3000,0.01)},
+    formula:"Finanzierungsvorteil im ersten Jahr = Kreditbetrag × Zinsdifferenz. Der gebundene Anteil senkt die jährlichen Wohnkosten. Ein negativer Betrag bleibt außerhalb des Modells.",
+    calculate(v) {
+      const x=housingCredit({principal:v.principal,interestBefore:pct(v.base),interestAfter:pct(v.impact),householdShare:pct(v.pass),monthlyBefore:v.costs,householdIncome:v.income});
+      return lines(["Jährlicher Zinsvorteil",x.annualSaving,"€"],["Jährlicher Vorteil Haushalt",x.household,"€"],["Jährlicher Finanzierungsvorteil des Anbieters",x.provider,"€"],["Monatliche Wohnkosten nach Weitergabe",x.monthlyAfter,"€"],
+        ["Wohnkostenquote vorher",x.burdenBefore*100,"%"],["Wohnkostenquote nachher",x.burdenAfter*100,"%"],
+        ["Verfügbar nach Wohnkosten vorher",x.remainingBefore,"€"],["Verfügbar nach Wohnkosten nachher",x.remainingAfter,"€"]);
+    },sources:"housing"
+  },
+  care: {
+    title:"Care-Anerkennung und Betreuungskapazität",
+    intro:"Eine Modellrechnung für ein freiwilliges, begrenztes Programm. Professionelle Versorgung hat einen eigenen Etat und eigene Kapazitätsgrenzen. Zahlen aus der Zeitverwendungserhebung beschreiben unbezahlte Arbeit in einem weiteren Sinn.",
+    fields:{places:count("Förderfähige Plätze",1000,1),hours:count("Anerkannte Stunden pro Person und Monat",20,0,150),
+      pay:eur("Modellzahlung je anerkanntem Zeitraum von einer Stunde",10),admin:eur("Zusätzliche jährliche Verwaltung",15000), professional:eur("Nachgewiesener jährlicher Aufwand für professionelle Ergänzung",250000),
+      budget:eur("Gesicherter Jahresetat",2000000)},
+    formula:"Bedarf = Plätze × Stunden × Satz × 12 + professionelle Ergänzung + Verwaltung. Nur der nach Versorgung und Verwaltung verfügbare Jahresetat trägt weitere förderfähige Plätze.",
+    calculate(v) {
+      const fixed=v.admin+v.professional;
+      const annualUnit=v.hours*v.pay*12;
+      return lines(["Jahresbedarf",v.places*annualUnit+fixed,"€"],["Vorgesehener Etat",v.budget,"€"],["Offener Finanzierungsbedarf",Math.max(0,v.places*annualUnit+fixed-v.budget),"€"],
+        ["Finanzierbare Plätze bei unverändertem Modell",annualUnit?Math.floor(Math.max(0,v.budget-fixed)/annualUnit):null,"Plätze"]);
+    },sources:"careGap,unpaidHours"
+  },
+  innovation: {
+    title:"Realisierter Produktivitätsgewinn",
+    intro:"Vergleiche Output je Stunde und tatsächlich frei gewordene Zeit. Ob daraus ein gesellschaftlicher Nutzen entsteht, hängt vom Einsatz der Zeit, der Qualität und von Nebenwirkungen ab.",
+    fields:{outputBefore:count("Leistung vorher",4000,1),outputAfter:count("Vergleichbare Leistung nachher",4000,1),
+      hoursBefore:count("Arbeitsstunden vorher",4000,1),hoursAfter:count("Arbeitsstunden nachher einschließlich zusätzlicher Prüfung",3200,1)},
+    formula:"Produktivitätsänderung = (Leistung nachher ÷ Stunden nachher) ÷ (Leistung vorher ÷ Stunden vorher) − 1. Zeitersparnis bei vergleichbarer Leistung bewertet die gleiche Menge mit der alten Stundenproduktivität.",
+    calculate(v) {
+      const expected=v.outputAfter*v.hoursBefore/v.outputBefore;
+      const saved=expected-v.hoursAfter;
+      const gain=expected/v.hoursAfter-1;
+      return lines(["Leistung je Stunde vorher",v.outputBefore/v.hoursBefore,"Einheiten"],["Leistung je Stunde nachher",v.outputAfter/v.hoursAfter,"Einheiten"],["Änderung der Produktivität",gain*100,"%"],["Zeitgewinn bei gleicher Vergleichsleistung",saved,"Stunden"],["Zeitgewinn relativ zum Vergleichsaufwand",saved/expected*100,"%"]);
+    },sources:"hours"
+  },
+  rente: {
+    title:"Wirkungsrente und geschützte Ansprüche",
+    intro:"Die Grunddividende wird im Zielmodell lebenslang gedacht. Die Rechnung führt sie einmal auf. Bestehende Ansprüche und zusätzliche Leistungen haben eigene Finanzierungswege.",
+    fields:{earned:eur("Monatlich geschützter erworbener Anspruch",1400),dividend:eur("Monatlich tatsächlich gedeckter Grunddividendenbetrag",0),
+      complement:eur("Vorgesehene zusätzliche monatliche Leistung",150),tax:eur("Modellabzug Steuern und Beiträge",150),
+      eligible:count("Empfangsberechtigte der zusätzlichen Leistung",1000000,1,100000000),available:count("Verfügbarer Kapitalertrag und sonstige gesicherte Mittel",1,0,500,"Mrd. € pro Jahr")},
+    formula:"Die zusätzliche Leistung wird auf das vorhandene Jahresbudget begrenzt. Der alte Anspruch und die Grunddividende werden daneben nur als gesonderte Zahlungspositionen angezeigt. Verrechnung und Steuerrecht einer Reform sind gesondert zu klären.",
+    calculate(v) {
+      const fund=financingBridge({eligible:v.eligible,monthlyTarget:v.complement,distributions:v.available*1e9});
+      const paid=fund.paid/v.eligible/12;
+      return lines(["Geschützter erworbener Anspruch im Beispiel",v.earned,"€ / Monat"],["Grunddividende aus separater Finanzierung",v.dividend,"€ / Monat"],
+        ["Gedeckte zusätzliche Leistung",paid,"€ / Monat"],["Illustrativer Betrag nach Modellabzug",v.earned+v.dividend+paid-v.tax,"€ / Monat"],["Fehlbetrag der zusätzlichen Leistung",fund.gap/1e9,"Mrd. €"]);
+    },sources:"pension,population"
+  },
+  kapitalfonds: {
+    title:"Wirkungsfonds und Ausschüttungsfähigkeit",
+    intro:"Eine vereinfachte Jahresrechnung für einen Investitionsfonds. Einlagen, realisierte Zahlungsrückflüsse, offene Zusagen und Wertverluste haben unterschiedliche Folgen.",
+    fields:{capital:count("Liquider Bestand am Jahresanfang",10,0,3500,"Mrd. €"),newMoney:count("Neu zugeflossene Einlagen",2,0,3500,"Mrd. €"),
+      investments:count("Geplante Investitionsauszahlungen",6,0,3500,"Mrd. €"),committed:count("Gebundene Verpflichtungen und Rücklagen",3,0,3500,"Mrd. €"),
+      cashReturn:count("Tatsächlich realisierte Ertragszahlungen",1,0,3500,"Mrd. €"),cost:count("Verwaltungskosten",0,0,3500,"Mrd. €"),
+      valuationLoss:count("Wertverlust bestehender Anlagen ohne Auszahlung",2,0,3500,"Mrd. €")},
+    formula:"Ausschüttbare Obergrenze ist das kleinere von realisiertem Nettoertrag und freier Liquidität nach Investitionen und Verpflichtungen. Ein buchhalterischer Wertverlust mindert das Vermögen, wird hier aber nicht ein zweites Mal als Auszahlung erfasst.",
+    calculate(v) {
+      const liquid=v.capital+v.newMoney+v.cashReturn-v.investments-v.cost;
+      const maximum=Math.max(0,Math.min(v.cashReturn-v.cost,liquid-v.committed));
+      return lines(["Liquidität vor Ausschüttung",liquid,"Mrd. €"],["Gebundene Verpflichtungen",v.committed,"Mrd. €"],["Obergrenze ausschüttbarer Erträge",maximum,"Mrd. €"],["Offener Liquiditätsbedarf",Math.max(0,v.committed-liquid),"Mrd. €"],["Separater Bewertungsverlust",v.valuationLoss,"Mrd. €"]);
+    },sources:"investment,interest"
   },
   fonds: {
     title:"Wirkungseinkommen und Fonds", intro:"Rechnen Sie vom verfügbaren Geld zurück. Die bestehenden Leistungen bleiben ein Kontextposten. Zusätzliche Boni und Verwaltung haben Vorrang bei der Berechnung des verfügbaren Restbetrags.",
     fields:{eligible:count("Anspruchsberechtigte",83500000,1,100000000),target:eur("Gewünschte Grunddividende pro Monat",100),opening:count("Anfangsbestand",0,0,500,"Mrd. €"),
       receipts:count("Tatsächlich verfügbare Fonds-Einnahmen",15,0,500,"Mrd. €"),refund:count("Zusätzliche übrige steuerliche Rückflüsse an den Fonds",0,0,100,"Mrd. €"),
       legacy:count("Geschützte bestehende Leistungen außerhalb des Fonds",1431,0,3000,"Mrd. €"),bonus:count("Zusätzliche tätigkeitsbezogene Boni",1,0,300,"Mrd. €"),
-      systemBonus:count("Optionaler historischer Systembonus als Verpflichtung",0,0,100,"Mrd. €"),admin:count("Verwaltungskosten",1,0,100,"Mrd. €"),reserves:count("Gebundene Rücklage im Rechenjahr",1,0,100,"Mrd. €")},
+      admin:count("Verwaltungskosten",1,0,100,"Mrd. €"),reserves:count("Gebundene Rücklage im Rechenjahr",1,0,100,"Mrd. €")},
     formula:"Verfügbar = Anfangsbestand + tatsächliche Einnahmen + zusätzliche Rückflüsse. Zahlbare Grunddividende = Minimum aus gewünschter Auszahlung und Rest nach Verpflichtungen. Hier wird die Rücklage für das Rechenjahr abgezogen.",
     calculate(v) {
-      const x = fundBudget({opening:v.opening*1e9,receipts:(v.receipts+v.refund)*1e9,admin:v.admin*1e9,bonus:(v.bonus+v.systemBonus)*1e9,reserves:v.reserves*1e9,eligible:v.eligible,monthlyTarget:v.target});
+      const x = fundBudget({opening:v.opening*1e9,receipts:(v.receipts+v.refund)*1e9,admin:v.admin*1e9,bonus:v.bonus*1e9,reserves:v.reserves*1e9,eligible:v.eligible,monthlyTarget:v.target});
       return lines(["Bruttobedarf",x.requested/1e9,"Mrd. €"],["Finanzierbare Auszahlung bei gesetztem Ziel",x.paid/1e9,"Mrd. €"],["Zielbezogene Auszahlung im Monat",x.monthly,"€"],
         ["Finanzierbare Obergrenze im Monat",x.ceiling,"€"],["Gesamte ungedeckte Verpflichtungen",x.gap/1e9,"Mrd. €"],["Rest nach Rücklage",x.closing/1e9,"Mrd. €"],["Geschützte bestehende Leistungen",v.legacy,"Mrd. €"]);
     },
@@ -151,8 +264,8 @@ export const labs = {
 };
 
 export const households = {
-  familie: ["Familie mit Kindern",4,4500,900,520,1200,180,180,600,0,65,620],
-  alleinerziehend: ["Alleinerziehender Haushalt",2,2700,430,310,900,110,85,380,0,32,260],
+  familie: ["Familie mit Kindern",4,4500,900,520,1200,180,180,600,0,65,620,2],
+  alleinerziehend: ["Alleinerziehender Haushalt",2,2700,430,310,900,110,85,380,0,32,260,1],
   angestellt: ["Angestellte Person",1,3300,600,410,850,85,100,320,0,38,0],
   selbststaendig: ["Selbstständige Person",1,3900,750,530,850,90,150,360,0,42,0],
   unternehmen: ["Person mit Unternehmen",2,6500,1500,1050,1400,130,350,500,0,45,0],
@@ -161,24 +274,48 @@ export const households = {
   ausbildung: ["Person in Ausbildung",1,1150,30,155,520,65,65,260,0,35,100],
   pflege: ["Pflegebedürftige Person",1,0,0,200,850,115,55,320,450,0,1950],
   unterstuetzung: ["Person mit Unterstützungsbedarf",1,720,0,130,700,105,45,290,160,14,850],
-  arbeitssuche: ["Arbeitssuchende Person",1,0,0,110,650,80,65,280,0,0,1150]
+  arbeitssuche: ["Arbeitssuchende Person",1,0,0,110,650,80,65,280,0,0,1150],
+  pflegende: ["Pflegende Angehörige",2,2400,290,330,980,110,85,390,160,25,350],
+  neuorientierung: ["Person in beruflicher Neuorientierung",1,1600,130,220,780,95,80,310,0,20,280]
 };
 
+export const householdInputs = [
+  ["people","Haushaltsgröße","Personen",1,20],["gross","Brutto-Markteinkommen","€ pro Monat",0,100000],
+  ["tax","Steuern","€ pro Monat",0,100000],["social","Sozialabgaben","€ pro Monat",0,100000],
+  ["rent","Kaltmiete und Betrieb","€ pro Monat",0,100000],["energy","Energie","€ pro Monat",0,100000],
+  ["mobility","Mobilität","€ pro Monat",0,100000],["basket","Weitere Waren und Dienste","€ pro Monat",0,100000],
+  ["care","Pflegeaufwand","€ pro Monat",0,100000],["hours","Wöchentliche Arbeitszeit","Stunden",0,168],
+  ["benefits","Bestehende Leistungen und Rente","€ pro Monat",0,100000],["children","Kinder im Haushalt","Personen",0,19],
+  ["bonus","Angenommener individueller Wirkungsbonus","€ pro Monat",0,10000],
+  ["rentChange","Reale Veränderung Wohnen","%",-90,150],["energyChange","Reale Veränderung Energie","%",-90,150],
+  ["mobilityChange","Reale Veränderung Mobilität","%",-90,150],["basketChange","Reale Veränderung Waren und Dienste","%",-90,150],
+  ["careChange","Reale Veränderung Pflege","%",-90,150]
+];
+
 export function householdExample(v, base, outcome) {
+  const children = v.children ?? 0;
+  if (!Number.isInteger(v.people) || !Number.isInteger(children) || children >= v.people) {
+    throw new RangeError("Ein Haushalt braucht mindestens eine erwachsene Person. Gib ganze Personenzahlen an.");
+  }
   const wageFactor = outcome.realWagePerEmployee / base.realWagePerEmployee;
-  const fixedCosts = v.rent+v.energy+v.mobility+v.basket+v.care;
+  const expenses = [["Kaltmiete und Betrieb","rent"],["Energie","energy"],["Mobilität","mobility"],["Warenkorb","basket"],["Pflegeaufwand","care"]]
+    .map(([label,key])=>[label,v[key],"€",v[key]*(1+pct(v[key+"Change"] ?? 0))]);
+  const fixedCosts = expenses.reduce((sum,row)=>sum+row[1],0);
+  const projectedCosts = expenses.reduce((sum,row)=>sum+row[3],0);
   const disposable = v.gross-v.tax-v.social+v.benefits;
   const projectedGross = v.gross*wageFactor;
   const projectedContribution = v.social*wageFactor;
   const projectedTax = v.tax*wageFactor;
-  const pilot = outcome.monthly*v.people;
-  const projected = projectedGross-projectedTax-projectedContribution+v.benefits+pilot;
+  const pilot = outcome.monthly*(v.people-children);
+  const bonus = v.bonus ?? 0;
+  const projected = projectedGross-projectedTax-projectedContribution+v.benefits+pilot+bonus;
   const futureHours=v.hours*outcome.hoursPerWorker/base.hoursPerWorker;
   return [
     ["Markteinkommen",v.gross,"€",projectedGross],["Steuern",v.tax,"€",projectedTax],["Abgaben",v.social,"€",projectedContribution],
-    ["Bestandsleistungen",v.benefits,"€",v.benefits],["Modell-Grunddividende",0,"€",pilot],["Verfügbares Realeinkommen",disposable,"€",projected],
-    ["Kaltmiete und Betrieb",v.rent,"€",v.rent],["Energie",v.energy,"€",v.energy],["Mobilität",v.mobility,"€",v.mobility],["Warenkorb",v.basket,"€",v.basket],["Pflegeaufwand",v.care,"€",v.care],
-    ["Realer Rest nach diesen Ausgaben",disposable-fixedCosts,"€",projected-fixedCosts],["Wöchentliche Erwerbsarbeitszeit",v.hours,"Stunden",futureHours],
+    ["Bestandsleistungen",v.benefits,"€",v.benefits],["Modell-Grunddividende für Erwachsene",0,"€",pilot],
+    ["Geschützter Anteil der Kinder (gesondert)",0,"€",outcome.monthly*children],["Persönliche Bonusannahme",0,"€",bonus],
+    ["Verfügbares Realeinkommen",disposable,"€",projected], ...expenses,
+    ["Realer Rest nach diesen Ausgaben",disposable-fixedCosts,"€",projected-projectedCosts],["Wöchentliche Erwerbsarbeitszeit",v.hours,"Stunden",futureHours],
     ["Wöchentlicher Zeitgewinn aus Arbeit gegenüber Basis",0,"Stunden",v.hours-futureHours]
   ];
 }

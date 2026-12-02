@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "baseYear": 2025,
   "endYear": 2040,
   "parameters": {
@@ -10,6 +10,9 @@
     "interest": ["Effektiver Zins auf den Schuldenbestand", "% pro Jahr", 1, 2.2, 5, "Glatter Übergang vom beobachteten Durchschnittszins. Keine Laufzeitenstruktur.", "Nominaler Schuldenbestand des Vorjahres"],
     "agePressure": ["Zusätzliche reale Dynamik der Sozialleistungen", "% pro Jahr", 0, 0.35, 1, "Stilisierter Mehraufwand für Alterung oberhalb der BIP-Dynamik.", "Sozialleistungen"],
     "capacity": ["Reale jährliche Kapazität für Zusatzinvestitionen", "Mrd. € von 2025", 8, 22, 38, "Grobe Grenze für zusätzliche Planung, Bau, Personal und Material in Summe.", "Investitionsbedarf"],
+    "recipientPropensity": ["Konsumquote der Transferempfänger", "%", 40, 85, 100, "Reine Testsensitivität für die zusätzliche Kaufkraft. Keine empirische Kalibrierung.", "Tatsächlich ausgezahlte Transfers"],
+    "payerPropensity": ["Konsumquote der Finanzierenden", "%", 0, 55, 100, "Vereinfachte Konsumreaktion auf den Finanzierungsentzug. Unterschiedliche Inzidenz ist offen.", "Steuerzahlungen und Maschinenwertschöpfungsbeitrag"],
+    "supplyHeadroom": ["Realer jährlicher Spielraum zusätzlich verfügbarer Grundversorgung", "Mrd. € von 2025", 0, 1, 150, "Separater Stresstest. Die Standardannahme ist weder ein physischer Kapazitätsnachweis noch eine amtliche Schätzung.", "Vermietung, Pflege, Energie und Leistungen nach Lieferfähigkeit"],
     "discount": ["Realer Diskontsatz", "% pro Jahr", 0, 2, 5, "Sensitivität für fiskalische Zahlungsströme, keine Wohlfahrtsdiskontierung.", "Reale Nettokosten zum Jahr 2025"],
     "automation": ["Zusätzlicher Brutto-Produktivitätseffekt der Automatisierung", "% pro Jahr bei Vollausbau", 0, 0.35, 0.8, "Szenario, abzüglich eigenständig modellierter Investitionskosten. Mögliches Potenzial.", "Zeitpfad, Wirtschaftsleistung"],
     "hours": ["Änderung der Stunden je Erwerbstätigen", "% bis 2040", -8, -3, 0, "Frei gewählte Arbeitszeitreaktion. Trifft auf Beschäftigungspfad.", "Erwerbstätigkeit"],
@@ -38,6 +41,7 @@
     "stress": {"label":"Stress", "values":{"productivity":0.25,"participation":-0.65,"interest":4,"agePressure":0.85,"capacity":12,"automation":0.08,"hours":-3,"investment":45,"taxRate":7,"taxBase":45,"passThrough":95,"elasticity":1.8,"cashSavings":0.2,"lag":9,"importReduction":5,"emissionsReduction":5}}
   },
   "fixed": {
+    "bookMonthlyTarget": 2000,
     "rolloutYears": 10,
     "publicInvestmentShare": 0.5,
     "fundAdministrationShare": 0.06,

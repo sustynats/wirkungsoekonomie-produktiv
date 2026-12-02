@@ -1,3 +1,5 @@
+import { capacityPressure, financingBridge } from "./stability.mjs";
+
 const roundMoney = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
 const sum = (values) => values.reduce((total, value) => total + value, 0);
 
@@ -122,6 +124,10 @@ export function economy(records, config, id, overrides = {}) {
     const program = fundBudget({ opening: opening * 1e9, receipts: fundReceipts * 1e9,
       admin: plannedAdmin * 1e9, bonus: plannedBonus * 1e9, eligible, monthlyTarget: p.program * transition });
     const fundPaid = program.paid / 1e9;
+    const universalTarget = financingBridge({eligible:Math.round(population * 1e6), monthlyTarget:f.bookMonthlyTarget,
+      bonus:plannedBonus * 1e9, transition:plannedAdmin * 1e9, opening:opening * 1e9, netTax:stateToFund * 1e9, machine:machineRevenue * 1e9});
+    const pressure = capacityPressure({transfers:fundPaid + plannedBonus + relief, financingWithdrawal:market.taxRevenue + market.vatDelta + machineRevenue,
+      recipientPropensity:p.recipientPropensity / 100, payerPropensity:p.payerPropensity / 100, capacity:p.supplyHeadroom});
     fundStock = program.closing / 1e9 * deflator;
 
     const taxes = taxes0 * activity;
@@ -202,7 +208,8 @@ export function economy(records, config, id, overrides = {}) {
       sectorValueAdded: Object.fromEntries(Object.keys(d).filter((key) => key.startsWith("gva")).map((key) => [key, scale(d[key], activity)])),
       revenue, expenditure, balance, nominalBalance: balance * deflator, debt, realDebt: debt / deflator, debtRatio: debt / (gdp * deflator),
       interest, fundReceipts, fundPaid, fundAdmin: plannedAdmin, fundBonuses: plannedBonus, fundStock: fundStock / deflator,
-      fundGap: program.gap / 1e9, monthly: program.monthly, targetMonthly: p.program * transition,
+      fundGap: program.gap / 1e9, universalGross: universalTarget.target / 1e9, universalGap: universalTarget.gap / 1e9,
+      extraDemand: pressure.incrementalDemand, supplyGap: pressure.gap, monthly: program.monthly, targetMonthly: p.program * transition,
       taxRevenue: market.taxRevenue, vatDelta: market.vatDelta, relief, stateToFund, machineRevenue,
       cashSavings, policyCost, pvPolicyCost, investment, investmentGap, energyImports, emissions, sectorBalances, flows });
   }

@@ -3,8 +3,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { annuity, automationCase, economy, fundBudget, priceEffect, sectors } from "../../assets/js/vision/model.mjs";
+import { absolutePriceReversal } from "../../assets/js/woek-product-scenario.js";
+import { capacityPressure, financingBridge, housingCredit, purchasingPower } from "../../assets/js/vision/stability.mjs";
 import { householdExample, households, labs } from "../../assets/js/vision/labs.mjs";
 
+const shirts = JSON.parse(fs.readFileSync("content/examples/two-shirts-revision.json"));
 const config = JSON.parse(fs.readFileSync("content/vision/assumptions.json"));
 const data = JSON.parse(fs.readFileSync("content/vision/data.json"));
 const close = (actual,expected,tolerance=1e-8) => assert.ok(Math.abs(actual-expected)<tolerance,`${actual} ≠ ${expected}`);
@@ -34,6 +37,36 @@ test("partial and zero pass-through keep VAT and seller margin consistent",()=>{
   assert.equal(c.vatAmount,6.3);
   assert.equal(c.unitMargin,20);
   assert.throws(()=>priceEffect({...base,transfer:200}),RangeError);
+});
+test("the film and site share the funded T-shirt calculation and the stress case",()=>{
+  const base=absolutePriceReversal(shirts);
+  assert.deepEqual([base.shirtA.base.gross,base.shirtA.gross,base.shirtA.taxable,base.shirtA.vat],[1428,1785,1500,285]);
+  assert.deepEqual([base.originalB.gross,base.shirtB.gross,base.customerB,base.shirtB.contribution],[1666,1666,1428,400]);
+  assert.deepEqual([base.taxRevenue,base.reliefPaid,base.remaining,base.vatChange],[30000,23800,6200,5700]);
+  assert.deepEqual([base.basketBefore,base.basketAfter],[309400,321300]);
+  close(base.basketChangePct,3.846153846153846);
+  const stress=absolutePriceReversal(shirts,{unitsA:50,unitsB:150});
+  assert.deepEqual([stress.taxRevenue,stress.reliefNeed,stress.budgetGap,stress.reliefPaid,stress.gap],[15000,35700,20700,15000,20700]);
+  const rounded=absolutePriceReversal(shirts,{unitsA:50,unitsB:150,commitments:1});
+  assert.deepEqual([rounded.reliefPaid,rounded.remaining,rounded.budgetGap,rounded.gap],[14850,149,20701,20850]);
+  const allB=absolutePriceReversal(shirts,{unitsA:0,unitsB:200});
+  assert.deepEqual([allB.taxRevenue,allB.reliefPaid,allB.customerB],[0,0,1666]);
+  const lowerCost=absolutePriceReversal(shirts,{unitsA:0,improvedCost:800});
+  assert.deepEqual([lowerCost.customerB,lowerCost.reliefNeed],[1428,0]);
+  assert.equal(absolutePriceReversal(shirts,{passThrough:0}).shirtA.gross,1428);
+});
+test("target funding, the purchasing-power check and the rent calculation reconcile",()=>{
+  const bridge=financingBridge({eligible:83_500_000,monthlyTarget:2000,bonus:3e9,transition:2e9,netTax:100e9,cashSavings:1e9});
+  assert.deepEqual([bridge.target,bridge.secured,bridge.paid,bridge.gap],[2004e9,101e9,96e9,1908e9]);
+  const purchase=purchasingPower(2000,10);
+  close(purchase.real,1818.181818181818);
+  close(purchase.equivalent,2200);
+  close(capacityPressure({transfers:100,financingWithdrawal:100,recipientPropensity:0.85,payerPropensity:0.55,capacity:25}).gap,5);
+  const rent=housingCredit({principal:200_000,interestBefore:0.04,interestAfter:0.03,householdShare:0.9,monthlyBefore:1140,householdIncome:3000});
+  close(rent.annualSaving,2000);
+  close(rent.monthlyAfter,990);
+  close(rent.burdenAfter,0.33);
+  close(rent.provider,200);
 });
 test("fund never distributes promises above cash available",()=>{
   const funds=fundBudget({opening:2,receipts:10,admin:1,bonus:3,reserves:2,eligible:1,monthlyTarget:100});
@@ -71,11 +104,15 @@ test("all scenarios match observed ESVG baseline and reconcile annually",()=>{
       close(Object.values(ledger).reduce((a,b)=>a+b,0),0);
       close(row.balance,ledger.state+ledger.insurance);
       close(row.finalDemand,row.gdp);
+      const gva = Object.values(row.sectorValueAdded).reduce((a,b)=>a+b,0);
+      close(gva,(data.gdp.value-data.productTaxes.value)*row.gdp/data.gdp.value,0.01);
       close(row.nominalBalance,row.balance*row.deflator);
       close(row.nominalGdp,row.gdp*row.deflator);
       close(row.debt/row.deflator,row.realDebt);
       assert.ok(row.fundPaid+row.fundAdmin+row.fundBonuses <= row.fundReceipts+(i?rows[i-1].fundStock:0)+1e-8);
       close(row.fundReceipts,row.machineRevenue+row.stateToFund);
+      close(row.universalGross,Math.round(row.population*1e6)*config.fixed.bookMonthlyTarget*12/1e9);
+      assert.ok(row.universalGap>=row.fundGap-1e-8 && row.supplyGap>=0);
       if(i){
         close(row.debt,rows[i-1].debt-row.nominalBalance);
         const opening=rows[i-1].fundStock*rows[i-1].deflator/row.deflator;
@@ -104,21 +141,25 @@ test("every lab renders a finite run and household calculations do not affect na
   for(const lab of Object.values(labs)){
     const fields=Object.assign({},lab.fields,...(lab.groups || []).map(([,row])=>row));
     const inputs=Object.fromEntries(Object.entries(fields).map(([field,rule])=>[field,rule[2]]));
-    const results=lab.calculate(inputs);
+    const results=lab.calculate(inputs,shirts);
     assert.ok(results.length>=4);
     for(const [,a,,b] of results) {
       if(typeof a==="number") assert.ok(Number.isFinite(a));
       if(typeof b==="number") assert.ok(Number.isFinite(b));
     }
   }
-  assert.equal(Object.keys(households).length,11);
+  assert.equal(Object.keys(households).length,13);
   const rows=economy(data,config,"mittel");
   const x=householdExample({gross:3100,tax:300,social:320,benefits:800,people:1,hours:30,rent:900,energy:100,mobility:20,basket:320,care:0},rows[0],rows.at(-1));
   assert.equal(x.find(row=>row[0]==="Verfügbares Realeinkommen")[1],3280);
+  const family=householdExample({gross:3100,tax:300,social:320,benefits:800,people:3,children:2,hours:30,rent:900,energy:100,mobility:20,basket:320,care:0,rentChange:10},rows[0],{...rows[0],monthly:10});
+  assert.equal(family.find(row=>row[0]==="Geschützter Anteil der Kinder (gesondert)")[3],20);
+  assert.equal(family.find(row=>row[0]==="Verfügbares Realeinkommen")[3],3290);
+  close(family.find(row=>row[0]==="Kaltmiete und Betrieb")[3],990);
 });
 test("publishable routes, source anchors, canonical URLs and exports",()=>{
   const pages=fs.readdirSync("vision",{recursive:true}).filter(value=>value.endsWith("index.html"));
-  assert.equal(pages.length,26);
+  assert.equal(pages.length,43);
   for(const page of pages){
     const file=path.join("vision",page);
     const html=fs.readFileSync(file,"utf8");
@@ -133,6 +174,8 @@ test("publishable routes, source anchors, canonical URLs and exports",()=>{
       }
     }
   }
+  assert.match(fs.readFileSync("index.html","utf8"),/href="\/vision\/">Vision 2040 erleben/);
+  assert.match(fs.readFileSync("blog/zwei-t-shirts-true-cost-wirkungssteuer.html","utf8"),/data-vision-tax-note/);
   const csv=fs.readFileSync("vision/szenarien.csv","utf8");
   assert.equal(csv.trim().split("\n").length,81);
   assert.equal(new Set(Object.values(data).map(row=>row.id)).size,Object.keys(data).length);

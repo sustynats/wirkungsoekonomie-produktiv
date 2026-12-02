@@ -107,7 +107,7 @@
 </div>
 
 <section class="story-frame story-section" id="profit">
-  <div class="section-intro"><h2>Wer zahlt auf jeder Stufe?</h2><p>Ein eigener Lehrfall mit {{chain_rate}} % fiktiver Wirkungssteuer je Stufe zeigt die Anrechnung einer Eingangsabgabe. Die Nettopreise bleiben fest. Die reguläre Umsatzsteuer ist für diese Rechnung ausgeblendet.</p></div>
+  <div class="section-intro"><h2>Historisches Lehrmodell zur Anrechnung auf jeder Stufe</h2><p>Der heutige Visionspfad sieht die einmalige Erhebung vor. Ein historischer Lehrfall mit {{chain_rate}} % fiktiver Wirkungssteuer je Stufe zeigt die Anrechnung einer Eingangsabgabe. Die Nettopreise bleiben fest. Die reguläre Umsatzsteuer ist für diese Rechnung ausgeblendet.</p></div>
   <fieldset class="credit-options"><legend>Annahme zur Eingangs-Wirkungssteuer</legend><label><input type="radio" name="credit" value="full" checked> Voll anrechenbar</label><label><input type="radio" name="credit" value="limited"> Sperre in der Färberei</label><label><input type="radio" name="credit" value="none"> Ohne Anrechnung</label></fieldset>
   <ol class="chain-flow" aria-label="Zahllasten je Stufe">{{chain_stage_cards}}</ol>
   <div class="chain-summary"><span>Gesamtabführung</span><strong id="chain-total">{{chain_full_total}}</strong><span id="chain-status" class="sr-only" role="status"></span></div>
@@ -124,7 +124,10 @@
 </section>
 
 <section class="story-frame story-section" id="state">
-  <div class="section-intro"><h2>Wer wird entlastet, und woraus?</h2><p>Der Staat könnte nach einem Gesetz Mittel für eine gezielte Entlastung einsetzen. Dafür braucht es einen begründeten Anspruch, verfügbares Budget und eine Prüfung, wer von der Auszahlung profitiert. Vermiedene Schäden und hypothetische Einnahmen ergeben noch kein verfügbares Geld.</p></div>
+  <div class="section-intro"><h2>Wann wird das besser wirkende Shirt bezahlbar?</h2><p>Im Lernfall erhält Shirt A modellhaft Klasse -3 und Shirt B Klasse +2. Die Sätze von 25 und 0 Prozent gelten für die eigenständige Wirkungssteuer. Die reguläre Umsatzsteuer beträgt bei beiden Shirts 19 Prozent. Die preisbezogene Fondsleistung an den Anbieter wird in dieser Konstruktion als Teil der Gegenleistung angesetzt.</p></div>
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>Position</th><th>Shirt A</th><th>Shirt B</th></tr></thead><tbody>{{funded_rows}}</tbody></table></div>
+  <p>Bei jeweils 100 Verkäufen stehen {{funded_tax}} Produktwirkungssteuer einer Fondsleistung von {{funded_relief}} gegenüber. Es verbleiben {{funded_remaining}} vor weiteren Verpflichtungen. Die zusätzlichen Umsatzsteuereinnahmen von {{funded_vat}} gehören in eine eigene Rechnung.</p>
+  <p>Bei 50 Verkäufen von A und 150 von B fehlen {{funded_stress}} für das Entlastungsziel. Substitution kann also den Bedarf erhöhen und die Einnahmen zugleich senken. <a href="/vision/produkte-preise/">Preisumkehr, Kaufkraft und Belastungstest</a></p>
   <div class="state-links"><a href="/verstehen/preise-und-wirkungsfonds/">Preise und Wirkungsfonds</a><a href="/wirkungssteuerung/wirkungshaushalt/">Wirkungshaushalt</a><a href="/wirkungssteuerung/beschaffung-foerderung/">Beschaffung und Förderung</a></div>
 </section>
 
