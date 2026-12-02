@@ -5,7 +5,7 @@ import path from "node:path";
 import { annuity, automationCase, economy, fundBudget, priceEffect, sectors } from "../../assets/js/vision/model.js";
 import { absolutePriceReversal } from "../../assets/js/woek-product-scenario.js";
 import { capacityPressure, financingBridge, housingCredit, purchasingPower } from "../../assets/js/vision/stability.js";
-import { householdExample, households, labs } from "../../assets/js/vision/labs.js";
+import { householdExample, householdInputs, households, labs } from "../../assets/js/vision/labs.js";
 
 const shirts = JSON.parse(fs.readFileSync("content/examples/two-shirts-revision.json"));
 const config = JSON.parse(fs.readFileSync("content/vision/assumptions.json"));
@@ -151,11 +151,17 @@ test("every lab renders a finite run and household calculations do not affect na
   assert.equal(Object.keys(households).length,13);
   const rows=economy(data,config,"mittel");
   const x=householdExample({gross:3100,tax:300,social:320,benefits:800,people:1,hours:30,rent:900,energy:100,mobility:20,basket:320,care:0},rows[0],rows.at(-1));
-  assert.equal(x.find(row=>row[0]==="Verfügbares Realeinkommen")[1],3280);
-  const family=householdExample({gross:3100,tax:300,social:320,benefits:800,people:3,children:2,hours:30,rent:900,energy:100,mobility:20,basket:320,care:0,rentChange:10},rows[0],{...rows[0],monthly:10});
-  assert.equal(family.find(row=>row[0]==="Geschützter Anteil der Kinder (gesondert)")[3],20);
-  assert.equal(family.find(row=>row[0]==="Verfügbares Realeinkommen")[3],3290);
-  close(family.find(row=>row[0]==="Kaltmiete und Betrieb")[3],990);
+  assert.equal(x.budget[0][1],3280);
+  const family=householdExample({gross:3100,tax:300,social:320,benefits:800,people:3,children:2,hours:30,rent:900,energy:100,mobility:20,basket:320,care:0,rentChange:10,bonus:45},rows[0],{...rows[0],monthly:10});
+  assert.equal(family.income[0][3],3155);
+  assert.equal(family.income.find(row=>row[0]==="Eigener Anteil der Kinder")[3],20);
+  assert.equal(family.budget[0][3],3335);
+  close(family.details.find(row=>row[0]==="Miete und Nebenkosten ohne Energie")[3],990);
+  for (const [label,,, ,explanation] of Object.values(family).flat()) assert.ok(explanation,label);
+  const html = fs.readFileSync("vision/dein-leben/index.html","utf8");
+  assert.match(html,/zwei Erwachsene zusammen 65 Stunden pro Woche/);
+  assert.match(html,/Was ist das Wirkungseinkommen\?/);
+  for (const [key] of householdInputs) assert.ok(html.includes(`aria-describedby="household-${key}-help"`),key);
 });
 test("publishable routes, source anchors, canonical URLs and exports",()=>{
   const pages=fs.readdirSync("vision",{recursive:true}).filter(value=>value.endsWith("index.html"));
@@ -165,6 +171,8 @@ test("publishable routes, source anchors, canonical URLs and exports",()=>{
     const html=fs.readFileSync(file,"utf8");
     const route="/"+file.replace(/index\.html$/,"");
     assert.ok(html.includes(`<link rel="canonical" href="https://wirkungsoekonomie.de${route}">`));
+    assert.ok(html.includes('id="einfach-erklaert"'),route);
+    if (route!=="/vision/dein-leben/") assert.ok(html.includes('Begriffe auf dieser Seite'),route);
     // Published runtime modules must survive the Pages artifact source-file filter.
     assert.doesNotMatch(html, /\/assets\/js\/vision\/[^"]+\.mjs/);
     for (const [,url] of html.matchAll(/(?:href|src)="(\/[^"]+)"/g)) {

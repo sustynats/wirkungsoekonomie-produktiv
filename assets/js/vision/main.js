@@ -1,6 +1,8 @@
 import { economy, scenarioParameters, sectors } from "./model.js";
 import { householdExample, householdInputs, households, labs } from "./labs.js";
 
+import { resultWords } from "./result-words.js";
+
 const settings = fetch("/vision/modell.json").then(response => {
   if (!response.ok) throw new Error("Die Modelldaten konnten nicht geladen werden.");
   return response.json();
@@ -23,7 +25,7 @@ function linked(text, href) {
   a.href = href;
   return a;
 }
-function table(columns, rows, links = {}) {
+function table(columns, rows, links = {}, help = {}) {
   const wrap = node("div", undefined, "v-scroll");
   wrap.tabIndex = 0;
   wrap.setAttribute("role", "region");
@@ -41,6 +43,7 @@ function table(columns, rows, links = {}) {
     const th = node("th", label);
     if (links[label]) th.replaceChildren(linked(label, "/vision/quellen/#" + links[label]));
     th.scope = "row";
+    if (help[label]) th.append(node("small",help[label],"v-explanation"));
     row.append(th);
     for (const cell of cells) row.insertCell().textContent = cell;
   }
@@ -61,14 +64,23 @@ function connect(form, render, out) {
   run();
 }
 
+for (const select of document.querySelectorAll("select[name=scenario]")) {
+  const help = select.closest("form").querySelector("[data-scenario-help]");
+  if (help) select.addEventListener("change", () => { help.textContent = select.selectedOptions[0].dataset.help; });
+}
+
 for (const widget of document.querySelectorAll("[data-lab]")) {
   const form = widget.querySelector("form");
   const result = widget.querySelector("[data-result]");
   const lab = labs[widget.dataset.lab];
   settings.then(({shirts}) => connect(form, () => {
-    const rows = lab.calculate(read(form), shirts).map(([heading, a, unit, b]) =>
-      [heading, formatValue(a, unit), ...(b === undefined ? [] : [formatValue(b, unit)])]);
-    result.replaceChildren(table(["Ergebnis", ...(lab.columns || ["Wert"])], rows));
+    const help = {};
+    const rows = lab.calculate(read(form), shirts).map(([heading, a, unit, b]) => {
+      const [label,meaning] = resultWords[heading] || [heading,""];
+      help[label] = meaning;
+      return [label, formatValue(a, unit), ...(b === undefined ? [] : [formatValue(b, unit)])];
+    });
+    result.replaceChildren(table(["Ergebnis", ...(lab.columns || ["Wert"])], rows, {}, help));
   }, result)).catch(problem => error(result, problem));
 }
 
@@ -76,6 +88,8 @@ const household = document.querySelector("[data-household]");
 if (household) {
   const form = household.querySelector("form");
   const output = household.querySelector("[data-household-output]");
+  const hoursExplanation = household.querySelector("[data-household-hours]");
+  const familyHours = hoursExplanation.textContent;
   form.elements.profile.addEventListener("change", () => {
     const [, ...values] = households[form.elements.profile.value];
     householdInputs.forEach(([name], index) => { form.elements[name].value = values[index] ?? 0; });
@@ -86,9 +100,25 @@ if (household) {
     connect(form, () => {
       const values = read(form);
       const rows = economy(data, config, form.elements.scenario.value);
-      const results = householdExample(values, rows[0], rows.at(-1)).map(([title, a, unit, b]) =>
-        [title, formatValue(a, unit), formatValue(b, unit)]);
-      output.replaceChildren(table(["Monatswerte in Preisen von 2025", "Ausgangslage", "2040"], results));
+      const outcome = rows.at(-1);
+      const results = householdExample(values, rows[0], outcome);
+      const renderTable = (entries, heading) => table(
+        [heading,"Ausgangsjahr 2025","Beispiel für 2040"],
+        entries.map(([title,a,unit,b])=>[title,formatValue(a,unit),formatValue(b,unit)]),
+        {},
+        Object.fromEntries(entries.map(([title,,,,help])=>[title,help]))
+      );
+      const perPerson = new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"}).format(outcome.monthly);
+      const fundNote = outcome.monthly > 0
+        ? `Der Wirkungsfonds kann in diesem Szenario ${perPerson} pro Person und Monat finanzieren. Das ist der Betrag, den die Rechnung hier verwendet.`
+        : "In diesem Szenario wird keine Grunddividende ausgezahlt. Dein Markteinkommen und bereits bestehende Leistungen werden trotzdem angezeigt.";
+      const familyDefault = form.elements.profile.value === "familie" && values.people === 4 && values.children === 2 && values.hours === 65;
+      hoursExplanation.textContent = familyDefault ? familyHours : "Der Rechner zeigt für die Arbeitszeit die Wochenstunden aller Erwachsenen im Haushalt zusammen.";
+      const work = details("Arbeitszeit pro Woche",renderTable(results.work,"Arbeitszeit"));
+      output.replaceChildren(node("h3","So viel Wirkungseinkommen zeigt dein Beispiel"),
+        node("p",fundNote),renderTable(results.income,"Einkommen pro Monat"),
+        node("h3","Was bleibt nach den Ausgaben?"),renderTable(results.budget,"Geld pro Monat"),
+        details("Steuern, Beiträge und einzelne Ausgaben",renderTable(results.details,"Einzelbeträge pro Monat")),work);
     }, output);
   }).catch(problem => error(output, problem));
 }
@@ -190,6 +220,8 @@ if (macro) {
     const keys = [...new FormData(form).keys()].filter(name => name !== "scenario");
     const query = new URLSearchParams(location.search);
     if (query.get("v") === config.version && Object.hasOwn(config.scenarios, query.get("s"))) select.value = query.get("s");
+    const scenarioHelp = form.querySelector("[data-scenario-help]");
+    if (scenarioHelp) scenarioHelp.textContent = select.selectedOptions[0].dataset.help;
     function resetFields() {
       const defaults = scenarioParameters(config,select.value);
       for (const key of keys) {

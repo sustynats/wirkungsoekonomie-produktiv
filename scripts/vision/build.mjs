@@ -4,6 +4,8 @@ import { renderSiteHeader, renderSiteFooter } from "../lib/site-shell.mjs";
 import { economy } from "../../assets/js/vision/model.js";
 import { absolutePriceReversal } from "../../assets/js/woek-product-scenario.js";
 import { consistency, filmBridge } from "../../content/vision/consistency.mjs";
+import { plain, scenarioDescriptions } from "../../content/vision/plain.mjs";
+import { labCopy, macroHelp } from "../../content/vision/plain-labs.mjs";
 import { fieldPages, routeLabels } from "../../content/vision/integration.mjs";
 import { labs, householdInputs, households } from "../../assets/js/vision/labs.js";
 import { topics, stages, economics } from "../../content/vision/topics.mjs";
@@ -56,7 +58,9 @@ function list(entries) { return `<ul>${entries.map(item=>`<li>${item}</li>`).joi
 function card(href, heading, body) {
   return `<a class="v-card" href="${esc(href)}"><h3>${esc(heading)} <span aria-hidden="true">↗</span></h3>${prose(body)}</a>`;
 }
-function readMore(heading, text) { return `<details class="v-details"><summary>${esc(heading)}</summary>${text}</details>`; }
+function readMore(heading, text, calculator = false) {
+  return `<details class="v-details"${calculator?" data-vision-calculator":""}><summary>${esc(heading)}</summary>${text}</details>`;
+}
 function table(columns, rows) {
   const tag = (value) => `<td>${value}</td>`;
   return `<div class="v-scroll" tabindex="0" role="region" aria-label="Datentabelle"><table class="v-table"><thead><tr>${columns.map(item=>`<th scope="col">${esc(item)}</th>`).join("")}</tr></thead><tbody>${rows.map(([heading,...items])=>`<tr><th scope="row">${heading}</th>${items.map(tag).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -68,15 +72,29 @@ function sources(ids) {
     throw new Error("Unbekannte Quelle "+id);
   }));
 }
-const shortcuts = [["/vision/","Vision"],["/vision/dein-leben/","Dein Leben"],["/vision/gesamtsystem/","Das System"],["/vision/simulator/","Labor"],["/vision/finanzierung/","Finanzierung"],["/vision/wissenschaft/","Wissenschaft"],["/vision/transformation/","Transformation"],["/vision/quellen/","Quellen"]];
-const layers = [["/vision/","Erleben"],["/vision/#system","Verstehen"],["/vision/methodik/","Überprüfen"]];
+const shortcuts = [["/vision/","Vision"],["/vision/dein-leben/","Dein Leben"],["/vision/gesamtsystem/","Wie alles zusammenhängt"],["/vision/simulator/","Selbst rechnen"],["/vision/finanzierung/","Finanzierung"],["/vision/wissenschaft/","Wissenschaft"],["/vision/transformation/","Der Weg bis 2040"],["/vision/quellen/","Quellen"]];
+const layers = [["/vision/","Erleben"],["/vision/#system","Verstehen"],["/vision/methodik/","Zahlen und Belege prüfen"]];
 const byPage = (items,route) => items.map(([url,label])=>`<a href="${url}"${url===route?' aria-current="page"':""}>${label}</a>`).join("");
 const areaNav = (route) => `<nav class="v-nav" aria-label="Vision 2040">${byPage(shortcuts,route)}</nav><nav class="v-levels" aria-label="Vertiefung">${byPage(layers,route)}</nav>`;
+const openSections = new Set(["dein-leben","simulator","produkte-preise","wirkungssteuer","wirkungseinkommen","finanzierung","methodik","quellen","transformation","realitaetscheck"]);
+function plainSection(slug) {
+  const [,example,terms] = plain[slug];
+  const glossary = terms.length ? `<h3>Begriffe auf dieser Seite</h3><dl class="v-plain-terms">${terms.map(([name,meaning])=>
+    `<div><dt>${esc(name)}</dt><dd>${esc(meaning)}</dd></div>`).join("")}</dl>` : "";
+  const householdLinks = slug==="dein-leben"
+    ? `<p>${link("#wirkungseinkommen","Was ist das Wirkungseinkommen?")} · ${link("#haushalt","Was bleibt im Haushalt übrig?")}</p>`
+    : "";
+  return `<section class="v-section v-plain" id="einfach-erklaert">
+    <h2>${slug==="dein-leben" ? "Ein Nachmittag im Jahr 2040" : "Ein Beispiel zum Einstieg"}</h2>${prose(example)}${householdLinks}${glossary}</section>`;
+}
 function layout(slug, heading, description, body, scripts = false) {
+  if (!Object.hasOwn(plain,slug)) throw new Error("Verständlicher Einstieg fehlt: "+slug);
+  const technical = slug && !openSections.has(slug);
+  const lead = slug ? plain[slug][0] : description;
   const route = "/vision/"+(slug?slug+"/":"");
   const social=domain+"/assets/img/vision/quartier.webp";
   const ogTitle = slug ? heading+" · Vision 2040" : title;
-  const schema = JSON.stringify({"@context":"https://schema.org","@type":"WebPage",name:ogTitle,description,inLanguage:"de-DE",url:domain+route,
+  const schema = JSON.stringify({"@context":"https://schema.org","@type":"WebPage",name:ogTitle,description:lead,inLanguage:"de-DE",url:domain+route,
     isPartOf:{"@type":"WebSite",name:"Wirkungsökonomie",url:domain},image:social});
   const base = slug ? "../../" : "../";
   const shellHeader = renderSiteHeader(base);
@@ -87,16 +105,16 @@ function layout(slug, heading, description, body, scripts = false) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(ogTitle)}</title>
-<meta name="description" content="${esc(description)}">
+<meta name="description" content="${esc(lead)}">
 <meta name="search_title" content="${esc(ogTitle)}">
-<meta name="search_description" content="${esc(description)}">
+<meta name="search_description" content="${esc(lead)}">
 <meta name="search_section" content="Vision 2040">
 <meta name="search_type" content="Szenariomodell">
 <link rel="canonical" href="${domain+route}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
 <meta property="og:title" content="${esc(ogTitle)}">
-<meta property="og:description" content="${esc(description)}">
+<meta property="og:description" content="${esc(lead)}">
 <meta property="og:image" content="${social}">
 <meta property="og:image:alt" content="Illustriertes Stadtquartier mit Bäumen, Tram und Radwegen">
 <meta property="og:url" content="${domain+route}">
@@ -109,10 +127,12 @@ function layout(slug, heading, description, body, scripts = false) {
 <body>
 ${shellHeader}
 <main id="vision-main" class="vision" data-search-content>
-${slug?`${areaNav(route)}<header class="v-pagehead"><p class="v-kicker">Vision 2040 · Szenario</p><h1>${esc(heading)}</h1>${prose(description)}</header>`:""}
-${body}
+${slug?`${areaNav(route)}<header class="v-pagehead"><p class="v-kicker">Vision 2040 · Szenario</p><h1>${esc(heading)}</h1>${prose(lead)}</header>`:""}
+${slug ? plainSection(slug) : ""}
+${technical ? `<details class="v-section v-technical" data-vision-depth><summary>Die Vorschläge im Detail</summary>${body}</details>` : body}
 </main>
 ${shellFooter}
+${technical||slug==="simulator"?'<script type="module" src="/assets/js/vision/depth.js"></script>':""}
 ${scripts?'<script type="module" src="/assets/js/vision/main.js"></script>':""}
 </body>
 </html>
@@ -141,11 +161,12 @@ layout("",title,"Ein interaktives Szenario für Deutschland. Erleben, verstehen 
 <p class="v-edition">Deutschland 2040 · Angestrebtes Zukunftsszenario · Modell v${config.version}</p></div>
 <img src="/assets/img/vision/quartier.webp" width="1536" height="1024" fetchpriority="high" alt="Mögliche Zukunft eines begrünten Stadtquartiers mit Familien, Radweg und Straßenbahn"></section>
 ${areaNav("/vision/")}
+${plainSection("")}
 ${section("Stell dir vor, dein Kind hat Lust auf die Zukunft.",`
 <div class="v-story"><div><p class="v-teaser">Es ist das Jahr 2040.</p><p>Maschinen nehmen Routine ab. Dadurch könnte mehr Zeit zum Leben bleiben. Unternehmen finden Kundschaft, wenn sie Probleme im Alltag lösen. Wohnen, Gesundheit, Pflege und Bildung geben Menschen die Sicherheit, eigene Entscheidungen zu treffen.</p><p>Wohlstand wächst dort, wo Menschen tatsächlich mehr Möglichkeiten haben. Wie dieses Zukunftsbild erreichbar werden könnte, lässt sich an seinen Annahmen prüfen.</p></div>
 <aside id="film"><h3>Der Visionsfilm</h3><p>Der Film zeigt den Alltag in diesem Zukunftsszenario. Die überarbeitete Filmfassung ist in Vorbereitung.</p><p><a href="/vision/methodik/#filmzuordnung">Fachliche Vertiefung zum Film</a></p></aside></div>`,"zukunft")}
 ${section("Entdecke die Vision",`<div class="v-cards">${groupCards.map(([name,href,body])=>card(href,name,body)).join("")}</div>`)}
-${section("Wie das System zusammenhängt",`${prose("Eine Investition verändert Einkommen und Kapazitäten. Preise beeinflussen Verbrauch und Aufkommen. Haushalte, Unternehmen und Staat reagieren darauf. Der Vergleich untersucht direkte Folgen, Kaskaden und Schutzgrenzen.")}<div class="v-map">${map.map(([name,keys])=>`<div><h3>${name}</h3>${list(keys.map(key=>link("/vision/"+key+"/",(routeLabels[key] || topics[key][0]))))}</div>`).join("")}</div>`,"system")}
+${section("Wie das System zusammenhängt",`${prose("Wenn Wohnen günstiger wird, bleibt mehr Geld für andere Dinge. Wenn Technik Zeit spart, kann sie die Arbeit erleichtern. Die folgenden Seiten zeigen, wer jeweils etwas davon hätte und was dafür klappen müsste.")}<div class="v-map">${map.map(([name,keys])=>`<div><h3>${name}</h3>${list(keys.map(key=>link("/vision/"+key+"/",(routeLabels[key] || topics[key][0]))))}</div>`).join("")}</div>`,"system")}
 ${section("Wenn eine Annahme sich als falsch erweist",`<div class="v-cards">${card("/vision/realitaetscheck/","Realitätscheck","Offene Forschungsfragen, mögliche Fehlanreize und Bedingungen für eine Kurskorrektur.")}${card("/vision/quellen/","Quellen und Daten","Amtliche Tabellen, Rechtsgrundlagen und Annahmen des Modells.")}${card("/vision/wirkungssteuer/","Wirkungssteuer","Eigenständiger Rahmen, unveränderte Umsatzsteuersätze und nachvollziehbare Preisrechnung.")}</div>`)}
 ${section("Zur Wirkungsökonomie",list([link("/","Wirkungsökonomie"),link("/wirkungswissenschaften/","Wirkungswissenschaften"),link("/institut/","Wirkungsinstitut"),link("/lernen/","Wirkungsakademie"),link("/wirkungsticker/","Wirkungsticker"),link("https://parlament.wirkungsoekonomie.de/","Parlamentsportal"),link("/erleben/kommunaler-wirkungsindex/","Kommunaler Wirkungsindex"),link("/wirkungsfelder/","Wirkungsfelder"),link("/fuer/unternehmen.html","Angebote für Unternehmen"),link("/glossar.html","Glossar"),link("/bibliothek/","Bibliothek"),link("/werkzeuge/","Werkzeuge"),link("/buch/","Das Buch")]))}
 `);
@@ -255,41 +276,84 @@ layout("finanzierung","Wie sich die Transformation finanzieren könnte","Eine Ja
   +section("Ressourcen und Zeit",prose("Der Engpass für zusätzliche Investitionen steht als eigener realer Bedarf neben dem Haushaltssaldo. Ein angenommener Preisaufschlag reagiert auf die Differenz. Der Fonds verteilt nur verfügbare Mittel und zieht Verwaltungsaufwand und Boni ab. Eine Gutschrift der Präventionsentlastung erfolgt verzögert bei der Sozialversicherung. Lebensqualität, Zeitgewinne, Klimafolgen und ausgelagerte Schäden benötigen getrennte Erhebungen.")
     +link("/vision/methodik/","Formeln, Preisbasis und Grenzen des Modells")));
 
-const fieldsMarkup = (fields) => Object.entries(fields).map(([key,[label,unit,value,min,max,step]]) => {
+const fieldsMarkup = (fields, namespace = "") => Object.entries(fields).map(([key,[label,unit,value,min,max,step,help]]) => {
+  const id = namespace ? namespace+"-"+key : key;
+  const describedBy = help ? ` aria-describedby="${id}-help"` : "";
   const input = key.startsWith("vat")
-    ? `<select name="${key}"><option value="19">Regelsatz (19 %)</option><option value="7">Ermäßigter Satz (7 %)</option></select>`
-    : `<input name="${key}" type="number" value="${value}" min="${min}" max="${max}" step="any" inputmode="${step===1?"numeric":"decimal"}" required>`;
-  return `<label class="v-field"><span>${esc(label)}${unit && !key.startsWith("vat")?" ("+esc(unit)+")":""}</span>${input}</label>`;
+    ? `<select name="${key}"${describedBy}><option value="19">Regelsatz (19 %)</option><option value="7">Ermäßigter Satz (7 %)</option></select>`
+    : `<input name="${key}" type="number" value="${value}" min="${min}" max="${max}" step="any" inputmode="${step===1?"numeric":"decimal"}" required${describedBy}>`;
+  const control = `<label class="v-field"><span>${esc(label)}${unit && !key.startsWith("vat")?" ("+esc(unit)+")":""}</span>${input}</label>`;
+  return help ? `<div class="v-field">${control}<small id="${id}-help" class="v-explanation">${esc(help)}</small></div>` : control;
 }).join("");
-const options = Object.entries(config.scenarios).map(([key,item])=>`<option value="${key}"${key==="mittel"?" selected":""}>${item.label}</option>`).join("");
+const options = Object.entries(scenarioDescriptions).map(([key,[label,help]])=>
+  `<option value="${key}"${key==="mittel"?" selected":""} data-help="${esc(help)}">${esc(label)}</option>`).join("");
 const prominentParameters = ["productivity","capacity","taxRate","program","interest","cashSavings","passThrough","elasticity"];
 const formParameters = keys => Object.fromEntries(keys.map(key=>{
-  const [label,unit,low,mid,high]=config.parameters[key];
-  return [key,[label,unit,mid,low,high,0.01]];
+  const [,unit,low,mid,high]=config.parameters[key];
+  const [label,help]=macroHelp[key];
+  return [key,[label,unit,mid,low,high,0.01,help]];
 }));
 const macro = `<noscript><p>Für eigene Berechnungen benötigt das Labor JavaScript. <a href="/vision/szenarien.csv">Standardpfade als CSV herunterladen</a>.</p></noscript><div class="v-workbench" data-macro><form autocomplete="off" class="v-panel"><div class="v-fields">
-<label class="v-field"><span>Szenario</span><select name="scenario">${options}</select></label>
-${fieldsMarkup(formParameters(prominentParameters))}
-</div><details class="v-details"><summary>Weitere Annahmen bearbeiten</summary><div class="v-fields">${fieldsMarkup(formParameters(Object.keys(config.parameters).filter(key=>!prominentParameters.includes(key))))}</div>
-<p>Im Referenzlauf werden die zusätzlichen WÖk-Instrumente nicht aktiviert. Im Labor folgt die angepasste Referenz denselben externen Einstellungen.</p></details>
+<label class="v-field"><span>Mögliche Entwicklung bis 2040</span><select name="scenario" aria-describedby="macro-scenario-help">${options}</select><small class="v-explanation" data-scenario-help id="macro-scenario-help">${esc(scenarioDescriptions.mittel[1])}</small></label>
+${fieldsMarkup(formParameters(prominentParameters),"macro")}
+</div><details class="v-details"><summary>Weitere Annahmen bearbeiten</summary><div class="v-fields">${fieldsMarkup(formParameters(Object.keys(config.parameters).filter(key=>!prominentParameters.includes(key))),"macro")}</div>
+<p>Die Rechnung vergleicht mit einer Entwicklung ohne die neuen WÖk-Vorschläge. Äußere Bedingungen wie Zinsen und Bevölkerungsentwicklung sind in beiden Rechnungen gleich.</p></details>
 <div class="v-actions"><button class="v-button" type="submit">Berechnen</button><button type="button" class="v-button v-outline" data-share>Szenario-Link erzeugen</button></div><p data-share-result role="status"></p></form>
 <div data-macro-output aria-live="polite"></div></div>`;
-const simBody=section("Deutschland 2025 bis 2040",prose("Integriertes sektorales Szenariomodell. Ausgangswert 2025, danach bedingte Rechenpfade. Die Vergleichsreferenz im Labor übernimmt die exogenen Einstellungen des gewählten Szenarios.")+macro,"deutschland")+
-  Object.entries(labs).map(([id,lab])=>section(lab.title,prose(lab.intro)+`<div class="v-workbench" data-lab="${id}"><form class="v-panel" autocomplete="off">${(lab.groups || []).map(([title,fields])=>`<fieldset><legend>${title}</legend><div class="v-fields">${fieldsMarkup(fields)}</div></fieldset>`).join("")}
-  ${lab.fields?`<div class="v-fields">${fieldsMarkup(lab.fields)}</div>`:""}<button type="submit" class="v-button">Berechnen</button></form><div class="v-lab-result" data-result aria-live="polite"></div></div>`+readMore("Rechenweg und Grundlagen",prose(lab.formula)+sources(lab.sources)),id)).join("")+
-  section("Kanonische Wirkungsmethoden",prose("Die Methoden verwenden verschiedene Bilanzgrenzen und Größen. Der nichtmonetäre WÖk-Netto-Wirkungsindex bleibt in Punkten. IOI und T-SROI verlangen ihren eigenen Evidenz- und Rechenstandard. Die gemeinsame WÖk-Anwendung berechnet alle drei Kennzahlen mit Schutz-Gates, Gegenfaktum, Attribution und Datenqualität. Sie verwendet einen getrennten Investitionsfall. Ein Deutschlandwert für diese Kennzahlen ist mit den vorliegenden Daten offen.")
+function renderLab(id,lab) {
+  const [heading,example,definitions] = labCopy[id];
+  const helpFields = (fields) => Object.fromEntries(Object.entries(fields).map(([field,rule])=>{
+    const help = definitions[field] || definitions[field.replace(/[AB]$/,"")];
+    if (!help) throw new Error(`Keine Erklärung für ${id}/${field}`);
+    return [field,[...rule,help]];
+  }));
+  const calculator = `<div class="v-workbench" data-lab="${id}"><form class="v-panel" autocomplete="off">${(lab.groups || []).map(([title,fields])=>`<fieldset><legend>${title}</legend><div class="v-fields">${fieldsMarkup(helpFields(fields),id)}</div></fieldset>`).join("")}
+  ${lab.fields?`<div class="v-fields">${fieldsMarkup(helpFields(lab.fields),id)}</div>`:""}<button type="submit" class="v-button">Berechnen</button></form><div class="v-lab-result" data-result aria-live="polite"></div></div>`;
+  return section(heading,prose(example)
+    +(id==="produktsteuer" ? calculator : readMore("Rechner öffnen",calculator,true))
+    +readMore("So wurde gerechnet",prose(lab.intro)+prose(lab.formula)+sources(lab.sources)),id);
+}
+const simBody=Object.entries(labs).map(([id,lab])=>renderLab(id,lab)).join("")
+  +section("Deutschland von 2025 bis 2040",prose("Wie könnten sich Einkommen, Einnahmen des Staats und Ausgaben entwickeln? Du kannst eine Möglichkeit auswählen und sie mit einer Entwicklung ohne die neuen WÖk-Vorschläge vergleichen.")+readMore("Deutschland-Rechner öffnen",macro,true),"deutschland")
+  +  section("Kanonische Wirkungsmethoden",prose("Die Methoden verwenden verschiedene Bilanzgrenzen und Größen. Der nichtmonetäre WÖk-Netto-Wirkungsindex bleibt in Punkten. IOI und T-SROI verlangen ihren eigenen Evidenz- und Rechenstandard. Die gemeinsame WÖk-Anwendung berechnet alle drei Kennzahlen mit Schutz-Gates, Gegenfaktum, Attribution und Datenqualität. Sie verwendet einen getrennten Investitionsfall. Ein Deutschlandwert für diese Kennzahlen ist mit den vorliegenden Daten offen.")
   +list([link("/fuer/investoren/impact-controlling/#rechner","WÖk-Netto-Wirkungsindex, IOI und T-SROI im Rechner vergleichen"),link("/werkzeuge/t-sroi/","Kanonischen T-SROI-Rechner und Rechenstandard öffnen"),link("/werkzeuge/impact-controlling/dossiers/nwi/","WÖk-Netto-Wirkungsindex und Scorecards"),link("/begriffe/impact-of-investment/","Impact of Investment"),link("/erleben/kommunaler-wirkungsindex/","Kommunaler Wirkungsindex")]),"kennzahlen");
-layout("simulator","Das Wirkungsökonomie-Labor","Rechne selbst nach. Vom Produktpreis über die Grunddividende und betriebliche Investition bis zum Deutschland-Szenario.",section("Zu den Rechnern",list([link("#deutschland","Deutschland 2040"),...Object.entries(labs).map(([id,lab])=>link("#"+id,lab.title)),link("#kennzahlen","Kanonische Wirkungsmethoden")]))+simBody,true);
+layout("simulator","Selbst rechnen",plain.simulator[0],
+  section("Womit möchtest du anfangen?",list([
+    link("#produktsteuer","Zwei T-Shirts an der Kasse vergleichen"),
+    link("/vision/dein-leben/#haushalt","Das Geld im Haushalt durchrechnen"),
+    link("#finanzierungsbruecke","Rechnen, wie viel Geld für die Grunddividende nötig wäre"),
+    link("#deutschland","Verschiedene Entwicklungen für Deutschland vergleichen")
+  ])+readMore("Alle Rechner anzeigen",list(Object.entries(labCopy).map(([id,[heading]])=>link("#"+id,heading)).concat(link("#kennzahlen","Weitere Methoden für die Prüfung von Wirkungen")))))+simBody,true);
 
-const householdFields = Object.fromEntries(householdInputs.map(([key,label,unit,min,max],index)=>
-  [key,[label,unit,households.familie[index+1] ?? 0,min,max,1]]));
-layout("dein-leben","Dein Leben im Jahr 2040","Was würde sich im Alltag ändern, wenn Preise, Arbeit und öffentliche Dienste anders zusammenspielen? Wähle eine Lebenslage und prüfe eine eigene Beispielrechnung.",
-  section("Ein Nachmittag im Quartier",prose("Du kommst aus einer Wohnung, in der es unter dem Dach auch im Sommer erträglich bleibt. Die Tram fährt im Takt. Deine nächste Fortbildung findet in deiner Arbeitszeit statt. Für jede dieser Veränderungen müssten Menschen vor Ort konkrete Entscheidungen treffen und die Folgen überprüfen."))
-  +section("Dein Haushaltsvergleich",
-    prose("Freiwillige Werte bleiben im Formular und werden im Browser berechnet. Die Eingaben werden weder gespeichert noch in einen Szenario-Link übernommen. Bestehende Leistungen bleiben im Beispiel real konstant. Für Ausgaben kannst du eigene reale Preis- oder Kostenänderungen eingeben. Steuern und Beiträge werden proportional fortgeschrieben. Die Rechnung unterstellt Anspruchsberechtigung. Die Dividende der Kinder bleibt als geschützter Anteil getrennt. Der Wirkungsbonus ist eine persönliche Testannahme und erhöht den nationalen Modellbetrag nicht.")
-    +`<div class="v-workbench" data-household><form class="v-panel" autocomplete="off"><div class="v-fields">
-    <label class="v-field"><span>Lebenslage</span><select name="profile">${Object.entries(households).map(([key,[label]])=>`<option value="${key}">${label}</option>`).join("")}</select></label>
-    <label class="v-field"><span>Szenario 2040</span><select name="scenario">${options}</select></label>${fieldsMarkup(householdFields)}</div><button type="submit" class="v-button">Berechnen</button></form><div data-household-output aria-live="polite"></div></div>`,"haushalt"),true);
+const householdFields = Object.fromEntries(householdInputs.map(([key,label,unit,min,max,help],index)=>
+  [key,[label,unit,households.familie[index+1] ?? 0,min,max,1,help]]));
+const householdFieldsFor = (keys) => Object.fromEntries(keys.map(key=>[key,householdFields[key]]));
+const targetMonthly = format.format(config.fixed.bookMonthlyTarget);
+layout("dein-leben","Dein Leben im Jahr 2040",plain["dein-leben"][0],
+  section("Was ist das Wirkungseinkommen?",
+    prose("Wirkungseinkommen nennt die Vision das Geld aus drei Quellen zusammen. Im Rechner stehen diese drei Beträge einzeln und als Summe.")
+    +`<dl class="v-plain-terms">
+      <div><dt>Grunddividende</dt><dd>Ein fester monatlicher Betrag, der im Zielmodell jedem Menschen von Geburt an zusteht, auch wenn jemand gerade kein Gehalt verdient. „Dividende“ bedeutet hier, dass ein Teil gemeinsamer wirtschaftlicher Erträge an alle gehen soll. Das Buch nennt ${targetMonthly} Euro pro Person als Ziel. Die Finanzierung dafür ist offen.</dd></div>
+      <div><dt>Markteinkommen</dt><dd>Das Geld, das du selbst verdienst, zum Beispiel als Gehalt oder aus Selbstständigkeit. Es kommt zur Grunddividende hinzu.</dd></div>
+      <div><dt>Wirkungsbonus</dt><dd>Eine mögliche zusätzliche Zahlung für Tätigkeiten, die nachweislich anderen nutzen, etwa für bestimmte Betreuungsaufgaben. Welche Tätigkeiten berücksichtigt werden und wie viel es dafür gäbe, wäre festzulegen.</dd></div>
+    </dl>`
+    +`<h3>Woher soll die Grunddividende kommen?</h3>`
+    +prose("Der Vorschlag sieht einen gemeinsamen Geldtopf vor, den Wirkungsfonds. Geld könnte zum Beispiel aus einer Abgabe auf bestimmte Produkte oder aus einem Teil der zusätzlichen Erträge durch Automatisierung kommen. Im Rechner zahlt der Fonds nur aus, wofür im gewählten Beispiel Geld da ist. Deshalb fällt der Betrag dort kleiner aus als das Ziel im Buch.")
+    +`<p>${link("/vision/wirkungseinkommen/","Wirkungseinkommen genauer erklärt")} · ${link("/vision/finanzierung/","Woher das Geld kommen könnte")}</p>`,"wirkungseinkommen")
+  +section("Was bedeutet das für deinen Haushalt?",
+    prose("Wähle ein Beispiel. Du kannst direkt mit den voreingestellten Zahlen rechnen. Alle Beträge werden in vergleichbarer Kaufkraft gezeigt. So kannst du das Geld aus beiden Jahren vergleichen, auch wenn sich die Preise ändern.")
+    +`<noscript><p>Für die Berechnung muss im Browser JavaScript eingeschaltet sein.</p></noscript>
+    <div class="v-workbench" data-household><form class="v-panel" autocomplete="off"><div class="v-fields">
+    <label class="v-field"><span>Wer gehört zu deinem Beispiel?</span><select name="profile" aria-describedby="household-profile-help">${Object.entries(households).map(([key,[label]])=>`<option value="${key}">${label}</option>`).join("")}</select><small class="v-explanation" id="household-profile-help">Die Auswahl füllt die Rechnung mit Beispielwerten. Du kannst sie unten ändern.</small></label>
+    <label class="v-field"><span>Welche Entwicklung bis 2040 möchtest du ansehen?</span><select name="scenario" aria-describedby="household-scenario-help">${options}</select><small class="v-explanation" id="household-scenario-help" data-scenario-help>${esc(scenarioDescriptions.mittel[1])}</small></label></div>
+    <p data-household-hours>Im Familienbeispiel arbeiten zwei Erwachsene zusammen 65 Stunden pro Woche, etwa einmal 40 und einmal 25 Stunden.</p>
+    <details class="v-details"><summary>Eigene Zahlen eingeben</summary>
+      <fieldset><legend>Einkommen und Haushaltsgröße</legend><div class="v-fields">${fieldsMarkup(householdFieldsFor(["people","children","gross","tax","social","benefits","hours","bonus"]),"household")}</div></fieldset>
+      <fieldset><legend>Monatliche Ausgaben</legend><div class="v-fields">${fieldsMarkup(householdFieldsFor(["rent","energy","mobility","basket","care"]),"household")}</div></fieldset>
+      <fieldset><legend>Wie teuer könnte der Alltag 2040 im Vergleich werden?</legend><div class="v-fields">${fieldsMarkup(householdFieldsFor(["rentChange","energyChange","mobilityChange","basketChange","careChange"]),"household")}</div></fieldset>
+      <p>Deine Angaben werden nur in diesem Browser berechnet.</p>
+    </details><button type="submit" class="v-button">Beispiel berechnen</button></form>
+    <div data-household-output aria-live="polite"></div></div>`,"haushalt"),true);
 
 layout("transformation","Von 2026 nach 2040","Ein möglicher demokratischer Lern- und Umsetzungspfad. Wann ein Modul weitergeht, hängt von seiner Beweislage und seinen Folgen ab.",
   section("Fünf Etappen der Transformation",`<ol class="v-timeline">${roadmap.map(([date,heading,goal,budget,gate])=>`<li><strong class="v-kicker">${date}</strong><h3>${heading}</h3>${[goal,budget,gate].map(prose).join("")}</li>`).join("")}</ol>`)

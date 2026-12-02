@@ -111,3 +111,15 @@
 .v-lab-result { min-height: 8rem; }
 
 .v-hero h1 { font-size:clamp(2.4rem,5.1vw,5rem); max-width:15ch; }
+
+.v-plain { padding-top: 1rem; }
+.v-plain-terms { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: .75rem; margin-block: 1rem; }
+.v-plain-terms > div { background: #fff; border: 1px solid var(--v-edge); border-radius: .55rem; padding: .8rem 1rem; }
+.v-plain-terms dt { font-weight: 750; color: var(--v-deep); }
+.v-plain-terms dd { margin: .25rem 0 0; }
+.v-technical { padding-block: 1.15rem; }
+.v-technical > summary { cursor: pointer; min-height: 44px; font-size: 1.2rem; font-weight: 750; }
+.v-technical > .v-section { width: 100%; }
+.v-explanation { display: block; color: var(--v-muted); font-weight: 400; font-size: .88rem; line-height: 1.45; }
+.v-table .v-explanation { margin-top: .25rem; max-width: 32ch; }
+[data-household-output] h3:not(:first-child) { margin-top: 1.4rem; }
