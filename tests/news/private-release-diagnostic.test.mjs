@@ -60,7 +60,7 @@ const cases = [
 ];
 
 for (const [name, fields, expected] of cases) {
-  test(`${name}: sync and async preserve one attempt and emit only a safe category`, async () => {
+  test(`${name}: bounded attempts and only a safe diagnostic`, async () => {
     let syncCalls = 0, asyncCalls = 0;
     const check = error => {
       assert.equal(error.message, 'RELEASE_PART_PRIVATE_DOWNLOAD_UNAVAILABLE');
@@ -84,7 +84,7 @@ for (const [name, fields, expected] of cases) {
       asyncCalls++; throw childError(fields);
     }}), check);
     assert.equal(syncCalls, 1);
-    assert.equal(asyncCalls, 1);
+    assert.equal(asyncCalls, expected === 'HTTP_502' ? 2 : 1);
   });
 }
 
