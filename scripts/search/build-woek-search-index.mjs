@@ -631,7 +631,7 @@ for (const term of glossary) {
   };
 }
 
-const contentFiles = ["akademie", "lernen", "src/content/docs", "blog", "journal", "institut", "news", "wirkungsticker", "umfragen", "podcast", "referenz", "bibliothek", "dokumente", "instrumente", "beispiele", "quellen", "quellenarchiv", "export", "werkstatt", "werkzeuge", "methodik", "wirkungsfelder/gesundheit-pflege/dossiers", "anwendungen", "verstehen", "wirkungswissenschaften", "fragen", "faq", "en"]
+const contentFiles = ["akademie", "lernen", "src/content/docs", "blog", "journal", "institut", "news", "wirkungsticker", "umfragen", "podcast", "referenz", "bibliothek", "dokumente", "instrumente", "beispiele", "quellen", "quellenarchiv", "export", "werkstatt", "werkzeuge", "methodik", "wirkungsfelder/gesundheit-pflege/dossiers", "anwendungen", "verstehen", "wirkungswissenschaften", "fragen", "faq", "vision", "en"]
   .flatMap((dir) => walk(dir));
 for (const rootPage of ["index.html", "blog.html", "akademie.html"]) {
   if (fs.existsSync(rootPage)) contentFiles.push(rootPage);
