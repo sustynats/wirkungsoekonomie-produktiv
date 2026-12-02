@@ -57,8 +57,9 @@ for (const [file,title,id] of settings.routedCalculators) {
   const summary=id==="rente"?"Die Grunddividende ist im Modell ein lebenslanger Anspruch. Eine mögliche Ergänzung im Alter wird getrennt von erworbenen Ansprüchen und notwendiger Unterstützung geprüft.":precision;
   const body=`<main data-search-content>
       <section class="hero compact-hero"><h1>${esc(title)}</h1><p class="hero-subtitle">Aktueller Einstieg nach der Einkommensrevision vom 2. Dezember 2026.</p></section>
-      <section class="section"><h2>Was der Rechner zeigt</h2><p>${esc(summary)}</p>
+      <section class="section" id="rechner"><h2>Was der Rechner zeigt</h2><p>${esc(summary)}</p>
       <p>${anchor(tool,toolLabel)}</p><p>${anchor(additional,additionalLabel)}</p></section>
+      <section class="section"><h2>Fachliche Grundlagen</h2><p>${anchor("/bibliothek/woek-begriffsleitfaden-fuehrend/","WÖk-Begriffsleitfaden führend v1.8")}</p></section>
       <section class="section"><h2>Früherer Rechenstand</h2><p>Die älteren fachlichen Konzepte und Modellbeispiele bleiben in der Bibliothek und im Fachverlauf zitierbar.</p><p>${id==="rente"?anchor("/bibliothek/wp-rente/","Früheres Arbeitspapier zur Wirkungsrente"):anchor("/bibliothek/wp-einkommen/","Früheres Arbeitspapier zum Wirkungseinkommen")}</p></section>
     </main>`;
   const base=file.startsWith("fuer/")?"../":"../../";
