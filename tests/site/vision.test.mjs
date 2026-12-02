@@ -94,6 +94,10 @@ test("reference, stress and shrinking special tax base give distinct outcomes",(
   assert.ok(stress.fundGap>0);
   assert.ok(stress.balance<middle.balance);
   assert.ok(economy(data,config,"mittel",{erosion:7}).at(-1).taxRevenue<middle.taxRevenue);
+  const bookTarget = economy(data,config,"mittel",{program:2000}).at(-1);
+  assert.equal(bookTarget.targetMonthly,2000);
+  assert.ok(bookTarget.fundGap>1500);
+  close(bookTarget.monthly,middle.monthly);
   assert.throws(()=>economy(data,config,"mittel",{capacity:0}),RangeError);
 });
 test("every lab renders a finite run and household calculations do not affect national data",()=>{
