@@ -76,6 +76,11 @@ test("revision, current book, calculator and training entry use the same release
   const manualGenerator=fs.readFileSync("tools/generate_fuer_pages.py","utf8");
   assert.doesNotMatch(manualGenerator,/income-dividend|pension-factor|Wirkungsfaktor/);
   assert.match(fs.readFileSync("fuer/rente.html","utf8"),/vision\/simulator\/#rente/);
+  for(const name of ["fuer/rente.html","fuer/wirkungseinkommen.html"]) {
+    const page=fs.readFileSync(name,"utf8");
+    assert.match(page,/id="rechner"/);
+    assert.match(page,/\/bibliothek\/woek-begriffsleitfaden-fuehrend\/">WÖk-Begriffsleitfaden führend v1\.8<\/a>/);
+  }
   const ids = [...reference.matchAll(/\bid="(revision-[^"]+)"/g)].map(([,id])=>id);
   assert.equal(new Set(ids).size,ids.length);
   assert.match(fs.readFileSync("referenz/kapitel-057-wirkungseinkommen/index.html","utf8"),/einkommensrevision-2026:start/);
