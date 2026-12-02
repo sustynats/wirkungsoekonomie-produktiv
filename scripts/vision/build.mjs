@@ -191,6 +191,8 @@ layout("finanzierung","Wie sich die Transformation finanzieren könnte","Eine Ja
     resultRows.map(([name,row])=>[name,...["gdp","balance","fundGap","monthly"].map(key=>link("/vision/simulator/#deutschland",format.format(row[key])))]))
     +prose("Der Stresslauf ändert ausdrücklich externe Parameter wie Produktivität, Demografie und Zins. Für die isolierte Gegenrechnung bei identischen externen Bedingungen gibt es im Labor eine angepasste Referenz.")
     +link("/vision/simulator/#deutschland","Szenarien, Jahreswerte und Zahlungsströme öffnen"))
+  +section("Pilotbetrag und Zielmodell im Buch",prose("Das Buch nennt 2.000 Euro monatlich als universellen, kaufkraftgesicherten Sockelbetrag. Die voreingestellten Szenariobeträge testen einen stufenweisen Einstieg. Der volle Buchbetrag ist als Belastungsprobe einstellbar. Bei 83,5 Millionen Anspruchsberechtigten ergibt er rechnerisch einen jährlichen Bruttobedarf von 2.004 Milliarden Euro. Für den Nettobedarf müssten Rückflüsse, geschützte Leistungen und eine mögliche Neuordnung einzeln modelliert werden.")
+    +list([link("/referenz/kapitel-057-wirkungseinkommen/","Buch, Band II, §§ 57.2, 57.3 und 57.8"),link("/vision/quellen/#population","Bevölkerung der Ausgangsbasis"),link("/vision/simulator/#deutschland","Belastungsprobe einstellen")]))
   +section("Ressourcen und Zeit",prose("Der Engpass für zusätzliche Investitionen steht als eigener realer Bedarf neben dem Haushaltssaldo. Ein angenommener Preisaufschlag reagiert auf die Differenz. Der Fonds verteilt nur verfügbare Mittel und zieht Verwaltungsaufwand und Boni ab. Eine Gutschrift der Präventionsentlastung erfolgt verzögert bei der Sozialversicherung. Lebensqualität, Zeitgewinne, Klimafolgen und ausgelagerte Schäden benötigen getrennte Erhebungen.")
     +link("/vision/methodik/","Formeln, Preisbasis und Grenzen des Modells")));
 
@@ -201,16 +203,23 @@ const fieldsMarkup = (fields) => Object.entries(fields).map(([key,[label,unit,va
   return `<label class="v-field"><span>${esc(label)}${unit && !key.startsWith("vat")?" ("+esc(unit)+")":""}</span>${input}</label>`;
 }).join("");
 const options = Object.entries(config.scenarios).map(([key,item])=>`<option value="${key}"${key==="mittel"?" selected":""}>${item.label}</option>`).join("");
+const prominentParameters = ["productivity","capacity","taxRate","program","interest","cashSavings","passThrough","elasticity"];
+const formParameters = keys => Object.fromEntries(keys.map(key=>{
+  const [label,unit,low,mid,high]=config.parameters[key];
+  return [key,[label,unit,mid,low,high,0.01]];
+}));
 const macro = `<noscript><p>Für eigene Berechnungen benötigt das Labor JavaScript. <a href="/vision/szenarien.csv">Standardpfade als CSV herunterladen</a>.</p></noscript><div class="v-workbench" data-macro><form autocomplete="off" class="v-panel"><div class="v-fields">
 <label class="v-field"><span>Szenario</span><select name="scenario">${options}</select></label>
-${fieldsMarkup(Object.fromEntries(["productivity","capacity","taxRate","program","interest","cashSavings","passThrough","elasticity"].map(key=>{const [label,unit,low,mid,high]=config.parameters[key];return [key,[label,unit,mid,low,high,0.01]];})))}
-</div><div class="v-actions"><button class="v-button" type="submit">Berechnen</button><button type="button" class="v-button v-outline" data-share>Szenario-Link erzeugen</button></div><p data-share-result role="status"></p></form>
+${fieldsMarkup(formParameters(prominentParameters))}
+</div><details class="v-details"><summary>Weitere Annahmen bearbeiten</summary><div class="v-fields">${fieldsMarkup(formParameters(Object.keys(config.parameters).filter(key=>!prominentParameters.includes(key))))}</div>
+<p>Im Referenzlauf werden die zusätzlichen WÖk-Instrumente nicht aktiviert. Im Labor folgt die angepasste Referenz denselben externen Einstellungen.</p></details>
+<div class="v-actions"><button class="v-button" type="submit">Berechnen</button><button type="button" class="v-button v-outline" data-share>Szenario-Link erzeugen</button></div><p data-share-result role="status"></p></form>
 <div data-macro-output aria-live="polite"></div></div>`;
 const simBody=section("Deutschland 2025 bis 2040",prose("Integriertes sektorales Szenariomodell. Ausgangswert 2025, danach bedingte Rechenpfade. Die Vergleichsreferenz im Labor übernimmt die exogenen Einstellungen des gewählten Szenarios.")+macro,"deutschland")+
   Object.entries(labs).map(([id,lab])=>section(lab.title,prose(lab.intro)+`<div class="v-workbench" data-lab="${id}"><form class="v-panel" autocomplete="off">${(lab.groups || []).map(([title,fields])=>`<fieldset><legend>${title}</legend><div class="v-fields">${fieldsMarkup(fields)}</div></fieldset>`).join("")}
   ${lab.fields?`<div class="v-fields">${fieldsMarkup(lab.fields)}</div>`:""}<button type="submit" class="v-button">Berechnen</button></form><div class="v-lab-result" data-result aria-live="polite"></div></div>`+readMore("Rechenweg und Grundlagen",prose(lab.formula)+sources(lab.sources)),id)).join("")+
-  section("Kanonische Wirkungsmethoden",prose("Die Methoden verwenden verschiedene Bilanzgrenzen und Größen. Der nichtmonetäre WÖk-NWI bleibt in Punkten. IOI und T-SROI verlangen ihren eigenen Evidenz- und Rechenstandard. Der bestehende T-SROI-Rechner führt die Schutzprüfung durch. Eine verifizierte, eigenständige Rechenimplementierung für NWI und IOI steht in diesem Labor noch aus.")
-  +list([link("/werkzeuge/t-sroi/","Kanonischen T-SROI-Rechner öffnen"),link("/werkzeuge/impact-controlling/dossiers/nwi/","WÖk-Netto-Wirkungsindex und Scorecards"),link("/begriffe/impact-of-investment/","Impact of Investment"),link("/erleben/kommunaler-wirkungsindex/","Kommunaler Wirkungsindex")]),"kennzahlen");
+  section("Kanonische Wirkungsmethoden",prose("Die Methoden verwenden verschiedene Bilanzgrenzen und Größen. Der nichtmonetäre WÖk-NWI bleibt in Punkten. IOI und T-SROI verlangen ihren eigenen Evidenz- und Rechenstandard. Die gemeinsame WÖk-Anwendung berechnet alle drei Kennzahlen mit Schutz-Gates, Gegenfaktum, Attribution und Datenqualität. Sie verwendet einen getrennten Investitionsfall. Ein Deutschlandwert für diese Kennzahlen ist mit den vorliegenden Daten offen.")
+  +list([link("/fuer/investoren/impact-controlling/#rechner","NWI, IOI und T-SROI im bestehenden Rechner vergleichen"),link("/werkzeuge/t-sroi/","Kanonischen T-SROI-Rechner und Rechenstandard öffnen"),link("/werkzeuge/impact-controlling/dossiers/nwi/","WÖk-Netto-Wirkungsindex und Scorecards"),link("/begriffe/impact-of-investment/","Impact of Investment"),link("/erleben/kommunaler-wirkungsindex/","Kommunaler Wirkungsindex")]),"kennzahlen");
 layout("simulator","Das Wirkungsökonomie-Labor","Rechne selbst nach. Vom Produktpreis über die Grunddividende und betriebliche Investition bis zum Deutschland-Szenario.",section("Zu den Rechnern",list([link("#deutschland","Deutschland 2040"),...Object.entries(labs).map(([id,lab])=>link("#"+id,lab.title)),link("#kennzahlen","Kanonische Wirkungsmethoden")]))+simBody,true);
 
 const hkeys=["people","gross","tax","social","rent","energy","mobility","basket","care","hours","benefits"];

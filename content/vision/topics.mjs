@@ -31,7 +31,7 @@ export const topics = {
     "Die Grunddividende ergänzt Markteinkommen und bestehende Sicherungen. Tätigkeitsspezifische Wirkungsboni sind an nachprüfbare Kriterien gebunden.",
     "Der fondsgebundene Teil knüpft an Band II an. Lebenswirkungs-Bonus und Systembonus sind versions- und tatbestandsbezogen zu prüfen. Ein pauschaler personenbezogener Bonus geht nicht in die Modellrechnung ein.",
     "Realisierter Mehrertrag aus Maschinenwertschöpfung → gesetzlich definierter Beitrag → tatsächlicher Fondsfluss → verfügbare Auszahlung. Preis- und Lohnpfade können gleichzeitig wirken.",
-    "Eine Grunddividende von 100 Euro monatlich für 83,5 Millionen Menschen kostet brutto 100,2 Milliarden Euro jährlich. Das Labor rechnet vom vorhandenen Fondsbestand rückwärts.",
+    "Eine Grunddividende von 100 Euro monatlich für 83,5 Millionen Menschen kostet brutto 100,2 Milliarden Euro jährlich. § 57.3 des Buchs nennt als Zielmodell 2.000 Euro pro Monat von Geburt bis Tod. Bei gleicher Anspruchszahl ergäbe das rechnerisch 2.004 Milliarden Euro im Jahr vor möglichen Rückflüssen oder Umstellungen. Das Labor zeigt die Deckung vom vorhandenen Fondsbestand aus.",
     "Erwerbs-, Renten- und Sozialleistungsansprüche bleiben im Basishaushalt. WStG § 78 prüft objektive Einkunftstatbestände und Leistungsfähigkeit. Ein historischer individueller Mischscore bleibt historisch.",
     "Planbarere Übergänge können Weiterbildung, Sorgearbeit und Selbstständigkeit ermöglichen. Qualität und Zugang der Versorgung sind eigenständig zu prüfen.",
     "Finanzierung kann bei Rezession, sinkenden Steuerbasen oder steigenden Pflegeausgaben einbrechen. Zusatztransfers können auf knappe Güter treffen.",
