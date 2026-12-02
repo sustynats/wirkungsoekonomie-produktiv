@@ -62,6 +62,12 @@ if (!browserIndex.some((entry) => /^\/(?:bibliothek|quellenarchiv)\/.+/.test(Str
   errors.push("Browser search index is missing lazy archive detail routes.");
 }
 
+for (const route of ["/vision/", "/vision/simulator/", "/vision/quellen/"]) {
+  if (!urls.has(route) || !browserIndex.some((entry) => entry.url === route)) {
+    errors.push(`Vision 2040 route missing from a search index: ${route}`);
+  }
+}
+
 if (!index.some((entry) => String(entry.id || "").startsWith("woek-term-"))) {
   errors.push("No WÖk glossary term entries integrated.");
 }

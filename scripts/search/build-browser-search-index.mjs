@@ -34,6 +34,7 @@ const AREA_LABELS = {
   quellenarchiv: "Quellenarchiv",
   referenz: "Referenz",
   verstehen: "Verstehen",
+  vision: "Vision 2040",
   werkstatt: "Werkstatt",
   werkzeuge: "Werkzeuge",
   wirkungsfelder: "Wirkungsfelder",
