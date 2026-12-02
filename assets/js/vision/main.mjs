@@ -1,5 +1,5 @@
 import { economy, scenarioParameters, sectors } from "./model.mjs";
-import { householdExample, households, labs } from "./labs.mjs";
+import { householdExample, householdInputs, households, labs } from "./labs.mjs";
 
 const settings = fetch("/vision/modell.json").then(response => {
   if (!response.ok) throw new Error("Die Modelldaten konnten nicht geladen werden.");
@@ -65,21 +65,20 @@ for (const widget of document.querySelectorAll("[data-lab]")) {
   const form = widget.querySelector("form");
   const result = widget.querySelector("[data-result]");
   const lab = labs[widget.dataset.lab];
-  connect(form, () => {
-    const rows = lab.calculate(read(form)).map(([heading, a, unit, b]) =>
+  settings.then(({shirts}) => connect(form, () => {
+    const rows = lab.calculate(read(form), shirts).map(([heading, a, unit, b]) =>
       [heading, formatValue(a, unit), ...(b === undefined ? [] : [formatValue(b, unit)])]);
     result.replaceChildren(table(["Ergebnis", ...(lab.columns || ["Wert"])], rows));
-  }, result);
+  }, result)).catch(problem => error(result, problem));
 }
 
 const household = document.querySelector("[data-household]");
 if (household) {
   const form = household.querySelector("form");
   const output = household.querySelector("[data-household-output]");
-  const keys = ["people","gross","tax","social","rent","energy","mobility","basket","care","hours","benefits"];
   form.elements.profile.addEventListener("change", () => {
     const [, ...values] = households[form.elements.profile.value];
-    keys.forEach((name, index) => { form.elements[name].value = values[index]; });
+    householdInputs.forEach(([name], index) => { form.elements[name].value = values[index] ?? 0; });
     form.requestSubmit();
   });
   form.elements.scenario.addEventListener("change", () => form.requestSubmit());
@@ -229,8 +228,8 @@ if (macro) {
       const sources = Object.fromEntries(resultKeys.map(([,label,,source])=>[label,source]));
       const scenarioTable = table(["Größe 2040","Gewähltes Szenario","Angepasste Referenz"],resultKeys.map(([key,label,unit])=>
         [label,formatValue(row[key],unit),formatValue(end[key],unit)]),sources);
-      const annualKeys = ["year","gdp","nominalGdp","taxes","contributions","socialCash","socialKind","taxRevenue","vatDelta","relief","stateToFund","machineRevenue","cashSavings","fundReceipts","fundPaid","fundAdmin","fundBonuses","fundGap","publicInvestment","investmentGap","interest","revenue","expenditure","balance","nominalBalance","debt","realDebt","pvPolicyCost"];
-      const annualHead = ["Jahr","Reales BIP","Nominales BIP","Steuern","Beiträge","Sozialgeldleistungen","Soziale Sachleistungen","Produktsteuer","MwSt.-Differenz","Entlastung","Zuweisung Fonds","Maschinenwertschöpfung","Kasseneinsparung","Fonds-Einnahmen","Grunddividende gesamt","Fondsverwaltung","Boni","Fondslücke","Öffentliche Investition","Investitionslücke","Zins","Staatseinnahmen","Staatsausgaben","Realer Saldo","Nominaler Saldo","Nominale Schulden","Reale Schulden","Barwert direkte Maßnahmenkosten"];
+      const annualKeys = ["year","gdp","nominalGdp","taxes","contributions","socialCash","socialKind","taxRevenue","vatDelta","relief","stateToFund","machineRevenue","cashSavings","fundReceipts","fundPaid","fundAdmin","fundBonuses","fundGap","universalGross","universalGap","extraDemand","supplyGap","publicInvestment","investmentGap","interest","revenue","expenditure","balance","nominalBalance","debt","realDebt","pvPolicyCost"];
+      const annualHead = ["Jahr","Reales BIP","Nominales BIP","Steuern","Beiträge","Sozialgeldleistungen","Soziale Sachleistungen","Produktsteuer","MwSt.-Differenz","Entlastung","Zuweisung Fonds","Maschinenwertschöpfung","Kasseneinsparung","Fonds-Einnahmen","Grunddividende gesamt","Fondsverwaltung","Boni","Fondslücke","Bruttobedarf Ziel","Offener Bedarf Ziel","Nettonachfrage","Nachfrageüberhang","Öffentliche Investition","Investitionslücke","Zins","Staatseinnahmen","Staatsausgaben","Realer Saldo","Nominaler Saldo","Nominale Schulden","Reale Schulden","Barwert direkte Maßnahmenkosten"];
       const annual = table(annualHead, rows.map(entry=>annualKeys.map(key=>formatValue(entry[key]))));
       const ledger=table(["Zahlungsstrom","Von","An","Mrd. € von 2025"],row.flows.map(flow=>[flow.label,sectors[flow.from],sectors[flow.to],formatValue(flow.amount)]));
       const csv = [annualKeys.join(","),...rows.map(entry=>annualKeys.map(key=>entry[key]).join(","))].join("\n");

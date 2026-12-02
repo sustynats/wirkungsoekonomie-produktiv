@@ -8,7 +8,7 @@ const currentLink = '<a href="/vision/wirkungssteuer/">Aktuelle Wirkungssteuerar
 
 for (const [route,role] of audit) {
   if (role === "Bestehender Prüfpfad" || role === "Einstiegsseite") continue;
-  const url = new URL(route+"index.html",root);
+  const url = new URL(route.endsWith("/") ? route+"index.html" : route,root);
   if (!fs.existsSync(url)) continue;
   const before = fs.readFileSync(url,"utf8");
   if (before.includes("data-vision-tax-note")) continue;
@@ -16,8 +16,22 @@ for (const [route,role] of audit) {
     : role === "Referenzentwurf WStG 3.0" ? "Der Entwurf von 2026 dokumentiert auch eine damals diskutierte langfristige EU-Option. Die Vision verwendet den eigenständigen Produktsteuerpfad."
     : "Diese Fassung dokumentiert einen früheren Entwicklungsstand.";
   const notice = `<aside class="section" data-vision-tax-note aria-label="Standhinweis zur Produktwirkungssteuer"><div class="callout"><p><strong>Wirkungssteuer in Vision 2040</strong></p><p>${type} ${intro}</p><p>${currentLink}</p></div></aside>`;
-  const after = before.replace(/(<\/h1>[\s\S]*?<\/section>)/i,"$1"+notice);
+  const after = route.startsWith("blog/")
+    ? before.replace(/(<section class="article-page"><div class="article-body">)/i,"$1"+notice)
+    : before.replace(/(<\/h1>[\s\S]*?<\/section>)/i,"$1"+notice);
   if (before !== after) fs.writeFileSync(url,after);
+}
+
+const pensionHub = "wirkungsfelder/rente-soziale-sicherung/";
+for (const suffix of ["","lebenswirkungs-konto/","lebenswirkungs-faktor/","basisrente-wuerdesicherung/"]) {
+  const file = new URL(pensionHub+suffix+"index.html",root);
+  const old = fs.readFileSync(file,"utf8");
+  if (old.includes("data-vision-pension-note")) continue;
+  const legacy = suffix ? "Diese Fassung dokumentiert einen früheren Entwicklungsstand. " : "";
+  const notice = `<aside class="section" data-vision-pension-note aria-label="Standhinweis zur Wirkungsrente"><div class="callout"><p><strong>Wirkungsrente in Vision 2040</strong></p><p>${legacy}Die Grunddividende bleibt im Zielmodell lebenslang bestehen. Die Wirkungsrente ergänzt erworbene Ansprüche und die Grunddividende. Sie setzt tätigkeitsbezogene, rechtlich überprüfbare Kriterien voraus. Historische persönliche Wirkungsfaktoren und individuelle Wirkungskonten gehören nicht zu diesem Modell.</p><p><a href="/vision/rente/">Aktuelles Modell und offene Rechtsfragen zur Wirkungsrente</a></p></div></aside>`;
+  const updated = old.replace(/(<\/h1>[\s\S]*?<\/section>)/i,"$1"+notice);
+  if (updated === old) throw new Error("Einfügepunkt für Rentenhinweis fehlt: "+suffix);
+  fs.writeFileSync(file,updated);
 }
 
 const route = "werkzeuge/wirkungsumsatzsteuer/";
