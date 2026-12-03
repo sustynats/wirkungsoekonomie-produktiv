@@ -114,6 +114,36 @@ test('OAuth trusts approved API fields only and revokes temporary tokens', async
   assert.equal((await sendCode()).status, 409);
 });
 
+test('Sandbox OAuth lets only the designated account test while public signup stays closed', async () => {
+  const f = fixture({ registration: false, captcha: '', captchaSecret: '', sandboxActor: actor, sandboxEmail: 'tester@example.invalid',
+    sandboxClientKey: 'sandbox-app', sandboxClientSecret: 'sandbox-secret' });
+  const status = await send(f.handler, { op: 'status' }, origin, null);
+  assert.deepEqual(await status.json(), { available: false, membership: true, oauth: false, manual: false, captcha: null, sandbox: true });
+  const login = { op: 'login', email: 'other@example.invalid', challenge: 'L'.repeat(43) };
+  assert.equal((await send(f.handler, login, origin, null)).status, 200);
+  assert.ok(!f.changes.some(([op]) => op === 'otp'));
+  await send(f.handler, { ...login, email: 'tester@example.invalid' }, origin, null);
+  assert.equal(f.changes.find(([op]) => op === 'otp')[1].create_user, false);
+  assert.equal((await send(f.handler, { op: 'join' })).status, 503);
+  assert.equal((await send(f.handler, { op: 'start_oauth' }, origin, null)).status, 401);
+  f.useActor(otherActor);
+  assert.equal((await send(f.handler, { op: 'start_oauth' })).status, 503);
+  assert.equal((await send(f.handler, { op: 'account' })).status, 403);
+  f.useActor(actor);
+  assert.equal((await (await send(f.handler, { op: 'account' })).json()).sandboxOAuth, true);
+  const start = await (await send(f.handler, { op: 'start_oauth' })).json();
+  const query = new URL(start.destination).searchParams;
+  assert.equal(query.get('client_key'), 'sandbox-app');
+  assert.equal(query.get('scope'), 'user.info.basic');
+  const finish = { op: 'finish_oauth', state: query.get('state'), code: 'code-from-provider' };
+  assert.deepEqual(await (await send(f.handler, finish)).json(), { sandboxVerified: true });
+  assert.ok(!f.changes.some(([op]) => op === 'verify_oauth'));
+  assert.ok(f.changes.some(([op]) => op === 'revoked'));
+  assert.equal((await send(f.handler, finish)).status, 409);
+  const publicConfig = fixture({ captcha: '', captchaSecret: '' });
+  assert.equal((await send(publicConfig.handler, login, origin, null)).status, 503);
+});
+
 test('Ownership comes from Auth, admin permission and rate decisions are enforced', async () => {
   const { handler, changes, setRate } = fixture();
   assert.equal((await send(handler, { op: 'public', member_id: otherActor, public: true })).status, 200);

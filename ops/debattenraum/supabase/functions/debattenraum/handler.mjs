@@ -64,10 +64,17 @@ export function createDebateHandler(config, fetcher = fetch) {
     origin, supabase, publishable, serviceRole, secret,
     clientKey, clientSecret, captcha = '', captchaSecret = '', existingAuthCaptcha = false,
     memberService = false, registration = false, oauth = false, profileScope = false, manual = false,
+    sandboxActor = '', sandboxEmail = '', sandboxClientKey = '', sandboxClientSecret = '',
   } = config;
   const captchaReady = captcha.startsWith('0x') && Boolean(captchaSecret || existingAuthCaptcha);
   const joinEnabled = memberService && registration && captchaReady && Boolean(manual || (oauth && clientKey && clientSecret));
   const oauthEnabled = joinEnabled && oauth && Boolean(clientKey && clientSecret);
+  const sandbox = memberService && !registration && oauth && uuid.test(sandboxActor)
+    && Boolean(sandboxEmail && sandboxClientKey && sandboxClientSecret);
+  const needsCaptcha = !sandbox || existingAuthCaptcha;
+  const providerKey = sandbox ? sandboxClientKey : clientKey;
+  const providerSecret = sandbox ? sandboxClientSecret : clientSecret;
+  const profileEnabled = !sandbox && profileScope;
   const redirect = origin + '/debattenraum/auth/tiktok/callback/';
   const join = origin + '/debattenraum/mitmachen/';
   let hmacKey;
@@ -118,7 +125,7 @@ export function createDebateHandler(config, fetcher = fetch) {
   async function tiktokForm(path, params) {
     return await remote(tikApi + '/v2/oauth/' + path + '/', {
       method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ client_key: clientKey, client_secret: clientSecret, ...params }),
+      body: new URLSearchParams({ client_key: providerKey, client_secret: providerSecret, ...params }),
     });
   }
 
@@ -130,7 +137,7 @@ export function createDebateHandler(config, fetcher = fetch) {
     try {
       const scopes = new Set(String(tokens.scope || '').split(',').map(x => x.trim()));
       if (!scopes.has('user.info.basic')) reject(422, 'tiktok');
-      const fields = scopes.has('user.info.profile') && profileScope ? 'open_id,display_name,username' : 'open_id';
+      const fields = scopes.has('user.info.profile') && profileEnabled ? 'open_id,display_name,username' : 'open_id';
       const profileRes = await remote(tikApi + '/v2/user/info/?fields=' + fields, {
         headers: { Authorization: 'Bearer ' + tokens.access_token },
       });
@@ -150,21 +157,26 @@ export function createDebateHandler(config, fetcher = fetch) {
   }
 
   async function process(op, body, token) {
-    if (op === 'status') return { available: joinEnabled, membership: memberService, oauth: oauthEnabled, manual: joinEnabled && manual, captcha: memberService && captchaReady ? captcha : null };
+    if (op === 'status') return { available: joinEnabled, membership: memberService, oauth: oauthEnabled,
+      manual: joinEnabled && manual, captcha: memberService && captchaReady && needsCaptcha ? captcha : null,
+      ...(sandbox ? { sandbox: true } : {}) };
     if (!memberService || !supabase || !publishable || !serviceRole) reject(503, 'unavailable');
     if (op === 'directory') return await rpc('directory', null, { offset: pageOffset(body.offset) });
     if (!actions.has(op) && !moderation.has(op) && op !== 'refresh') reject(404, 'unknown');
-    if (restart.has(op) && !joinEnabled && op !== 'login' && op !== 'exchange') reject(503, 'closed');
+    const oauthOperation = op === 'start_oauth' || op === 'finish_oauth';
+    const canBegin = joinEnabled || op === 'login' || op === 'exchange' || (sandbox && oauthOperation);
+    if (restart.has(op) && !canBegin) reject(503, 'closed');
 
     if (op === 'login') {
       // Maintenance remains possible for existing accounts after onboarding closes.
-      if (!captchaReady) reject(503, 'unavailable');
+      if (!captchaReady && needsCaptcha) reject(503, 'unavailable');
       const email = text(body.email, 5, 254).toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !authenticator.test(body.challenge || '')) reject(400, 'invalid');
-      const captchaToken = text(body.captcha, 8, 2048);
+      if (sandbox && email !== sandboxEmail) return {};
+      const captchaToken = needsCaptcha ? text(body.captcha, 8, 2048) : null;
       await rate('otp:' + await digest('mail', email), 3, 1800);
       await rate('otp:shared', 120, 3600);
-      if (!existingAuthCaptcha) {
+      if (needsCaptcha && !existingAuthCaptcha) {
         const validation = await remote('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
           method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           body: new URLSearchParams({ secret: captchaSecret, response: captchaToken }),
@@ -195,37 +207,41 @@ export function createDebateHandler(config, fetcher = fetch) {
     if (!who.ok) reject(401, 'session');
     const actor = (await who.json()).id;
     if (!uuid.test(actor || '')) reject(401, 'session');
+    const sandboxTester = sandbox && actor === sandboxActor;
+    if (oauthOperation && !oauthEnabled && !sandboxTester) reject(503, 'closed');
     if (op === 'logout') {
       const result = await auth('logout?scope=local', {}, token);
       if (!result.ok && result.status !== 401) reject(502, 'unavailable');
       return {};
     }
+    if (sandbox && !sandboxTester) reject(403, 'forbidden');
+    if (sandbox && !oauthOperation && op !== 'account') reject(503, 'closed');
     if (op !== 'account' && !['private','withdraw','delete'].includes(op)) {
       const [limit, duration] = op === 'report' ? [4, 3600] : [op.startsWith('admin_') ? 120 : 18, 600];
       await rate('member:' + actor + ':' + op, limit, duration);
     }
 
     if (op === 'start_oauth') {
-      if (!oauthEnabled) reject(503, 'closed');
       const session = verifiedSessionId(token);
       const state = encode(crypto.getRandomValues(new Uint8Array(32)));
       await rpc('start_oauth', actor, { proof: await digest('state:' + session, state) });
       return { destination: authorization + '?' + new URLSearchParams({
-        client_key: clientKey, response_type: 'code',
-        scope: profileScope ? 'user.info.basic,user.info.profile' : 'user.info.basic',
+        client_key: providerKey, response_type: 'code',
+        scope: profileEnabled ? 'user.info.basic,user.info.profile' : 'user.info.basic',
         redirect_uri: redirect, state,
       }) };
     }
     if (op === 'finish_oauth') {
-      if (!oauthEnabled) reject(503, 'closed');
       if (typeof body.state !== 'string' || !/^[0-9a-f]{64}$/.test(body.state)) reject(400, 'oauth-state');
       const session = verifiedSessionId(token);
       const result = await rpc('consume_oauth', actor, { proof: await digest('state:' + session, body.state) });
       if (!result.consumed) reject(409, 'oauth-state');
       if (body.denied === true) reject(422, 'denied');
       const profile = await readTikTokProfile(text(body.code, 5, 1024));
+      if (sandboxTester) return { sandboxVerified: true };
       return await rpc('verify_oauth', actor, profile);
     }
+    if (op === 'account' && sandboxTester) return { ...await rpc(op, actor), sandboxOAuth: true };
     if (op === 'start_manual') {
       if (!manual) reject(503, 'closed');
       const profile = handle(body.handle);

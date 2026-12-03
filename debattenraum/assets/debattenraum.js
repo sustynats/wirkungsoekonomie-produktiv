@@ -153,7 +153,7 @@ function captcha(form, sitekey) {
 
 async function loginRequest(form, status, reset) {
   const formData = new FormData(form);
-  if (!formData.get('cf-turnstile-response')) {
+  if (reset && !formData.get('cf-turnstile-response')) {
     status.textContent = 'Schließe bitte den Spam-Schutz vor dem Versand ab.';
     return;
   }
@@ -164,7 +164,7 @@ async function loginRequest(form, status, reset) {
   try {
     await api('login', { email: formData.get('email'), challenge, captcha: formData.get('cf-turnstile-response') });
     status.textContent = 'Wenn der Versand möglich war, findest du den Anmeldelink im Postfach. Öffne ihn im selben Browser.';
-  } finally { reset(); }
+  } finally { reset?.(); }
 }
 
 function memberUI(root, flags) {
@@ -182,9 +182,11 @@ function memberUI(root, flags) {
 
   async function render() {
     show(account, Boolean(session));
-    show(login, !session && Boolean(flags.captcha));
+    show(login, !session && Boolean(flags.captcha || flags.sandbox));
     if (!session) {
-      status.textContent = flags.available ? 'Melde dich für die bestätigte Teilnahme an.' : 'Neue Teilnahmen sind geschlossen. Du kannst ein bestehendes Konto weiterhin verwalten.';
+      status.textContent = flags.available ? 'Melde dich für die bestätigte Teilnahme an.' : flags.sandbox ?
+        'Die Teilnahme ist geschlossen. Der Anmeldelink ist für das freigegebene Testkonto vorgesehen.' :
+        'Neue Teilnahmen sind geschlossen. Du kannst ein bestehendes Konto weiterhin verwalten.';
       if (flags.captcha) reset ??= captcha(loginForm, flags.captcha);
       return;
     }
@@ -194,10 +196,10 @@ function memberUI(root, flags) {
     const publicName = model.handle ? [model.name, label(model.handle)].filter(Boolean).join(' · ') : '';
     select('[data-verification]', root).textContent = model.verified ?
       'Creator-Konto bestätigt.' : model.manualPending ? 'Dein Profilnachweis wartet auf Prüfung.' : 'Bestätige den Zugriff auf dein Creator-Konto.';
-    show(tiktok, flags.oauth && !suspended);
+    show(tiktok, (flags.oauth || model.sandboxOAuth === true) && !suspended);
     show(manual, flags.manual && !suspended);
     show(join, flags.available && model.verified && !active && !suspended);
-    show(controls, true);
+    show(controls, model.sandboxOAuth !== true);
     show(select('[data-public-choice]', root), Boolean(publicName));
     if (!publicName) join.elements.namedItem('public').checked = false;
     select('[data-preview]', root).textContent = publicName ? 'Vorschau der öffentlichen Anzeige: ' + publicName : 'Für eine öffentliche Anzeige ist ein bestätigter @Handle erforderlich.';
@@ -207,7 +209,7 @@ function memberUI(root, flags) {
     select('[data-member-state]', root).textContent = suspended ? 'Teilnahme vorläufig ausgesetzt. Wende dich an die Moderation.' :
       active ? (model.visible ? (model.approved ? 'Dein Profil ist öffentlich.' : 'Deine öffentliche Anzeige wartet auf Prüfung.') : 'Du nimmst privat teil.') :
       'Deine Teilnahme ist noch nicht aktiv.';
-    status.textContent = 'Du bist angemeldet.';
+    status.textContent = model.sandboxOAuth ? 'Du bist im TikTok-Testzugang angemeldet.' : 'Du bist angemeldet.';
   }
 
   bind(loginForm, 'submit', status, () => loginRequest(loginForm, status, reset));
@@ -390,8 +392,8 @@ async function start() {
   const callback = select('[data-oauth-status]');
   if (callback) {
     try {
-      await accountApi('finish_oauth', { state: query.get('state'), code: query.get('code'), denied: query.has('error') });
-      store(returnKey, 'Dein Creator-Konto wurde bestätigt.');
+      const result = await accountApi('finish_oauth', { state: query.get('state'), code: query.get('code'), denied: query.has('error') });
+      store(returnKey, result.sandboxVerified ? 'Die TikTok-Kontobestätigung war im Test erfolgreich.' : 'Dein Creator-Konto wurde bestätigt.');
     } catch (error) { store(returnKey, message(error)); }
     location.replace(base + 'mitmachen/');
     return;
