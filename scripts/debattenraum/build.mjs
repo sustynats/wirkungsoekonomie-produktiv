@@ -58,7 +58,7 @@ function download(name, label) {
 
 const logo = '<img src="' + assets + 'logo.svg" width="50" height="50" alt="">';
 const header = '<header class="masthead"><div class="wrap masthead-inner"><a class="brand" href="' + base + '">' + logo + '<span>Bündnis für demokratische<br><strong>Debattenräume</strong></span></a><nav aria-label="Debattenraum"><a href="' + base + '#regeln">Regeln</a><a href="' + base + '#praxis">Praxis</a><a href="' + base + '#loesungen">Lösungen</a><a class="nav-cta" href="' + base + 'mitmachen/">Mitmachen</a></nav></div></header>';
-const footer = '<footer class="debate-footer"><div class="wrap"><div><a class="brand" href="' + base + '">' + logo + '<span>Bündnis für demokratische<br><strong>Debattenräume</strong></span></a><p>Eine Initiative der <a href="/">Wirkungsökonomie</a>.</p></div><nav aria-label="Weiterführende Links"><a href="' + base + 'wissen/">Forschung und Quellen</a><a href="' + base + 'kontakt/">Kontakt und Korrekturen</a><a href="/datenschutz/">Datenschutz</a><a href="/impressum/">Impressum</a></nav></div></footer>';
+const footer = '<footer class="debate-footer"><div class="wrap"><div><a class="brand" href="' + base + '">' + logo + '<span>Bündnis für demokratische<br><strong>Debattenräume</strong></span></a><p>Eine Initiative der <a href="/">Wirkungsökonomie</a>.</p></div><nav aria-label="Weiterführende Links"><a href="' + base + 'wissen/">Forschung und Quellen</a><a href="' + base + 'kontakt/">Kontakt und Korrekturen</a><a href="' + base + 'datenschutz/">Datenschutz</a><a href="' + base + 'nutzungsbedingungen/">Nutzungsbedingungen</a><a href="/impressum/">Impressum</a></nav></div></footer>';
 const template = readFileSync('templates/debattenraum.html', 'utf8');
 const sitemapUrls = [];
 function page(path, title, summary, markup, indexable = true) {
@@ -193,13 +193,18 @@ page('kontakt/', 'Kontakt, Beschwerden und Korrekturen | Debattenräume', 'Konta
   section('beschwerden', 'So läuft eine Beschwerde ab', '<div class="reading"><ol class="charter"><li>Nenne die konkrete Regel, den Vorfall und möglichst einen öffentlich zugänglichen Link. Halte die Angaben knapp.</li><li>Die Moderation prüft den Vorgang und hört Betroffene an. Bei schweren akuten Angriffen kann ein öffentliches Profil vorläufig ausgeblendet werden.</li><li>Die Moderation dokumentiert die begründete Entscheidung. Du kannst ergänzende Hinweise und eine erneute Prüfung anfragen.</li><li>Beschwerden und personenbezogene Entscheidungen bleiben vertraulich. Sachliche Korrekturen veröffentlichen wir am betroffenen Inhalt.</li></ol>' + link(contact + '?subject=Debattenraum%20%7C%20Beschwerde%20oder%20Korrektur', 'Beschwerde oder Korrektur per E-Mail') + '<div data-report-form hidden><h3>Hinweis an die Moderation</h3><form data-action="report"><label>Kategorie <select name="category" required><option value="correction">Korrektur</option><option value="conduct">Regelverstoß</option><option value="privacy">Datenschutz</option></select></label><label>Was ist passiert? <textarea name="details" minlength="20" maxlength="1200" required></textarea></label><label>Öffentlicher Link (freiwillig) <input name="link" type="url" maxlength="400"></label><label class="trap" hidden>Website <input name="website" tabindex="-1" autocomplete="off"></label><button class="button primary">Hinweis übermitteln</button></form><p data-report-status role="status"></p></div></div>', 'tint')
 );
 
-const privacy = readJson('datenschutz.json').map(({ id, title, paragraphs, links, variant }) =>
-  section(id, title, '<div class="reading">' +
-    paragraphs.map((text) => '<p>' + escape(text) + '</p>').join('') +
-    '<ul class="plain-list">' + links.map(([label, url]) => '<li>' + link(url, label) + '</li>').join('') + '</ul></div>', variant)
-).join('');
+function informationSections(file) {
+  return readJson(file).map(({ id, title, paragraphs, links, variant }) => {
+    const body = paragraphs.map((text) => '<p>' + escape(text) + '</p>').join('');
+    const resources = '<ul class="plain-list">' + links.map(([label, url]) => '<li>' + link(url, label) + '</li>').join('') + '</ul>';
+    return section(id, title, '<div class="reading">' + body + resources + '</div>', variant);
+  }).join('');
+}
 page('datenschutz/', 'Datenschutz im Debattenraum', 'Datenschutzhinweise zum öffentlichen Debattenraum und zur geplanten Kontobestätigung mit TikTok und Supabase.',
-  intro('Datenschutz im Debattenraum', 'Die öffentlichen Seiten, Materialien und der Live-Kompass stehen ohne Konto zur Verfügung.') + privacy);
+  intro('Datenschutz im Debattenraum', 'Die öffentlichen Seiten, Materialien und der Live-Kompass stehen ohne Konto zur Verfügung.') + informationSections('datenschutz.json'));
+
+page('nutzungsbedingungen/', 'Nutzungsbedingungen für den Debattenraum', 'Bedingungen für das öffentliche Angebot, die freiwillige Teilnahme und die Kontobestätigung.',
+  intro('Regeln für die Nutzung', 'Für die Website des Bündnisses für demokratische Debattenräume. Die bestätigte Teilnahme ist noch geschlossen.') + informationSections('nutzungsbedingungen.json'));
 
 page('auth/tiktok/callback/', 'TikTok-Bestätigung | Debattenräume', 'Rückkehr zur Kontobestätigung.',
   intro('Kontobestätigung', 'Du wirst zurück zur Teilnahme geführt.') + '<div class="wrap"><p data-oauth-status role="status">Die Bestätigung wird geprüft.</p><p><a href="' + base + 'mitmachen/">Zur Teilnahme</a></p></div>', false);
