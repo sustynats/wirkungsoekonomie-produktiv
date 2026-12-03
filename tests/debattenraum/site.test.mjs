@@ -1,0 +1,59 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+
+const read = (file) => readFileSync(file, 'utf8');
+const readPage = (route = '') => read('debattenraum/' + route + 'index.html');
+const origin = 'https://wirkungsoekonomie.de';
+const routes = ['', 'wissen/', 'mitmachen/', 'hosts/', 'material/', 'kontakt/', 'datenschutz/'];
+
+test('Public routes, search metadata, share image and staging visibility', () => {
+  const sitemap = read('sitemap.xml');
+  for (const route of routes) {
+    const url = origin + '/debattenraum/' + route;
+    const html = readPage(route);
+    assert.ok(html.includes('rel="canonical" href="' + url + '"'));
+    assert.ok(html.includes('property="og:image"'));
+    assert.ok(sitemap.includes('<loc>' + url + '</loc>'));
+    assert.match(html, /<meta name="robots" content="index, follow">/);
+    assert.equal(html.match(/<h1(?:\s|>)/g)?.length, 1);
+    for (const [, asset] of html.matchAll(/(?:href|src)="(\/debattenraum\/[^"#]+)"/g)) {
+      if (asset.endsWith('/')) assert.ok(existsSync(asset.slice(1) + 'index.html'), asset);
+      else assert.ok(existsSync(asset.slice(1)), asset);
+    }
+  }
+  for (const route of ['auth/tiktok/callback/','verwaltung/']) {
+    assert.match(readPage(route), /noindex, nofollow/);
+    assert.ok(!sitemap.includes(origin + '/debattenraum/' + route));
+  }
+  assert.match(read('debattenraum/assets/konfiguration.js'), /export const endpoint = '';/);
+  assert.match(readPage('mitmachen/'), /Die bestätigte Teilnahme ist noch nicht verfügbar/);
+  assert.ok(!readPage('mitmachen/').includes('name="public" checked'));
+});
+
+test('All compass situations and the charter render directly into HTML', () => {
+  const scenarios = JSON.parse(read('content/debattenraum/kompass.json')).situations;
+  const html = readPage();
+  assert.equal(scenarios.length, 16);
+  for (const row of scenarios) {
+    const section = html.split('id="kompass-' + row.id + '"')[1]?.split('</details>')[0];
+    assert.ok(section?.includes(row.example), row.id);
+    assert.ok(section.includes(row.action[0].toUpperCase() + row.action.slice(1)), row.id);
+  }
+  const charter = read('content/debattenraum/charta.txt');
+  assert.equal(charter, read('debattenraum/assets/charta-v1.0.txt'));
+  const hash = createHash('sha256').update(charter).digest('hex');
+  assert.ok(readPage('mitmachen/').includes(hash));
+  assert.ok(read('ops/debattenraum/supabase/migrations/20261203000100_debate_membership.sql').includes(hash));
+});
+
+test('Social artwork matches platform dimensions, including transparent overlay', () => {
+  const sizes = {'vorschau.png':[1200,630],'info-karte.png':[1080,1080],'story-teaser.png':[1080,1920],'live-overlay.png':[1080,1920]};
+  for (const [file, [w, h]] of Object.entries(sizes)) {
+    const png = readFileSync('debattenraum/assets/' + file);
+    assert.equal(png.readUInt32BE(16), w);
+    assert.equal(png.readUInt32BE(20), h);
+    if (file === 'live-overlay.png') assert.equal(png[25], 6);
+  }
+});
