@@ -2,6 +2,7 @@ const authorization = 'https://www.tiktok.com/v2/auth/authorize/';
 const tikApi = 'https://open.tiktokapis.com';
 const validHandle = /^[a-z0-9_][a-z0-9_.]{0,24}$/;
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+const manualProof = /^DEB-[0-9A-F]{20}$/;
 const authenticator = /^[A-Za-z0-9_-]{43,128}$/;
 const restart = new Set(['login','exchange','start_oauth','finish_oauth','start_manual','request_manual','join']);
 const actions = new Set(['account','private','public','withdraw','delete','logout','report',...restart]);
@@ -229,7 +230,7 @@ export function createDebateHandler(config, fetcher = fetch) {
       if (!manual) reject(503, 'closed');
       const profile = handle(body.handle);
       if (!profile) reject(400, 'handle');
-      const code = 'DEBATTE-' + encode(crypto.getRandomValues(new Uint8Array(10))).toUpperCase();
+      const code = 'DEB-' + encode(crypto.getRandomValues(new Uint8Array(10))).toUpperCase();
       await rpc('start_manual', actor, { handle: profile, proof: await digest('manual', actor + ':' + code) });
       return { code, handle: profile };
     }
@@ -255,8 +256,8 @@ export function createDebateHandler(config, fetcher = fetch) {
       if (!uuid.test(body.id || '')) reject(400, 'invalid');
       const input = { id: body.id, reason: text(body.reason, 10, 400) };
       if (op === 'admin_verify') {
-        const code = text(body.proof, 27, 27);
-        if (!/^DEBATTE-[0-9A-F]{20}$/.test(code)) reject(400, 'invalid');
+        const code = text(body.proof, 24, 24);
+        if (!manualProof.test(code)) reject(400, 'invalid');
         input.proof = await digest('manual', body.id + ':' + code);
       }
       return await rpc(op, actor, input);
