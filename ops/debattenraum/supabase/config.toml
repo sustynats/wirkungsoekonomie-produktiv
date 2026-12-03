@@ -1,0 +1,5 @@
+project_id = "debattenraum"
+[functions.debattenraum]
+# Public status/directory are anonymous. The function verifies every private
+# request against the existing project's Auth service before using the DB RPC.
+verify_jwt = false

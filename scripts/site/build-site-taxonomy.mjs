@@ -70,7 +70,7 @@ function rubrikFor(route, section) {
   if (/^\/fuer\//.test(route)) return "Für wen?";
   if (/^\/wirkungsfelder|Wirkungsfelder/i.test(`${route} ${s}`)) return "Wirkungsfelder";
   if (/^\/(wirkungssteuerung|werkzeuge|tools|praxis-tools|praxis-und-tools|app|woek-ki)\//.test(route)) return "Wirkung steuern";
-  if (/^\/(oeffentlicher-wirkungsraum|wirkungsradar)\//.test(route)) return "Debatte & Radar";
+  if (/^\/(oeffentlicher-wirkungsraum|wirkungsradar|debattenraum)\//.test(route)) return "Debatte & Radar";
   if (/^\/(lernen|akademie)\//.test(route) || route === "/akademie.html") return "Lernen";
   if (/^\/(bibliothek|dokumente|referenz|blog|journal|podcast|quellenarchiv|begriffe)\//.test(route)) return "Bibliothek";
   if (/^\/(mitmachen|mein-wirkungsraum|institut)\//.test(route)) return "Mitmachen";
