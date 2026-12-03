@@ -1,4 +1,4 @@
-"""Render a captioned campaign clip with original art and macOS German speech."""
+"""Render a captioned campaign clip with original art and CC0 German Piper speech."""
 import argparse
 import json
 from pathlib import Path
@@ -10,7 +10,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--serif", required=True)
 parser.add_argument("--sans", required=True)
-parser.add_argument("--voice", default="Anna")
+parser.add_argument("--piper", default="piper")
+parser.add_argument("--model", required=True, help="Local Thorsten-Voice CC0 ONNX model")
 args = parser.parse_args()
 out = Path("debattenraum/assets").resolve()
 scenes = json.loads(Path("content/debattenraum/video.json").read_text())
@@ -50,8 +51,10 @@ with tempfile.TemporaryDirectory(prefix="debattenraum-clip-") as directory:
     segments = []
     for i, (heading, narration) in enumerate(scenes):
         stem = work / str(i)
-        audio = stem.with_suffix(".aiff")
-        run("say", "-v", args.voice, "-r", "174", "-o", str(audio), narration)
+        audio = stem.with_suffix(".wav")
+        script = stem.with_suffix(".txt")
+        script.write_text(narration, encoding="utf-8")
+        run(args.piper, "-m", args.model, "-i", str(script), "-f", str(audio), "--length-scale", "1.02", "--sentence-silence", "0.12")
         duration = float(run("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(audio)))
         frame = Image.new("RGB", (720, 1280), colors[i])
         draw = ImageDraw.Draw(frame)
