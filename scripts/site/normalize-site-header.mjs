@@ -123,6 +123,7 @@ function headerFiles() {
     if (prefixes.length && !prefixes.some(prefix => relative.startsWith(prefix))) return false;
     // The English edition remains offline and outside the current release.
     if (isEnglishFile(file)) return false;
+    if (relative.startsWith("debattenraum/")) return false; // The section renders its own masthead.
     const html = fs.readFileSync(file, 'utf8');
     if (preserveBookingVerificationShell(relative, html)) return false;
     if (/<meta\b[^>]*http-equiv=["']refresh["']/i.test(html)) return false;

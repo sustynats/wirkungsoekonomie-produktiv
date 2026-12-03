@@ -19,10 +19,11 @@ def resolved(base,value):
     return unquote(url.path),unquote(url.fragment)
 class Page(HTMLParser):
     def __init__(self,text):
-        super().__init__(convert_charrefs=True);self.links=[];self.ids=set();self.noindex=False;self.redirect=False;self.footer=False;self.breadcrumb=False;self.skip=[];self.current=0;self.lang='de';self.canonical='';self.has_main=False;self.main_id='';self.navigation_js=False;self.feed(text)
+        super().__init__(convert_charrefs=True);self.links=[];self.ids=set();self.noindex=False;self.redirect=False;self.footer=False;self.breadcrumb=False;self.skip=[];self.current=0;self.lang='de';self.canonical='';self.has_main=False;self.main_id='';self.navigation_js=False;self.debate_shell=False;self.feed(text)
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if tag=='html':self.lang=a.get('lang','de').split('-')[0]
+        if tag=='body':self.debate_shell='debattenraum' in a.get('class','').split()
         if a.get('id'):self.ids.add(a['id'])
         if tag=='main':self.has_main=True;self.main_id=a.get('id','')
         if tag=='script' and re.search(r'(?:^|/)site-navigation\.js(?:[?#]|$)',a.get('src','')):self.navigation_js=True
@@ -30,11 +31,14 @@ class Page(HTMLParser):
             if a.get('name','').lower() in {'robots','googlebot'} and re.search(r'\bnoindex\b',a.get('content',''),re.I):self.noindex=True
             if a.get('http-equiv','').lower()=='refresh':self.redirect=True
         if tag=='link' and a.get('rel')=='canonical':self.canonical=a.get('href','')
-        if tag=='footer' and (not a.get('class') or {'footer','site-footer'}&set(a.get('class','').split())):self.footer=True
+        if tag=='footer':
+            classes=set(a.get('class','').split())
+            self.footer |= not classes or bool({'footer','site-footer'} & classes) or (self.debate_shell and 'debate-footer' in classes)
         if tag=='nav' and ('breadcrumb' in a.get('class','') or a.get('aria-label') in {'Brotkrumen','Breadcrumb'}):self.breadcrumb=True
         if tag=='a' and a.get('href'):
             self.links.append(a['href'])
-            if 'skip-link' in a.get('class',''):self.skip.append(a['href'])
+            classes=a.get('class','').split()
+            if 'skip-link' in classes or (self.debate_shell and 'skip' in classes):self.skip.append(a['href'])
             if a.get('aria-current')=='page':self.current+=1
     def handle_startendtag(self,tag,attrs):self.handle_starttag(tag,attrs)
 

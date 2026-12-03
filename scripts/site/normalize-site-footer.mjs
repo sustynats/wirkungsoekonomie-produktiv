@@ -8,6 +8,7 @@ import {preserveBookingVerificationShell} from '../lib/booking-verification-shel
 
 export function normalizeSiteFooter(before,base='',localNavigation='',relative=''){
   if(preserveBookingVerificationShell(relative,before))return before;
+  if(relative.startsWith('debattenraum/'))return before; // The section renders its own footer.
   if (/<meta\b[^>]*http-equiv=["']refresh["']/i.test(before))return before;
   const footer=renderSiteFooter(base);
   const newsletter=/\bdata-woek-newsletter(?:\s|>)/.test(before);

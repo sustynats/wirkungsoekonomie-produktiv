@@ -1,7 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 
 const read = (file) => readFileSync(file, 'utf8');
 const readPage = (route = '') => read('debattenraum/' + route + 'index.html');
@@ -55,5 +58,28 @@ test('Social artwork matches platform dimensions, including transparent overlay'
     assert.equal(png.readUInt32BE(16), w);
     assert.equal(png.readUInt32BE(20), h);
     if (file === 'live-overlay.png') assert.equal(png[25], 6);
+  }
+});
+
+test('Production shell normalizers preserve the Debattenraum pages and update regular pages', () => {
+  const temp = mkdtempSync(join(tmpdir(), 'debattenraum-shell-'));
+  try {
+    mkdirSync(join(temp, 'assets/data'), { recursive: true });
+    cpSync('assets/data/navigation.json', join(temp, 'assets/data/navigation.json'));
+    const paths = [...routes, 'auth/tiktok/callback/', 'verwaltung/'].map(path => 'debattenraum/' + path);
+    for (const path of paths) {
+      mkdirSync(join(temp, path), { recursive: true });
+      cpSync(path + 'index.html', join(temp, path, 'index.html'));
+    }
+    writeFileSync(join(temp, 'index.html'), '<html><head></head><body><main>Normal site page</main></body></html>');
+    for (const normalizer of ['header','footer']) {
+      execFileSync(process.execPath, [resolve('scripts/site/normalize-site-' + normalizer + '.mjs')], { cwd: temp });
+    }
+    for (const path of paths) assert.equal(read(join(temp, path, 'index.html')), read(path + 'index.html'), path);
+    const regular = read(join(temp, 'index.html'));
+    assert.match(regular, /class="site-header"/);
+    assert.ok(regular.includes('<footer class="footer"'));
+  } finally {
+    rmSync(temp, { force: true, recursive: true });
   }
 });
