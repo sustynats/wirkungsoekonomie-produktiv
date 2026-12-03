@@ -124,14 +124,18 @@ test('Ownership comes from Auth, admin permission and rate decisions are enforce
   assert.equal((await send(handler, { op: 'join' })).status, 429);
 });
 
-test('The manual route stores a salted proof and accepts canonical TikTok handles', async () => {
+test('The manual route accepts the same proof at creation and moderator approval', async () => {
   const { handler, changes } = fixture();
   assert.equal((await send(handler, { op:'start_manual', handle:'https://example.invalid' })).status, 400);
   const res = await send(handler, { op:'start_manual', handle:'Example.Host' });
   const body = await res.json();
-  assert.match(body.code, /^DEBATTE-[0-9A-F]{20}$/);
+  assert.match(body.code, /^DEB-[0-9A-F]{20}$/);
   assert.equal(body.handle, 'example.host');
   const record = changes.find(([op]) => op === 'start_manual');
   assert.notEqual(record[2].proof, body.code);
   assert.equal(record[2].handle, body.handle);
+  const approval = await send(handler, { op:'admin_verify', id:actor, reason:'Profilcode im öffentlichen Profil gesehen.', proof:body.code });
+  assert.equal(approval.status, 200);
+  assert.equal(changes.find(([op]) => op === 'admin_verify')[2].proof, record[2].proof);
+
 });
