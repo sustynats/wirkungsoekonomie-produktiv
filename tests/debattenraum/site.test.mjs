@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path';
 const read = (file) => readFileSync(file, 'utf8');
 const readPage = (route = '') => read('debattenraum/' + route + 'index.html');
 const origin = 'https://wirkungsoekonomie.de';
-const routes = ['', 'wissen/', 'mitmachen/', 'hosts/', 'material/', 'kontakt/', 'datenschutz/'];
+const routes = ['', 'wissen/', 'mitmachen/', 'hosts/', 'material/', 'kontakt/', 'datenschutz/', 'nutzungsbedingungen/'];
 
 test('Public routes, search metadata, share image and staging visibility', () => {
   const sitemap = read('sitemap.xml');
@@ -33,6 +33,9 @@ test('Public routes, search metadata, share image and staging visibility', () =>
   assert.match(read('debattenraum/assets/konfiguration.js'), /export const endpoint = '';/);
   assert.match(readPage('mitmachen/'), /Die bestätigte Teilnahme ist noch nicht verfügbar/);
   assert.ok(!readPage('mitmachen/').includes('name="public" checked'));
+  const homepage = readPage();
+  assert.match(homepage, /href="\/debattenraum\/datenschutz\/">Datenschutz</);
+  assert.match(homepage, /href="\/debattenraum\/nutzungsbedingungen\/">Nutzungsbedingungen</);
 });
 
 test('All compass situations and the charter render directly into HTML', () => {

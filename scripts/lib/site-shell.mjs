@@ -54,7 +54,9 @@ ${utility}
         </div>
       </nav>
       <script src="${esc(base)}assets/js/site-navigation.js?v=20261013-a11y" defer></script>
-    </header>`;
+    </header>`
+    // Keep tag separators while dropping the template's repeated indentation.
+    .replace(/\n[\t ]+(?=<)/g,'\n');
 }
 
 // The global footer has the same navigation on every public page. Newsletter
