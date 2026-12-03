@@ -79,7 +79,6 @@ function intro(title, text, label = 'Debattenräume') {
 }
 
 const splitIntro = web.get('Hero').split('\n\n');
-const claim = splitIntro[1].slice(2);
 const scenarios = web.get('Kennst du das?').split('\n\n');
 const scenarioCards = scenarios.slice(0, 3).map((scene, i) => {
   const [title, body] = scene.slice(2).split('** ');
@@ -105,7 +104,7 @@ const compassHtml = kompass.situations.map(({ id, title, action, guidance, examp
 )).join('');
 const profileList = '<div data-directory><p data-directory-status>Die Initiative startet gerade. Öffentliche Profile erscheinen nach ihrer Bestätigung.</p><ul data-profiles></ul></div>';
 
-page('', claim + ' | Debattenräume', description,
+page('', 'Bündnis für demokratische Debattenräume', description,
   hero + sourceRibbon +
   section('situationen', 'Kennst du das?', '<div class="scenes">' + scenarioCards + '</div><p class="note">' + inline(scenarios[3]) + '</p>') +
   respectSection +

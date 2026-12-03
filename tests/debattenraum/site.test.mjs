@@ -34,6 +34,10 @@ test('Public routes, search metadata, share image and staging visibility', () =>
   assert.match(readPage('mitmachen/'), /Die bestätigte Teilnahme ist noch nicht verfügbar/);
   assert.ok(!readPage('mitmachen/').includes('name="public" checked'));
   const homepage = readPage();
+  assert.match(homepage, /<title>Bündnis für demokratische Debattenräume<\/title>/);
+  const searchEntrypoints = JSON.parse(read('assets/search/search-curated-entrypoints.json'));
+  const debate = searchEntrypoints.find(entry => entry.url === '/debattenraum/');
+  assert.ok(debate.match.includes('demokratische debattenräume'));
   assert.match(homepage, /href="\/debattenraum\/datenschutz\/">Datenschutz</);
   assert.match(homepage, /href="\/debattenraum\/nutzungsbedingungen\/">Nutzungsbedingungen</);
 });
