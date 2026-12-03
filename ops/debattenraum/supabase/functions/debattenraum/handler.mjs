@@ -69,8 +69,9 @@ export function createDebateHandler(config, fetcher = fetch) {
   const captchaReady = captcha.startsWith('0x') && Boolean(captchaSecret || existingAuthCaptcha);
   const joinEnabled = memberService && registration && captchaReady && Boolean(manual || (oauth && clientKey && clientSecret));
   const oauthEnabled = joinEnabled && oauth && Boolean(clientKey && clientSecret);
-  const sandbox = !registration && captchaReady && oauth && uuid.test(sandboxActor)
+  const sandbox = memberService && !registration && oauth && uuid.test(sandboxActor)
     && Boolean(sandboxEmail && sandboxClientKey && sandboxClientSecret);
+  const needsCaptcha = !sandbox || existingAuthCaptcha;
   const providerKey = sandbox ? sandboxClientKey : clientKey;
   const providerSecret = sandbox ? sandboxClientSecret : clientSecret;
   const profileEnabled = !sandbox && profileScope;
@@ -156,7 +157,9 @@ export function createDebateHandler(config, fetcher = fetch) {
   }
 
   async function process(op, body, token) {
-    if (op === 'status') return { available: joinEnabled, membership: memberService, oauth: oauthEnabled, manual: joinEnabled && manual, captcha: memberService && captchaReady ? captcha : null };
+    if (op === 'status') return { available: joinEnabled, membership: memberService, oauth: oauthEnabled,
+      manual: joinEnabled && manual, captcha: memberService && captchaReady && needsCaptcha ? captcha : null,
+      ...(sandbox ? { sandbox: true } : {}) };
     if (!memberService || !supabase || !publishable || !serviceRole) reject(503, 'unavailable');
     if (op === 'directory') return await rpc('directory', null, { offset: pageOffset(body.offset) });
     if (!actions.has(op) && !moderation.has(op) && op !== 'refresh') reject(404, 'unknown');
@@ -166,14 +169,14 @@ export function createDebateHandler(config, fetcher = fetch) {
 
     if (op === 'login') {
       // Maintenance remains possible for existing accounts after onboarding closes.
-      if (!captchaReady) reject(503, 'unavailable');
+      if (!captchaReady && needsCaptcha) reject(503, 'unavailable');
       const email = text(body.email, 5, 254).toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !authenticator.test(body.challenge || '')) reject(400, 'invalid');
       if (sandbox && email !== sandboxEmail) return {};
-      const captchaToken = text(body.captcha, 8, 2048);
+      const captchaToken = needsCaptcha ? text(body.captcha, 8, 2048) : null;
       await rate('otp:' + await digest('mail', email), 3, 1800);
       await rate('otp:shared', 120, 3600);
-      if (!existingAuthCaptcha) {
+      if (needsCaptcha && !existingAuthCaptcha) {
         const validation = await remote('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
           method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           body: new URLSearchParams({ secret: captchaSecret, response: captchaToken }),

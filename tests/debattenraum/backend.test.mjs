@@ -115,11 +115,11 @@ test('OAuth trusts approved API fields only and revokes temporary tokens', async
 });
 
 test('Sandbox OAuth lets only the designated account test while public signup stays closed', async () => {
-  const f = fixture({ registration: false, sandboxActor: actor, sandboxEmail: 'tester@example.invalid',
+  const f = fixture({ registration: false, captcha: '', captchaSecret: '', sandboxActor: actor, sandboxEmail: 'tester@example.invalid',
     sandboxClientKey: 'sandbox-app', sandboxClientSecret: 'sandbox-secret' });
   const status = await send(f.handler, { op: 'status' }, origin, null);
-  assert.equal((await status.json()).available, false);
-  const login = { op: 'login', email: 'other@example.invalid', challenge: 'L'.repeat(43), captcha: 'test-captcha-response' };
+  assert.deepEqual(await status.json(), { available: false, membership: true, oauth: false, manual: false, captcha: null, sandbox: true });
+  const login = { op: 'login', email: 'other@example.invalid', challenge: 'L'.repeat(43) };
   assert.equal((await send(f.handler, login, origin, null)).status, 200);
   assert.ok(!f.changes.some(([op]) => op === 'otp'));
   await send(f.handler, { ...login, email: 'tester@example.invalid' }, origin, null);
@@ -140,6 +140,8 @@ test('Sandbox OAuth lets only the designated account test while public signup st
   assert.ok(!f.changes.some(([op]) => op === 'verify_oauth'));
   assert.ok(f.changes.some(([op]) => op === 'revoked'));
   assert.equal((await send(f.handler, finish)).status, 409);
+  const publicConfig = fixture({ captcha: '', captchaSecret: '' });
+  assert.equal((await send(publicConfig.handler, login, origin, null)).status, 503);
 });
 
 test('Ownership comes from Auth, admin permission and rate decisions are enforced', async () => {

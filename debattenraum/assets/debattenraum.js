@@ -153,7 +153,7 @@ function captcha(form, sitekey) {
 
 async function loginRequest(form, status, reset) {
   const formData = new FormData(form);
-  if (!formData.get('cf-turnstile-response')) {
+  if (reset && !formData.get('cf-turnstile-response')) {
     status.textContent = 'Schließe bitte den Spam-Schutz vor dem Versand ab.';
     return;
   }
@@ -164,7 +164,7 @@ async function loginRequest(form, status, reset) {
   try {
     await api('login', { email: formData.get('email'), challenge, captcha: formData.get('cf-turnstile-response') });
     status.textContent = 'Wenn der Versand möglich war, findest du den Anmeldelink im Postfach. Öffne ihn im selben Browser.';
-  } finally { reset(); }
+  } finally { reset?.(); }
 }
 
 function memberUI(root, flags) {
@@ -182,9 +182,11 @@ function memberUI(root, flags) {
 
   async function render() {
     show(account, Boolean(session));
-    show(login, !session && Boolean(flags.captcha));
+    show(login, !session && Boolean(flags.captcha || flags.sandbox));
     if (!session) {
-      status.textContent = flags.available ? 'Melde dich für die bestätigte Teilnahme an.' : 'Neue Teilnahmen sind geschlossen. Du kannst ein bestehendes Konto weiterhin verwalten.';
+      status.textContent = flags.available ? 'Melde dich für die bestätigte Teilnahme an.' : flags.sandbox ?
+        'Die Teilnahme ist geschlossen. Der Anmeldelink ist für das freigegebene Testkonto vorgesehen.' :
+        'Neue Teilnahmen sind geschlossen. Du kannst ein bestehendes Konto weiterhin verwalten.';
       if (flags.captcha) reset ??= captcha(loginForm, flags.captcha);
       return;
     }
