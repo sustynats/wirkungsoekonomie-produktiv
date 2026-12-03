@@ -21,6 +21,17 @@ function text(value, min, max) {
   return value.trim();
 }
 
+function verifiedSessionId(token) {
+  // Call only after Supabase has accepted the JWT via /auth/v1/user.
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replaceAll('-', '+').replaceAll('_', '/')));
+    if (uuid.test(payload.session_id || '')) return payload.session_id;
+  } catch {
+    // TikTok OAuth requires a JWT carrying the stable session identifier.
+  }
+  reject(401, 'session');
+}
+
 function pageOffset(value) {
   if (!Number.isSafeInteger(value ?? 0) || value < 0 || value > 120000) reject(400, 'invalid');
   return value ?? 0;
@@ -195,8 +206,9 @@ export function createDebateHandler(config, fetcher = fetch) {
 
     if (op === 'start_oauth') {
       if (!oauthEnabled) reject(503, 'closed');
+      const session = verifiedSessionId(token);
       const state = encode(crypto.getRandomValues(new Uint8Array(32)));
-      await rpc('start_oauth', actor, { proof: await digest('state', state) });
+      await rpc('start_oauth', actor, { proof: await digest('state:' + session, state) });
       return { destination: authorization + '?' + new URLSearchParams({
         client_key: clientKey, response_type: 'code',
         scope: profileScope ? 'user.info.basic,user.info.profile' : 'user.info.basic',
@@ -206,7 +218,8 @@ export function createDebateHandler(config, fetcher = fetch) {
     if (op === 'finish_oauth') {
       if (!oauthEnabled) reject(503, 'closed');
       if (typeof body.state !== 'string' || !/^[0-9a-f]{64}$/.test(body.state)) reject(400, 'oauth-state');
-      const result = await rpc('consume_oauth', actor, { proof: await digest('state', body.state) });
+      const session = verifiedSessionId(token);
+      const result = await rpc('consume_oauth', actor, { proof: await digest('state:' + session, body.state) });
       if (!result.consumed) reject(409, 'oauth-state');
       if (body.denied === true) reject(422, 'denied');
       const profile = await readTikTokProfile(text(body.code, 5, 1024));

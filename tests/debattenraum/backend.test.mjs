@@ -7,7 +7,9 @@ const actor = '00000000-0000-4000-8000-000000000001';
 const otherActor = '00000000-0000-4000-8000-000000000002';
 const settings = { origin, supabase: 'https://db.example.invalid', publishable: 'test-public', serviceRole: 'test-server', secret: 'test-placeholder-no-real-deployment-credentials', clientKey: 'example-app', clientSecret: 'example-secret', memberService: true, registration: true, oauth: true, manual: true, profileScope: true, captcha: '0x-test', captchaSecret: 'test-captcha' };
 const response = (body, status = 200) => Response.json(body, { status });
-const bearer = 'Bearer test.session.token';
+const sessionBearer = (session_id) => 'Bearer test.' + Buffer.from(JSON.stringify({ session_id })).toString('base64url') + '.token';
+const bearer = sessionBearer('00000000-0000-4000-8000-000000000003');
+const otherSession = sessionBearer('00000000-0000-4000-8000-000000000004');
 const send = (handler, body, requestOrigin = origin, auth = bearer) => handler(new Request('https://db.example.invalid/functions/v1/debattenraum', {
   method: 'POST', headers: { Origin: requestOrigin, 'Content-Type': 'application/json', ...(auth ? { Authorization: auth } : {}) },
   body: JSON.stringify(body),
@@ -74,11 +76,12 @@ test('Magic-link login binds PKCE to the exact callback, supports exchange and l
   assert.ok(changes.some(([op]) => op === 'logout'));
 });
 
-test('TikTok state is unpredictable, account-bound, short-lived and single use', async () => {
+test('TikTok state is unpredictable, account and session-bound, short-lived and single use', async () => {
   const f = fixture();
   const state = await f.start();
   assert.match(state, /^[0-9a-f]{64}$/);
   assert.equal((await send(f.handler, { op: 'finish_oauth', code: 'code-from-provider' })).status, 400);
+  assert.equal((await send(f.handler, { op: 'finish_oauth', state, code: 'code-from-provider' }, origin, otherSession)).status, 409);
   f.useActor(otherActor);
   assert.equal((await send(f.handler, { op: 'finish_oauth', state, code: 'code-from-provider' })).status, 409);
   f.useActor(actor);
