@@ -193,10 +193,13 @@ page('kontakt/', 'Kontakt, Beschwerden und Korrekturen | Debattenräume', 'Konta
   section('beschwerden', 'So läuft eine Beschwerde ab', '<div class="reading"><ol class="charter"><li>Nenne die konkrete Regel, den Vorfall und möglichst einen öffentlich zugänglichen Link. Halte die Angaben knapp.</li><li>Die Moderation prüft den Vorgang und hört Betroffene an. Bei schweren akuten Angriffen kann ein öffentliches Profil vorläufig ausgeblendet werden.</li><li>Die Moderation dokumentiert die begründete Entscheidung. Du kannst ergänzende Hinweise und eine erneute Prüfung anfragen.</li><li>Beschwerden und personenbezogene Entscheidungen bleiben vertraulich. Sachliche Korrekturen veröffentlichen wir am betroffenen Inhalt.</li></ol>' + link(contact + '?subject=Debattenraum%20%7C%20Beschwerde%20oder%20Korrektur', 'Beschwerde oder Korrektur per E-Mail') + '<div data-report-form hidden><h3>Hinweis an die Moderation</h3><form data-action="report"><label>Kategorie <select name="category" required><option value="correction">Korrektur</option><option value="conduct">Regelverstoß</option><option value="privacy">Datenschutz</option></select></label><label>Was ist passiert? <textarea name="details" minlength="20" maxlength="1200" required></textarea></label><label>Öffentlicher Link (freiwillig) <input name="link" type="url" maxlength="400"></label><label class="trap" hidden>Website <input name="website" tabindex="-1" autocomplete="off"></label><button class="button primary">Hinweis übermitteln</button></form><p data-report-status role="status"></p></div></div>', 'tint')
 );
 
-page('datenschutz/', 'Datenschutz im Debattenraum', 'Informationen über die Nutzung des öffentlichen Debattenraums und die Freigabe zur Teilnahme.',
-  intro('Datenschutz im Debattenraum', 'Die öffentlichen Seiten, Materialien und der Live-Kompass stehen ohne Konto zur Verfügung.') +
-  section('daten', 'Welche Daten anfallen', '<div class="reading"><p>Der Live-Kompass verarbeitet die Auswahl im Browser. Auf diesen Seiten verwenden wir keine Analyse- oder Werbetracker und laden keine TikTok-Inhalte ein.</p><p>Solange die bestätigte Teilnahme geschlossen ist, werden über diese Seiten keine Mitgliedsdaten erfasst. Eine Nachricht per E-Mail wird zur Bearbeitung deiner Anfrage verarbeitet.</p><p>Verantwortliche Stelle, Website-Hosting und Betroffenenrechte findest du in der <a href="/datenschutz/">Datenschutzerklärung der Wirkungsökonomie</a>. Für Datenschutzanfragen erreichst du uns über den <a href="' + base + 'kontakt/">Kontakt</a>.</p></div>')
-);
+const privacy = readJson('datenschutz.json').map(({ id, title, paragraphs, links, variant }) =>
+  section(id, title, '<div class="reading">' +
+    paragraphs.map((text) => '<p>' + escape(text) + '</p>').join('') +
+    '<ul class="plain-list">' + links.map(([label, url]) => '<li>' + link(url, label) + '</li>').join('') + '</ul></div>', variant)
+).join('');
+page('datenschutz/', 'Datenschutz im Debattenraum', 'Datenschutzhinweise zum öffentlichen Debattenraum und zur geplanten Kontobestätigung mit TikTok und Supabase.',
+  intro('Datenschutz im Debattenraum', 'Die öffentlichen Seiten, Materialien und der Live-Kompass stehen ohne Konto zur Verfügung.') + privacy);
 
 page('auth/tiktok/callback/', 'TikTok-Bestätigung | Debattenräume', 'Rückkehr zur Kontobestätigung.',
   intro('Kontobestätigung', 'Du wirst zurück zur Teilnahme geführt.') + '<div class="wrap"><p data-oauth-status role="status">Die Bestätigung wird geprüft.</p><p><a href="' + base + 'mitmachen/">Zur Teilnahme</a></p></div>', false);

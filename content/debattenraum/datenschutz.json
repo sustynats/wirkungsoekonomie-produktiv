@@ -1,0 +1,64 @@
+[
+  {
+    "id": "verantwortliche",
+    "title": "Wer für den Debattenraum verantwortlich ist",
+    "paragraphs": [
+      "Verantwortlich ist Natalie Weber, Wirkungsökonomie. Für Datenschutzfragen und Anfragen zu deinen Daten erreichst du uns unter impact@wirkungsoekonomie.org. Die vollständigen Kontaktdaten und die Informationen zur Hauptwebsite findest du in der allgemeinen Datenschutzerklärung."
+    ],
+    "links": [
+      ["Allgemeine Datenschutzerklärung", "/datenschutz.html"],
+      ["E-Mail für Datenschutzanfragen", "mailto:impact@wirkungsoekonomie.org?subject=Datenschutz%20im%20Debattenraum"]
+    ]
+  },
+  {
+    "id": "besuch",
+    "title": "Wenn du die öffentlichen Seiten nutzt",
+    "variant": "tint",
+    "paragraphs": [
+      "Lesen, Live-Kompass und Downloads stehen ohne Konto zur Verfügung. Der Live-Kompass verarbeitet die ausgewählten Situationen in deinem Browser. Deine Auswahl wird dabei weder gespeichert noch an uns übermittelt.",
+      "Die Hauptdomain nutzt GitHub Pages. Beim Abruf kann der Hostingdienst technische Verbindungsdaten verarbeiten. GitHub protokolliert die IP-Adresse für Sicherheitszwecke. Die Seiten des Debattenraums nutzen keine Analyse- oder Werbetracker und laden keine TikTok-Videos oder -Profile ein. Wenn du einem externen Link folgst, gelten die Datenschutzhinweise des jeweiligen Dienstes.",
+      "Wenn du uns per E-Mail kontaktierst, verarbeiten wir deine Adresse und die von dir übermittelten Angaben, um die Anfrage, Beschwerde oder Korrektur zu bearbeiten. Beschränke die Angaben bei Meldungen auf das Erforderliche."
+    ],
+    "links": [
+      ["Datenerhebung bei GitHub Pages", "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection"],
+      ["Kontakt und Korrekturen", "/debattenraum/kontakt/"]
+    ]
+  },
+  {
+    "id": "teilnahme",
+    "title": "So ist die Teilnahme vorgesehen",
+    "paragraphs": [
+      "Die bestätigte Teilnahme ist geschlossen. Der folgende Ablauf beschreibt die vorbereitete Funktion. Vor der Freischaltung veröffentlichen wir die Angaben zu den tatsächlich eingesetzten Diensten, Speicherorten, Übermittlungen, Rechtsgrundlagen und Löschfristen.",
+      "Für den Zugang erhältst du über Supabase Auth einen Anmeldelink per E-Mail. Die E-Mail-Adresse dient der Anmeldung und Verwaltung des Zugangs. Der Debattenraum verwendet für die Zuordnung eine interne Konto-ID. Für den Anmeldelink und die Sitzung hält dein Browser technische Daten vor. Für den Spam-Schutz beim Versand des Links ist Cloudflare Turnstile vorgesehen.",
+      "Für die freiwillige Mitgliedschaft werden die Bestätigung der Volljährigkeit, die Version der Charta, der Zeitpunkt deiner Zustimmung und gegebenenfalls ein Widerruf erfasst. Eine Mitgliedschaft in einer Debatteninitiative kann Rückschlüsse auf politische Ansichten ermöglichen. Eine ausdrückliche informierte Einwilligung ist für die Teilnahme vorgesehen. Parteipräferenzen oder politische Profile werden dafür weder abgefragt noch erstellt."
+    ],
+    "links": [
+      ["Datenschutzinformationen von Supabase", "https://supabase.com/privacy"],
+      ["Datenschutzinformationen zu Cloudflare Turnstile", "https://www.cloudflare.com/turnstile-privacy-policy/"]
+    ]
+  },
+  {
+    "id": "tiktok",
+    "title": "Was bei der TikTok-Kontobestätigung vorgesehen ist",
+    "variant": "tint",
+    "paragraphs": [
+      "Wenn du dich nach der Freischaltung für TikTok Login Kit entscheidest, öffnet sich die Freigabe bei TikTok. TikTok verarbeitet die dortige Anmeldung und Freigabe nach seiner eigenen Datenschutzerklärung. Beim Besuch des Debattenraums werden keine TikTok-Anmeldedaten abgefragt.",
+      "Für die Bestätigung verwenden wir die app-spezifische TikTok-Konto-ID als pseudonymisierten Wert. Bei gesondert zugelassenem Profilzugriff können zusätzlich der bestätigte @Name und der Anzeigename übernommen werden. Die erhaltenen TikTok-Zugriffstokens sind für die einmalige Abfrage auf dem Server vorgesehen und werden anschließend widerrufen. Wir beantragen keinen Zugriff auf Kontakte, Nachrichten, Videos oder das Posten auf deinem Konto.",
+      "Falls die manuelle Bestätigung freigegeben wird, kannst du alternativ einen befristeten Profilcode freiwillig in deinem öffentlichen TikTok-Profil anzeigen. Nach Prüfung oder Ablauf kannst du den Code wieder entfernen."
+    ],
+    "links": [
+      ["TikTok-Datenschutzrichtlinie für den EWR", "https://www.tiktok.com/legal/page/eea/privacy-policy/de"]
+    ]
+  },
+  {
+    "id": "sichtbarkeit",
+    "title": "Sichtbarkeit, Widerruf und deine Rechte",
+    "paragraphs": [
+      "Eine spätere bestätigte Mitgliedschaft bleibt standardmäßig privat. Für die öffentliche Anzeige gibt es eine eigene freiwillige Einwilligung. Nach Freigabe zeigt die Liste nur den bestätigten @Namen, gegebenenfalls den Anzeigenamen und den Link zum öffentlichen TikTok-Profil.",
+      "Du kannst die öffentliche Anzeige und deine Teilnahme unabhängig voneinander zurückziehen und die Löschung deiner Bündnisdaten veranlassen. Für Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit oder Widerspruch nach den gesetzlichen Voraussetzungen kannst du dich an uns wenden. Du kannst dich außerdem bei der zuständigen Datenschutzaufsicht beschweren."
+    ],
+    "links": [
+      ["Datenschutzkontakt und Beschwerdeweg", "/debattenraum/kontakt/"]
+    ]
+  }
+]
