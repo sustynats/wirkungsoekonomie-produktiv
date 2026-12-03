@@ -204,7 +204,7 @@ page('datenschutz/', 'Datenschutz im Debattenraum', 'Datenschutzhinweise zum öf
   intro('Datenschutz im Debattenraum', 'Die öffentlichen Seiten, Materialien und der Live-Kompass stehen ohne Konto zur Verfügung.') + informationSections('datenschutz.json'));
 
 page('nutzungsbedingungen/', 'Nutzungsbedingungen für den Debattenraum', 'Bedingungen für das öffentliche Angebot, die freiwillige Teilnahme und die Kontobestätigung.',
-  intro('Nutzungsbedingungen', 'Für die Website des Bündnisses für demokratische Debattenräume. Die bestätigte Teilnahme ist noch geschlossen.') + informationSections('nutzungsbedingungen.json'));
+  intro('Regeln für die Nutzung', 'Für die Website des Bündnisses für demokratische Debattenräume. Die bestätigte Teilnahme ist noch geschlossen.') + informationSections('nutzungsbedingungen.json'));
 
 page('auth/tiktok/callback/', 'TikTok-Bestätigung | Debattenräume', 'Rückkehr zur Kontobestätigung.',
   intro('Kontobestätigung', 'Du wirst zurück zur Teilnahme geführt.') + '<div class="wrap"><p data-oauth-status role="status">Die Bestätigung wird geprüft.</p><p><a href="' + base + 'mitmachen/">Zur Teilnahme</a></p></div>', false);
