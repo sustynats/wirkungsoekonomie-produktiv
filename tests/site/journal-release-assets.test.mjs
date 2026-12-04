@@ -199,6 +199,14 @@ test('the real image release registry matches the complete unchanged local origi
     'assets/img/blog/2026-08-28-demokratie-braucht-mehr-als-gute-sachpolitik.png',
     'assets/img/blog/2026-09-21-wallonien-flandern-schutzmechanismen.png',
     'assets/img/blog/2026-09-29-rne-2026-ki-klimaschutz-zukunft-der-arbeit.png',
+    'assets/img/blog/2026-05-17-massstabskrise.png',
+    'assets/img/blog/2026-05-22-demokratischer-wirkungsrahmen.png',
+    'assets/img/blog/2026-05-27-social-taxonomy.png',
+    'assets/img/blog/2026-08-03-nachhaltige-betriebswirtschaft-wirkungssteuerung.png',
+    'assets/img/blog/2026-08-08-wahl-o-mat-sachsen-anhalt-2026.png',
+    'assets/img/blog/2026-08-09-wahl-o-mat-methodenkritik-sachsen-anhalt-2026.png',
+    'assets/img/blog/2026-08-15-wirkungscheck-vor-und-nach-politischen-entscheidungen.png',
+    'assets/img/blog/2026-08-27-tv-duell-wirkungsoekonomische-systemanalyse.png',
   ];
   assert.deepEqual(Object.keys(manifest.assets).filter(key => key.startsWith('assets/img/')).sort(), optedIn.sort());
   assert.equal(verifyPublicReleaseImages(repo, new Map(Object.entries(manifest.assets))), optedIn.length);
