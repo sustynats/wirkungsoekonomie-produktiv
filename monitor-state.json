@@ -16,17 +16,18 @@
     "delivery-redaktionsworker.yml": {
       "firstSeen": "2026-11-22T21:21:00.804Z",
       "active": true
-    },
-    "sdg-delivery": {
-      "firstSeen": "2026-12-04T18:06:11.417Z",
-      "active": true
-    },
-    "delivery-deploy.yml": {
-      "firstSeen": "2026-12-04T18:06:11.417Z",
-      "active": true
     }
   },
-  "outbox": [],
+  "outbox": [
+    {
+      "id": "713dcde0fd14411f7f3abb45",
+      "content": "✓ WÖk-Störung behoben\nÖffentliche SDG-Auslieferung\nPrüfung: 2026-12-04T18:35:57.412Z"
+    },
+    {
+      "id": "0ce3b1ca0f33c6a0dede2bf6",
+      "content": "✓ WÖk-Störung behoben\nWebsite-Auslieferung\nPrüfung: 2026-12-04T18:35:57.412Z"
+    }
+  ],
   "dailyDate": "2026-12-04",
   "public_delivery": {
     "started_at": "2026-09-14T05:06:00.782Z",
@@ -4177,7 +4178,7 @@
       }
     },
     "last_new_at": "2026-11-22T23:20:51.984Z",
-    "checked_at": "2026-12-04T18:20:45.037Z",
+    "checked_at": "2026-12-04T18:35:57.412Z",
     "last_current_new_at": "2026-11-22T22:20:51.616Z"
   },
   "recovery_attempts": [
