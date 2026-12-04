@@ -33,6 +33,10 @@ test('Public routes, search metadata, share image and staging visibility', () =>
   assert.match(read('debattenraum/assets/konfiguration.js'), /export const endpoint = '';/);
   assert.match(readPage('mitmachen/'), /Die bestätigte Teilnahme ist noch nicht verfügbar/);
   assert.match(readPage('mitmachen/'), /data-tiktok disabled>Mit TikTok bestätigen/);
+  assert.match(readPage('mitmachen/'), /id="tiktok-test" data-membership/);
+  const callback = readPage('auth/tiktok/callback/');
+  assert.match(callback, /data-oauth-retry href="\/debattenraum\/mitmachen\/"/);
+  assert.doesNotMatch(callback, /Die Bestätigung wird geprüft/);
   assert.doesNotMatch(readPage('mitmachen/'), /type="email"|Anmeldelink|Profilcode anfordern/);
   assert.ok(!readPage('mitmachen/').includes('name="public" checked'));
   const homepage = readPage();
