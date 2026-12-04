@@ -7,6 +7,17 @@ const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>
 export function loadNavigation(root=ROOT){return JSON.parse(fs.readFileSync(path.join(root,'assets/data/navigation.json'),'utf8'));}
 export function pageBase(file){const dir=path.posix.dirname(file.replaceAll('\\','/'));return dir==='.'?'':'../'.repeat(dir.split('/').length);}
 export function pageLocale(file){return file.replaceAll('\\','/').startsWith('en/')?'en':'de';}
+// Only the shared site navigation can differ. The ticker's own reader
+// header, body, metadata and embedded data are all compared byte for byte.
+export function matchesOutsideSiteHeader(previous, next) {
+  const header = /<header class="site-header" data-search-exclude>[\s\S]*?<\/header>/;
+  const before = header.exec(previous);
+  const after = header.exec(next);
+  return Boolean(before && after && before.index === after.index
+    && previous.slice(0, before.index) === next.slice(0, after.index)
+    && previous.slice(before.index + before[0].length) === next.slice(after.index + after[0].length));
+}
+
 export function renderSiteHeaderForSource(source){
   const asset=source.match(/\bsrc=["']([^"']*)assets\/img\/brand\/signet\.svg/)
     || source.match(/\bhref=["']([^"']*)assets\/css\/style\.css/);

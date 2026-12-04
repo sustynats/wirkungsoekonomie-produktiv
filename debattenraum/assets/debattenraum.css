@@ -49,7 +49,8 @@
 .debattenraum .ghost{border-color:#a5c7ba;color:#fff8ec;background:transparent}
 .debattenraum .secondary,.debattenraum .download{background:var(--tile);border-color:#9bb4a8;color:var(--petrol)}
 .debattenraum .button:hover,.debattenraum .download:hover{filter:brightness(.93);text-decoration:underline}
-.debattenraum button:disabled{opacity:.68;cursor:wait}
+.debattenraum button:disabled{opacity:.68;cursor:not-allowed}
+.debattenraum button[aria-busy="true"]{cursor:wait}
 .debattenraum .text-link{color:var(--petrol);font-weight:700}
 .debattenraum .ribbon{background:#dfece4;border-bottom:1px solid #c7d9d3}
 .debattenraum .ribbon .wrap{padding:.9rem 0;font-size:.98rem}
