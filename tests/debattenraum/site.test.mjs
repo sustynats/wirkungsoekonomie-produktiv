@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -31,7 +31,7 @@ test('Public routes, search metadata, share image and staging visibility', () =>
     assert.ok(!sitemap.includes(origin + '/debattenraum/' + route));
   }
   assert.match(read('debattenraum/assets/konfiguration.js'), /export const endpoint = '';/);
-  assert.match(readPage('mitmachen/'), /Der öffentliche Beitritt öffnet, sobald TikTok die Anmeldung freigegeben hat\./);
+  assert.match(readPage('mitmachen/'), /Zum Mitmachen brauchen wir noch TikToks Freigabe für die Anmeldung\./);
   assert.match(readPage('mitmachen/'), /data-login hidden/);
   assert.match(readPage('mitmachen/'), /data-tiktok disabled>Mit TikTok bestätigen/);
   assert.match(readPage('mitmachen/'), /id="tiktok-test" data-membership/);
@@ -47,6 +47,17 @@ test('Public routes, search metadata, share image and staging visibility', () =>
   assert.ok(debate.match.includes('demokratische debattenräume'));
   assert.match(homepage, /href="\/debattenraum\/datenschutz\/">Datenschutz</);
   assert.match(homepage, /href="\/debattenraum\/nutzungsbedingungen\/">Nutzungsbedingungen</);
+});
+
+test('Debattenraum copy uses short hyphens and avoids the reported formula', () => {
+  const sources = readdirSync('content/debattenraum').map(file => 'content/debattenraum/' + file);
+  const pages = [...routes, 'auth/tiktok/callback/', 'verwaltung/'].map(route => 'debattenraum/' + route + 'index.html');
+  const assets = ['debattenraum.js', 'einfuehrung.txt', 'einfuehrung.vtt', 'live-regeln.txt', 'charta-v1.0.txt'];
+  for (const file of [...sources, ...pages, ...assets.map(name => 'debattenraum/assets/' + name)]) {
+    const text = read(file);
+    assert.doesNotMatch(text, /[\u2010-\u2015\u2212]|&(?:ndash|mdash);/u, file);
+    assert.doesNotMatch(text, /\b(?:trägt|tragen|tragfähig\p{L}*)\b/iu, file);
+  }
 });
 
 test('All compass situations and the charter render directly into HTML', () => {

@@ -7,17 +7,17 @@ const sandboxFragment = '#tiktok-test';
 const pkceKey = 'debattenraum.pkce';
 const handlePattern = /^[a-z0-9_][a-z0-9_.]{0,24}$/;
 const messages = {
-  unavailable: 'Der Dienst ist gerade nicht erreichbar.',
-  rate: 'Bitte warte einen Moment, bevor du es erneut versuchst.',
+  unavailable: 'Das hat gerade nicht geklappt. Versuch es später noch einmal.',
+  rate: 'Warte kurz und versuch es noch einmal.',
   session: 'Die Anmeldung ist abgelaufen. Starte die TikTok-Bestätigung erneut.',
-  invalid: 'Prüfe deine Eingaben und versuche es erneut.',
-  handle: 'Gib den unveränderten TikTok-Handle ein, ohne führendes @.',
-  duplicate: 'Für dieses Konto oder Creator-Profil gibt es bereits einen Eintrag.',
-  expired: 'Der Vorgang ist abgelaufen oder nicht mehr verfügbar.',
-  closed: 'Die bestätigte Teilnahme ist noch geschlossen.',
-  forbidden: 'Für diese Aktion fehlt die Berechtigung.',
-  denied: 'Die Freigabe wurde abgebrochen. Du kannst einen neuen Versuch starten.',
-  tiktok: 'TikTok konnte das Konto gerade nicht bestätigen.',
+  invalid: 'Schau nach, ob deine Angaben stimmen, und versuch es noch einmal.',
+  handle: 'Gib deinen TikTok-Namen genau wie bei TikTok ein. Lass das @ am Anfang weg.',
+  duplicate: 'Dieses Konto oder Profil ist schon eingetragen.',
+  expired: 'Der Vorgang lässt sich nicht mehr öffnen. Starte ihn erneut.',
+  closed: 'Du kannst derzeit noch nicht mitmachen.',
+  forbidden: 'Dein Konto hat dafür keine Berechtigung.',
+  denied: 'Die Freigabe wurde abgebrochen. Du kannst die Anmeldung erneut starten.',
+  tiktok: 'TikTok konnte dein Konto gerade nicht bestätigen. Versuch es noch einmal.',
 };
 
 const select = (query, parent = document) => parent.querySelector(query);
@@ -181,8 +181,8 @@ function memberUI(root, flags) {
     tiktok.disabled = !flags.oauth;
     if (!session) {
       status.textContent = flags.available ? 'Bestätige dein Creator-Konto bei TikTok.' : flags.sandbox ?
-        'Die Teilnahme ist geschlossen. Der TikTok-Zugang steht für den Test zur Verfügung.' :
-        'Die bestätigte Teilnahme ist noch nicht verfügbar.';
+        'Hier kannst du die Anmeldung mit TikTok testen. Der Beitritt ist noch geschlossen.' :
+        'Du kannst derzeit noch nicht mitmachen.';
       return;
     }
     const model = await accountApi('account');
@@ -190,19 +190,19 @@ function memberUI(root, flags) {
     const suspended = model.status === 'suspended';
     const publicName = model.handle ? [model.name, label(model.handle)].filter(Boolean).join(' · ') : '';
     select('[data-verification]', root).textContent = model.verified ?
-      'Creator-Konto bestätigt.' : 'Bestätige den Zugriff auf dein Creator-Konto erneut.';
+      'Creator-Konto bestätigt.' : 'Bestätige dein Creator-Konto noch einmal bei TikTok.';
     show(join, flags.available && model.verified && !active && !suspended);
     show(controls, model.sandboxOAuth !== true);
     show(select('[data-public-choice]', root), Boolean(publicName));
     if (!publicName) join.elements.namedItem('public').checked = false;
-    select('[data-preview]', root).textContent = publicName ? 'Vorschau der öffentlichen Anzeige: ' + publicName : 'Für eine öffentliche Anzeige ist ein bestätigter @Handle erforderlich.';
+    select('[data-preview]', root).textContent = publicName ? 'So würde dein Profil in der Liste erscheinen: ' + publicName : 'Für die öffentliche Liste brauchst du einen bestätigten TikTok-Namen.';
     show(select('[data-member-action=public]', root), active && Boolean(publicName) && !model.visible);
     show(select('[data-member-action=private]', root), active && model.visible);
     show(select('[data-member-action=withdraw]', root), active);
-    select('[data-member-state]', root).textContent = suspended ? 'Teilnahme vorläufig ausgesetzt. Wende dich an die Moderation.' :
-      active ? (model.visible ? (model.approved ? 'Dein Profil ist öffentlich.' : 'Deine öffentliche Anzeige wartet auf Prüfung.') : 'Du nimmst privat teil.') :
-      'Deine Teilnahme ist noch nicht aktiv.';
-    status.textContent = model.sandboxOAuth ? 'Du bist im TikTok-Testzugang angemeldet.' : 'Du bist angemeldet.';
+    select('[data-member-state]', root).textContent = suspended ? 'Die Moderation hat deine Teilnahme vorläufig ausgesetzt. Bei Fragen kannst du ihr schreiben.' :
+      active ? (model.visible ? (model.approved ? 'Dein Profil ist öffentlich.' : 'Die Moderation prüft dein Profil vor der Veröffentlichung.') : 'Du machst mit. Dein Profil bleibt privat.') :
+      'Du bist noch kein Mitglied des Bündnisses.';
+    status.textContent = model.sandboxOAuth ? 'Du bist für den TikTok-Test angemeldet.' : 'Du bist angemeldet.';
   }
 
   bind(tiktok, 'click', status, startTikTok);
@@ -219,16 +219,16 @@ function memberUI(root, flags) {
       const op = element.dataset.memberAction;
       const confirmations = {
         delete: 'Bündnisdaten dauerhaft löschen? Dein Zugang für andere Angebote der Wirkungsökonomie bleibt bestehen.',
-        public: 'Willigst du freiwillig in die öffentliche Anzeige deines bestätigten Creator-Profils nach der Moderationsprüfung ein?',
+        public: 'Darf dein bestätigtes Creator-Profil in der öffentlichen Liste erscheinen, wenn die Moderation es freigibt?',
         withdraw: 'Deine Teilnahme an der Charta widerrufen?',
       };
       if (confirmations[op] && !window.confirm(confirmations[op])) return;
       await accountApi(op, op === 'public' ? { public: true } : {});
       await render();
-      status.textContent = { private: 'Dein Profil ist jetzt privat.', withdraw: 'Du hast deine Teilnahme widerrufen.', delete: 'Deine Bündnisdaten wurden gelöscht.', public: 'Deine öffentliche Anzeige wartet auf Prüfung.' }[op];
+      status.textContent = { private: 'Dein Profil ist jetzt privat.', withdraw: 'Du hast deine Teilnahme widerrufen.', delete: 'Deine Bündnisdaten wurden gelöscht.', public: 'Die Moderation prüft dein Profil vor der Veröffentlichung.' }[op];
       document.querySelectorAll('[data-directory]').forEach((list) => {
         select('[data-profiles]', list).replaceChildren();
-        select('[data-directory-status]', list).textContent = 'Aktualisiere die Seite für die aktuelle Teilnehmerliste.';
+        select('[data-directory-status]', list).textContent = 'Lade die Seite neu, um die aktuelle Liste zu sehen.';
         list.querySelector('button')?.remove();
       });
     });
@@ -236,7 +236,7 @@ function memberUI(root, flags) {
   bind(select('[data-sign-out]', root), 'click', status, async () => {
     let confirmation = 'Du bist abgemeldet.';
     try { await accountApi('logout'); }
-    catch { confirmation = 'Du bist in diesem Browser abgemeldet. Der Server konnte die Abmeldung nicht bestätigen.'; }
+    catch { confirmation = 'Du bist in diesem Browser abgemeldet. Vom Server kam keine Bestätigung.'; }
     finally {
       updateSession(null);
       store(pkceKey, null);
@@ -289,7 +289,7 @@ function adminUI(root) {
       output.append(heading);
       if (!rows.length) {
         const empty = document.createElement('p');
-        empty.textContent = 'Keine Einträge auf dieser Seite.';
+        empty.textContent = 'Hier gibt es noch keine Einträge.';
         output.append(empty);
       }
       for (const item of rows) {
@@ -305,7 +305,7 @@ function adminUI(root) {
     }
     const states = { pending: 'Offen', active: 'Aktiv', withdrawn: 'Widerrufen', suspended: 'Suspendiert' };
     group('Teilnahmen', members, (article, item) => {
-      paragraph(article, [states[item.status], item.handle ? label(item.handle) : 'Ohne öffentliches Handle', item.verified ? 'Bestätigt' : 'Unbestätigt', item.visible ? (item.approved ? 'Öffentlich' : 'Freigabe ausstehend') : 'Privat'].join(' · '));
+      paragraph(article, [states[item.status], item.handle ? label(item.handle) : 'Ohne öffentlichen TikTok-Namen', item.verified ? 'Bestätigt' : 'Unbestätigt', item.visible ? (item.approved ? 'Öffentlich' : 'Freigabe ausstehend') : 'Privat'].join(' · '));
       if (item.status === 'active' && item.visible && !item.approved) article.append(action('admin_approve', 'Profil freigeben', item.id));
       if (item.visible) article.append(action('admin_hide', 'Profil ausblenden', item.id));
       if (item.status === 'suspended') article.append(action('admin_restore', 'Teilnahme wiederherstellen', item.id));
@@ -369,7 +369,7 @@ async function start() {
       try {
         await navigator.clipboard.writeText(select('[data-copy-source]').innerText);
         status.textContent = 'Agenda kopiert.';
-      } catch { status.textContent = 'Kopieren ist hier nicht verfügbar. Markiere den Text oder lade die PDF-Datei herunter.'; }
+      } catch { status.textContent = 'Kopieren hat nicht geklappt. Du kannst den Text markieren oder das PDF herunterladen.'; }
     });
   }
   const print = select('[data-print]');
@@ -385,10 +385,10 @@ async function start() {
   const report = select('[data-report-form]');
   const directories = document.querySelectorAll('[data-directory]');
   if (!root && !admin && !report && !directories.length) return;
-  if (root && sandbox) select('[data-member-status]', root).textContent = 'Der TikTok-Testzugang wird geladen.';
+  if (root && sandbox) select('[data-member-status]', root).textContent = 'Der TikTok-Test wird geladen.';
   const flags = await api('status');
   if (!flags.membership || flags.sandbox !== sandbox || (sandbox && flags.available)) {
-    if (sandbox) select('[data-member-status]').textContent = 'Der TikTok-Testzugang ist derzeit geschlossen.';
+    if (sandbox) select('[data-member-status]').textContent = 'Du kannst die Anmeldung gerade nicht testen.';
     return;
   }
   for (const list of directories) {
@@ -416,7 +416,7 @@ async function start() {
     bind(form, 'submit', status, async () => {
       const { reference } = await accountApi('report', Object.fromEntries(new FormData(form)));
       form.reset();
-      status.textContent = 'Dein Hinweis wurde übermittelt. Vorgangsnummer: ' + reference;
+      status.textContent = 'Wir haben deinen Hinweis erhalten. Die Nummer lautet ' + reference;
     });
   }
 }
