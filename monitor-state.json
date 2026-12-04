@@ -23,10 +23,19 @@
     },
     "sdg-schedule": {
       "firstSeen": "2026-12-04T05:51:02.671Z",
+      "active": true
+    },
+    "editorial-status": {
+      "firstSeen": "2026-12-04T05:58:20.762Z",
       "active": false
     }
   },
-  "outbox": [],
+  "outbox": [
+    {
+      "id": "cdc09854cfc6888ba441bf73",
+      "content": "⚠ WÖk-Betriebsstörung\nFällige SDG-Ausgaben: Fällige SDG-Ausgabe fehlt im Katalog: 2026-12-04-morgenlage.\nSeit: 2026-12-04T05:51:02.671Z\nhttps://github.com/sustynats/wirkungsoekonomie-produktiv/actions/workflows/ops-discord-monitor.yml"
+    }
+  ],
   "dailyDate": "2026-12-03",
   "public_delivery": {
     "started_at": "2026-09-14T05:06:00.782Z",
@@ -4177,7 +4186,7 @@
       }
     },
     "last_new_at": "2026-11-22T23:20:51.984Z",
-    "checked_at": "2026-12-04T05:51:02.671Z",
+    "checked_at": "2026-12-04T05:58:20.762Z",
     "last_current_new_at": "2026-11-22T22:20:51.616Z"
   },
   "recovery_attempts": [
