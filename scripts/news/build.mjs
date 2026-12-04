@@ -1,4 +1,4 @@
-import {renderSiteHeader} from '../lib/site-shell.mjs';
+import {matchesOutsideSiteHeader, renderSiteHeader} from '../lib/site-shell.mjs';
 import { readRepositoryJson } from './newsroom-store.mjs';
 import {renderShowIdentity} from './show-identity.mjs';
 import {renderEditorialAuthorship} from './editorial-authorship.mjs';
@@ -56,12 +56,19 @@ function readJson(file) {
 }
 
 function write(file, content) {
-  if (file.endsWith(".html")) assertPublicImpactHtml(content);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const html = file.endsWith(".html");
+  if (html) assertPublicImpactHtml(content);
   const normalized = content.replace(/[ \t]+$/gm, "");
+  const output = normalized.endsWith("\n") ? normalized : `${normalized}\n`;
+  // Pages renders the current shared navigation for the public artifact.
+  // The recurring Git commit only needs to carry changes to the page itself.
+  if (html && process.env.WOEK_SKIP_TICKER_HEADER_ONLY_WRITES === "true"
+      && file.startsWith(`${TICKER_DIR}${path.sep}`) && fs.existsSync(file)
+      && matchesOutsideSiteHeader(fs.readFileSync(file, "utf8"), output)) return;
+  fs.mkdirSync(path.dirname(file), { recursive: true });
   const temporaryFile = `${file}.tmp-${process.pid}`;
   try {
-    fs.writeFileSync(temporaryFile, normalized.endsWith("\n") ? normalized : `${normalized}\n`, "utf8");
+    fs.writeFileSync(temporaryFile, output, "utf8");
     fs.renameSync(temporaryFile, file);
   } finally {
     fs.rmSync(temporaryFile, { force: true });

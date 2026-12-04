@@ -5,9 +5,23 @@ import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import test from 'node:test';
+import { matchesOutsideSiteHeader } from '../../scripts/lib/site-shell.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const normalizer = 'scripts/site/normalize-site-header.mjs';
+
+test('routine ticker writes only retain a page whose shared header is the sole change', () => {
+  const firstHeader = '<header class="site-header" data-search-exclude><nav>Old routes</nav></header>';
+  const secondHeader = '<header class="site-header" data-search-exclude>\n<nav>New routes</nav>\n</header>';
+  const original = '<head><title>Edition</title></head>' + firstHeader + '<main><header>Reader</header>Original detail</main>';
+  const updated = original.replace(firstHeader, secondHeader);
+  assert.equal(matchesOutsideSiteHeader(original, updated), true);
+  assert.equal(matchesOutsideSiteHeader(original, updated.replace('Original detail', 'New detail')), false);
+  assert.equal(matchesOutsideSiteHeader(original, updated.replace('>Edition<', '>New edition<')), false);
+  assert.equal(matchesOutsideSiteHeader(original, updated.replace('>Reader<', '>Results<')), false);
+  assert.equal(matchesOutsideSiteHeader('', updated), false);
+  assert.equal(matchesOutsideSiteHeader(original, updated.replace(secondHeader, '')), false);
+});
 
 test('fast releases refresh the shared header before footer, search and unchanged publication gates', () => {
   const workflow = fs.readFileSync(path.join(root, '.github/workflows/deploy.yml'), 'utf8');
