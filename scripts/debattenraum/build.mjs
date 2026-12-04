@@ -60,6 +60,7 @@ const logo = '<img src="' + assets + 'logo.svg" width="50" height="50" alt="">';
 const header = '<header class="masthead"><div class="wrap masthead-inner"><a class="brand" href="' + base + '">' + logo + '<span>Bündnis für demokratische<br><strong>Debattenräume</strong></span></a><nav aria-label="Debattenraum"><a href="' + base + '#regeln">Regeln</a><a href="' + base + '#praxis">Praxis</a><a href="' + base + '#loesungen">Lösungen</a><a class="nav-cta" href="' + base + 'mitmachen/">Mitmachen</a></nav></div></header>';
 const footer = '<footer class="debate-footer"><div class="wrap"><div><a class="brand" href="' + base + '">' + logo + '<span>Bündnis für demokratische<br><strong>Debattenräume</strong></span></a><p>Eine Initiative der <a href="/">Wirkungsökonomie</a>.</p></div><nav aria-label="Weiterführende Links"><a href="' + base + 'wissen/">Forschung und Quellen</a><a href="' + base + 'kontakt/">Kontakt und Korrekturen</a><a href="' + base + 'datenschutz/">Datenschutz</a><a href="' + base + 'nutzungsbedingungen/">Nutzungsbedingungen</a><a href="/impressum/">Impressum</a></nav></div></footer>';
 const template = readFileSync('templates/debattenraum.html', 'utf8');
+const cssVersion = createHash('sha256').update(readFileSync(join(root, 'assets/debattenraum.css'))).digest('hex').slice(0, 12);
 const sitemapUrls = [];
 function page(path, title, summary, markup, indexable = true) {
   const file = join(root, path);
@@ -68,7 +69,7 @@ function page(path, title, summary, markup, indexable = true) {
   const html = template.replace(/{{([A-Z]+)}}/g, (_, key) => ({
     TITLE: escape(title), DESCRIPTION: escape(summary), CANONICAL: url,
     ROBOTS: indexable ? '<meta name="robots" content="index, follow">' : '<meta name="robots" content="noindex, nofollow">',
-    HEADER: header, FOOTER: footer, CONTENT: markup
+    HEADER: header, FOOTER: footer, CONTENT: markup, CSSVERSION: cssVersion
   })[key]);
   writeFileSync(join(file, 'index.html'), html);
   if (indexable) sitemapUrls.push(url);
@@ -84,7 +85,8 @@ const scenarioCards = scenarios.slice(0, 3).map((scene, i) => {
   const [title, body] = scene.slice(2).split('** ');
   return '<article><span aria-hidden="true" class="scene-mark">' + ['↪', '↻', '„'][i] + '</span><h3>' + inline(title) + '</h3><p>' + inline(body) + '</p></article>';
 }).join('');
-const walls = web.get('Die drei Brandmauern').split(/^### /m).filter(Boolean).map((part, i) => {
+const [wallIntro, ...wallParts] = web.get('Die drei Brandmauern').split(/^### /m);
+const walls = wallParts.map((part, i) => {
   const [heading, ...rest] = part.trim().split('\n');
   return '<article class="wall wall-' + i + '"><h3>' + inline(heading.replace(/^\d · /, '')) + '</h3>' + prose(rest.join('\n').trim()) + '</article>';
 }).join('');
@@ -95,7 +97,7 @@ const faqs = web.get('FAQ').split('\n\n').map((item) => {
 const solutions = web.get('Wofür wir stehen');
 const [solutionsIntro, topics] = solutions.split('### Ideen für dein nächstes Live');
 const belgium = web.get('Ein Blick nach Belgien').split('\n\nLink:')[0];
-const hero = '<section class="hero"><div class="wrap hero-grid"><div><p class="eyebrow">Bündnis für demokratische Debattenräume</p><h1>Drei Brandmauern.<br><em>Eine offene Debatte.</em></h1><p class="lead">' + inline(splitIntro[2]) + '</p><p class="hero-audience">' + inline(splitIntro[3]) + '</p><div class="actions">' + link('#regeln', 'So funktioniert es', 'button primary') + link(base + 'mitmachen/', 'Charta und Teilnahme', 'button ghost') + '</div></div><div class="hero-graphic"><img src="' + assets + 'gespraech.svg" width="520" height="520" alt=""><p><span>Bühne</span><span>Agenda</span><span>Verstärkung</span></p></div></div></section>';
+const hero = '<section class="hero"><div class="wrap hero-grid"><div><p class="eyebrow">Bündnis für demokratische Debattenräume</p><h1>Drei Brandmauern.<br><em>Eine offene Debatte.</em></h1><p class="lead">' + inline(splitIntro[2]) + '</p><p class="hero-audience">' + inline(splitIntro[3]) + '</p><div class="actions">' + link('#regeln', 'So funktioniert es', 'button primary') + link(base + 'mitmachen/', 'Charta und Teilnahme', 'button ghost') + '</div></div><div class="hero-graphic"><img src="' + assets + 'gespraech.svg" width="520" height="520" alt=""><p>' + praxis.host.map(([label]) => '<span>' + escape(label) + '</span>').join('') + '</p></div></div></section>';
 const sourceRibbon = '<div class="ribbon"><div class="wrap">' + link(base + 'wissen/#wallonien', 'Was wir uns in Wallonien angeschaut haben') + '</div></div>';
 const respect = web.get('Unser Fundament').split('\n\n');
 const respectSection = '<section id="respekt" class="section respect"><div class="wrap respect-grid"><div><p class="eyebrow">Unser Fundament</p><h2>Hart in der Sache.<br><em>Respektvoll zum Menschen.</em></h2>' + prose(respect.slice(1, 3).join('\n\n')) + '</div><div class="dialogue">' + prose(respect.slice(3).join('\n\n')) + '</div></div></section>';
@@ -108,7 +110,7 @@ page('', 'Bündnis für demokratische Debattenräume', description,
   hero + sourceRibbon +
   section('situationen', 'Kennst du das?', '<div class="scenes">' + scenarioCards + '</div><p class="note">' + inline(scenarios[3]) + '</p>') +
   respectSection +
-  section('regeln', 'Die drei Brandmauern', '<div class="wall-grid">' + walls + '</div>') +
+  section('regeln', 'Die drei Brandmauern', (wallIntro.trim() ? '<p class="lead">' + inline(wallIntro.trim()) + '</p>' : '') + '<div class="wall-grid">' + walls + '</div>') +
   section('dialog', 'Darf ich noch mit Menschen reden, die anders denken?', '<div class="reading">' + prose('**Ja.**\n\n' + web.get('Darf ich noch mit Menschen reden, die anders denken?').replace(/^# Ja\.\n\n/, '')) + '</div>', 'tint') +
   section('loesungen', chapterTitle('Wofür wir stehen'), '<div class="split"><div>' + prose(solutionsIntro) + '</div><div class="panel"><h3>Ideen für dein nächstes Live</h3>' + prose(topics.trim()) + link(base + 'hosts/#formate', 'Fünf Formate für faire Gespräche') + '</div></div>') +
   section('praxis', 'Der Live-Kompass', '<p class="lead">Wähl aus, was gerade im Live passiert. Zu jeder Situation findest du einen Vorschlag, was du tun und sagen kannst.</p><p class="note">' + escape(kompass.disclaimer) + '</p><div class="compass">' + compassHtml + '</div><div class="callout"><div><h3>Das Host-Kit</h3><p>Karten zum Ausdrucken, Sätze für die Moderation und ein Beispiel für ein 30-Minuten-Live.</p></div>' + link(base + 'hosts/', 'Zum Host-Kit', 'button primary') + '</div>', 'tint') +

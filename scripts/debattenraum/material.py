@@ -18,6 +18,7 @@ data = json.loads(Path("content/debattenraum/praxis.json").read_text())
 ink, petrol, cream, mint = "#17292d", "#143b43", "#f7f5f0", "#c5e8d9"
 url = "wirkungsoekonomie.de/debattenraum"
 accents = ["#96c7e5", "#9adbc2", "#f3bf80"]
+labels = " · ".join(label for label, _ in data["host"])
 
 
 def text(draw, xy, message, size, fill=ink, serif=False, space=10, width=None):
@@ -100,7 +101,7 @@ draw = ImageDraw.Draw(image)
 text(draw, (92, 175), "BÜNDNIS FÜR DEMOKRATISCHE\nDEBATTENRÄUME", 38, mint)
 mark(draw, (540, 770), 750)
 text(draw, (91, 1235), "Drei Brandmauern.\nEine offene Debatte.", 81, cream, True)
-text(draw, (94, 1510), "Bühne · Agenda · Verstärkung", 43, cream)
+text(draw, (94, 1510), labels, 43, cream)
 text(draw, (94, 1630), url, 38, mint)
 save(image, "story-teaser.png")
 
@@ -108,7 +109,7 @@ image = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
 draw = ImageDraw.Draw(image)
 draw.rounded_rectangle((48, 132, 1032, 315), 28, fill=petrol)
 text(draw, (80, 155), "Drei Brandmauern. Eine offene Debatte.", 42, cream, True)
-text(draw, (80, 233), "Bühne · Agenda · Verstärkung", 36, mint)
+text(draw, (80, 233), labels, 36, mint)
 draw.rounded_rectangle((48, 1560, 1032, 1740), 28, fill=petrol)
 text(draw, (80, 1581), "Hart in der Sache. Respektvoll zum Menschen.", 38, cream)
 text(draw, (80, 1661), url, 33, mint)

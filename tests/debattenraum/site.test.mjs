@@ -21,7 +21,7 @@ test('Public routes, search metadata, share image and staging visibility', () =>
     assert.ok(sitemap.includes('<loc>' + url + '</loc>'));
     assert.match(html, /<meta name="robots" content="index, follow">/);
     assert.equal(html.match(/<h1(?:\s|>)/g)?.length, 1);
-    for (const [, asset] of html.matchAll(/(?:href|src)="(\/debattenraum\/[^"#]+)"/g)) {
+    for (const [, asset] of html.matchAll(/(?:href|src)="(\/debattenraum\/[^"#?]+)(?:\?[^"#]*)?"/g)) {
       if (asset.endsWith('/')) assert.ok(existsSync(asset.slice(1) + 'index.html'), asset);
       else assert.ok(existsSync(asset.slice(1)), asset);
     }

@@ -140,4 +140,4 @@
 .debattenraum .wall-1::before{background-image:url("/debattenraum/assets/igel-agenda.webp")}
 .debattenraum .wall-2::before{background-image:url("/debattenraum/assets/igel-verstaerkung.webp")}
 @media(prefers-reduced-motion:reduce){.debattenraum .wall{transition:none}}
-@media print{.debattenraum .wall{box-shadow:none}.debattenraum .wall::before{width:3rem;box-shadow:none}}
+@media print{.debattenraum .wall{box-shadow:none}.debattenraum .wall::before{width:3rem;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}

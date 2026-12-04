@@ -28,7 +28,7 @@ Wir haben uns angeschaut, wie Parteien und Medien in Wallonien mit solchen Frage
 Was sagst du im Live bei Beleidigungen, falschen Zahlen oder einem Themenwechsel? Auf wirkungsoekonomie.de/debattenraum findest du Regeln, Beispielsätze und Karten zum Ausdrucken.
 
 ## Einblendung
-Bühne · Agenda · Verstärkung
+Wen? · Worüber? · Was bleibt?
 Hart in der Sache. Respektvoll zum Menschen.
 wirkungsoekonomie.de/debattenraum
 
