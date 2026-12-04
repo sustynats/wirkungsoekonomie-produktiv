@@ -20,8 +20,21 @@ url = "wirkungsoekonomie.de/debattenraum"
 accents = ["#96c7e5", "#9adbc2", "#f3bf80"]
 
 
-def text(draw, xy, message, size, fill=ink, serif=False, space=10):
+def text(draw, xy, message, size, fill=ink, serif=False, space=10, width=None):
     font = ImageFont.truetype(args.serif if serif else args.sans, size)
+    if width is not None:
+        fitted = []
+        for paragraph in message.splitlines():
+            line = ""
+            for word in paragraph.split():
+                candidate = f"{line} {word}".strip()
+                if line and font.getlength(candidate) > width:
+                    fitted.append(line)
+                    line = word
+                else:
+                    line = candidate
+            fitted.append(line)
+        message = "\n".join(fitted)
     draw.multiline_text(xy, message, font=font, fill=fill, spacing=space)
 
 
@@ -53,12 +66,12 @@ def pdf(file, size, heading, subtitle, entries, closing):
 
 
 host_copy = data["host"] + data["antworten"]
-closing = "Nächstes Live: Ein konkretes Problem, verschiedene Lösungswege, gemeinsame Prüffragen."
+closing = "Nehmt euch im nächsten Live ein konkretes Problem vor. Sammelt Vorschläge und prüft sie gemeinsam."
 claim = "Hart in der Sache. Respektvoll zum Menschen."
 pdf("host-karte-a4.pdf", A4, claim, "HOST-KARTE · DEMOKRATISCHE DEBATTENRÄUME", host_copy, closing)
 pdf("host-karte-kompakt.pdf", A6, claim, "HOST-KARTE", host_copy, closing)
 pdf("moderator-karte.pdf", A4, "Für das Moderationsteam", "MODERATOR-KARTE", data["moderation"], "Wende dieselben Regeln auf Gäste, Hosts und die eigene Community an.")
-pdf("beispiel-agenda.pdf", A4, "Ein Lösungs-Live in 30 Minuten", "BEISPIEL-AGENDA", data["agenda"], "Die Zeiten sind Vorschläge. Passe sie an dein Live an.")
+pdf("beispiel-agenda.pdf", A4, "Ein Live in 30 Minuten", "BEISPIEL-AGENDA", data["agenda"], "Passe die Zeiten an dein Live an.")
 
 image = Image.new("RGB", (1200, 630), petrol)
 draw = ImageDraw.Draw(image)
@@ -78,7 +91,7 @@ for i, (label, copy) in enumerate(data["host"]):
     y = 520 + i*139
     draw.rounded_rectangle((64, y+7, 85, y+65), 8, fill=accents[i])
     text(draw, (112,y), label, 44, petrol, True)
-    text(draw, (112,y+56), copy, 26)
+    text(draw, (112,y+56), copy, 26, width=900)
 text(draw, (64, 996), url, 25, petrol)
 save(image, "info-karte.png")
 
@@ -109,11 +122,11 @@ text(draw, (65, 171), "Hart in der Sache.\nRespektvoll zum Menschen.", 66, cream
 for i, (label, copy) in enumerate(data["host"]):
     y = 575 + i*176
     text(draw, (68, y), label, 52, petrol, True)
-    text(draw, (68, y+67), copy, 34)
+    text(draw, (68, y+67), copy, 34, width=935)
 draw.line((69, 1112, 1011, 1112), fill="#a9beb4", width=3)
 for i, (label, copy) in enumerate(data["antworten"]):
-    text(draw, (68, 1165 + i*69), label + " " + copy, 37, petrol)
-text(draw, (68, 1745), "Ein konkretes Problem. Verschiedene Wege.", 35, petrol, True)
+    text(draw, (68, 1165 + i*69), label + " " + copy, 33, petrol, space=3, width=935)
+text(draw, (68, 1745), "Was könnte bei diesem Problem helfen?", 35, petrol, True)
 text(draw, (68, 1820), url, 31, petrol)
 save(image, "host-karte-handy.png")
 
@@ -121,6 +134,6 @@ image = Image.new("RGB", (1080, 520), "#e7efe9")
 draw = ImageDraw.Draw(image)
 mark(draw, (210, 253), 288, ["#286882","#226b61","#8f511a"])
 text(draw, (403, 98), "Faire Debatte", 67, petrol, True)
-text(draw, (403, 235), "Freiwillige Selbstverpflichtung", 38, petrol)
+text(draw, (403, 235), "Ich halte mich an die Charta", 38, petrol)
 text(draw, (403, 349), url, 26, petrol)
 save(image, "badge.png")

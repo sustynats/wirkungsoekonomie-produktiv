@@ -1,119 +1,119 @@
 {
   "version": "1.0",
   "language": "de",
-  "disclaimer": "Orientierung für Hosts, keine automatische Bewertung von Personen. Bei Bedarf Kontext beachten. Keine Speicherung individueller Auswahl.",
+  "disclaimer": "Der Kompass hilft dir bei der Moderation. Deine Auswahl bleibt im Browser und wird nicht gespeichert.",
   "situations": [
     {
       "id": "meinung",
       "title": "Eine unbequeme Meinung",
-      "action": "reden",
-      "guidance": "Nachfragen, Argumente und Werte unterscheiden.",
+      "action": "Nachfragen",
+      "guidance": "Frag, wie die Person zu ihrer Einschätzung kommt.",
       "example": "Warum siehst du das so?"
     },
     {
       "id": "sorge",
-      "title": "Eine persönliche Sorge",
-      "action": "reden",
-      "guidance": "Zuhören, konkretisieren, Erfahrungen und Fakten unterscheiden.",
-      "example": "Was passiert konkret bei dir vor Ort?"
+      "title": "Jemand macht sich Sorgen",
+      "action": "Zuhören",
+      "guidance": "Frag, was die Person erlebt hat und was genau ihr Sorgen macht.",
+      "example": "Was passiert bei dir vor Ort?"
     },
     {
       "id": "zahl",
-      "title": "Eine überprüfbare Zahl",
-      "action": "prüfen",
-      "guidance": "Quelle, Zeitraum und Bezugsgröße erfragen.",
+      "title": "Jemand nennt eine Zahl",
+      "action": "Quelle suchen",
+      "guidance": "Frag nach der Quelle. Klär, für wen die Zahl gilt und aus welcher Zeit sie stammt.",
       "example": "Woher stammt die Zahl?"
     },
     {
       "id": "unklar",
       "title": "Ich kenne die Fakten nicht",
-      "action": "prüfen",
-      "guidance": "Unsicherheit benennen, Prüfung und Nachtrag anbieten.",
+      "action": "Später prüfen",
+      "guidance": "Sag, was du noch nicht weißt. Du kannst das Ergebnis später nachreichen.",
       "example": "Das weiß ich gerade nicht. Ich prüfe es."
     },
     {
       "id": "falsch",
-      "title": "Eine nachweislich falsche Behauptung",
-      "action": "korrigieren",
-      "guidance": "Korrekte Information klar nennen und erklären.",
-      "example": "Die Quelle zeigt etwas anderes. Schauen wir kurz hin."
+      "title": "Eine Behauptung ist falsch",
+      "action": "Richtigstellen",
+      "guidance": "Sag, was stimmt, und erkläre kurz, woran du das erkennst.",
+      "example": "In der Quelle steht etwas anderes. Schauen wir kurz nach."
     },
     {
       "id": "kette",
       "title": "Fünf Behauptungen auf einmal",
-      "action": "strukturieren",
-      "guidance": "Eine auswählen und abschließen.",
+      "action": "Einen Punkt klären",
+      "guidance": "Wählt eine Behauptung aus und klärt sie, bevor ihr zur nächsten kommt.",
       "example": "Bleiben wir bitte zuerst bei diesem Punkt."
     },
     {
       "id": "wechsel",
-      "title": "Ein themenfremder Einwurf",
-      "action": "zurückführen",
-      "guidance": "Relevanz prüfen; bei Nebenthema parken.",
+      "title": "Jemand wechselt das Thema",
+      "action": "Zum Thema zurückkommen",
+      "guidance": "Prüf kurz, ob der Einwurf zur Frage passt. Heb ein anderes Thema für später auf.",
       "example": "Dazu können wir ein eigenes Live machen."
     },
     {
       "id": "einwand",
-      "title": "Ein relevanter Gegenstandpunkt",
-      "action": "reden",
-      "guidance": "Zulassen, auch wenn er unbequem ist.",
+      "title": "Ein Einwand passt zum Thema",
+      "action": "Ausreden lassen",
+      "guidance": "Lass dir den Einwand erklären, auch wenn du anderer Meinung bist.",
       "example": "Das gehört zum Thema. Erklär bitte deinen Einwand."
     },
     {
       "id": "wiederholung",
-      "title": "Eine schon geklärte Aussage wird wiederholt",
-      "action": "begrenzen",
-      "guidance": "Ergebnis kurz nennen; keine Endlosschleife.",
+      "title": "Jemand wiederholt eine geklärte Behauptung",
+      "action": "Nach neuen Belegen fragen",
+      "guidance": "Fass kurz zusammen, was ihr schon wisst. Geh dann weiter.",
       "example": "Den Punkt haben wir geprüft. Hast du neue Belege?"
     },
     {
       "id": "werbung",
       "title": "Ein Gast wirbt für eine Organisation",
-      "action": "transparent machen",
-      "guidance": "Rolle benennen, Thema und Formatregeln anwenden.",
-      "example": "Welche Rolle hast du dabei? Wir bleiben beim vereinbarten Thema."
+      "action": "Nach der Rolle fragen",
+      "guidance": "Kläre, wie die Person mit der Organisation verbunden ist. Bleibt dann beim Thema des Lives.",
+      "example": "Welche Rolle hast du in der Organisation?"
     },
     {
       "id": "beleidigung",
       "title": "Ein Gast beleidigt jemanden",
-      "action": "grenze setzen",
-      "guidance": "Unterbrechen, Regel erklären, bei Wiederholung beenden.",
-      "example": "Wir kritisieren Aussagen, keine Menschen."
+      "action": "Eingreifen",
+      "guidance": "Unterbrich und sag klar, was der Gast lassen soll. Wenn es wieder passiert, beende das Gespräch.",
+      "example": "Widersprich gern. Die Beleidigung lässt du bitte weg."
     },
     {
       "id": "chat",
-      "title": "Meine eigene Community beleidigt den Gast",
-      "action": "grenze setzen",
-      "guidance": "Chat moderieren, gleiche Regeln für alle.",
-      "example": "Auch unser Chat bleibt respektvoll."
+      "title": "Der eigene Chat beleidigt den Gast",
+      "action": "Im Chat eingreifen",
+      "guidance": "Moderiere die Kommentare. Für den eigenen Chat gelten dieselben Regeln wie für Gäste.",
+      "example": "Lasst die Beleidigungen bitte auch im Chat weg."
     },
     {
       "id": "drohung",
-      "title": "Drohung oder schwerer Angriff",
-      "action": "schützen",
-      "guidance": "Gespräch sofort beenden, Betroffene schützen, ggf. Plattform melden.",
+      "title": "Jemand droht oder greift andere massiv an",
+      "action": "Gespräch beenden",
+      "guidance": "Beende das Gespräch sofort. Schütze die Betroffenen und melde den Angriff bei Bedarf der Plattform.",
       "example": "Ich beende das Gespräch hier."
     },
     {
       "id": "wut",
-      "title": "Ich selbst werde wütend",
-      "action": "pause",
-      "guidance": "Kurz unterbrechen, ggf. beenden; nicht persönlich werden.",
-      "example": "Ich brauche kurz eine Pause. Wir bleiben bei der Sache."
+      "title": "Ich werde selbst wütend",
+      "action": "Pause machen",
+      "guidance": "Unterbrich das Gespräch. Wenn du nicht ruhig weiterreden kannst, beende es.",
+      "example": "Ich brauche kurz eine Pause."
     },
     {
       "id": "fehler",
       "title": "Ich habe selbst einen Fehler gemacht",
-      "action": "korrigieren",
-      "guidance": "Offen berichtigen, bei persönlicher Herabwürdigung entschuldigen.",
-      "example": "Das war mein Fehler. Hier ist die Korrektur."
+      "action": "Fehler berichtigen",
+      "guidance": "Sag, was falsch war und was stimmt. Wenn du jemanden beleidigt hast, entschuldige dich.",
+      "example": "Das war mein Fehler. Richtig ist Folgendes."
     },
     {
       "id": "loesung",
-      "title": "Wir drehen uns nur um Kritik",
-      "action": "gestalten",
-      "guidance": "Zum konkreten Problem und verschiedenen Lösungswegen zurück.",
-      "example": "Was wäre ein konkreter Lösungsweg und woran erkennen wir, ob er hilft?"
+      "title": "Alle wiederholen nur noch ihre Kritik",
+      "action": "Nach einem Vorschlag fragen",
+      "guidance": "Frag nach einem Vorschlag zum konkreten Problem. Sprecht darüber, woran ihr erkennt, ob er hilft.",
+      "example": "Was würdest du vorschlagen? Woran würden wir merken, dass es hilft?"
     }
   ]
 }

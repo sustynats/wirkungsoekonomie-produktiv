@@ -1,43 +1,36 @@
 # Einführung und Öffentlichkeitsmaterial
 
-## Grundprinzip
-Öffentliche Einladung an alle Interessierten, keine nach politischer Haltung oder persönlichen Daten segmentierte Ansprache. Keine parteilichen Mobilisierungs- oder Wahlziele, kein Druck auf Nichtunterzeichner. Ziel ist eine freiwillige gemeinsame Gesprächsgrundlage. Unterschiedliche demokratische Perspektiven dürfen sichtbar sein, ohne eine tatsächliche Kooperation von Parteien zu suggerieren.
+## Für wen ist der Aufruf gedacht?
+Wir laden alle ein, die politische Gespräche moderieren oder sich dafür interessieren. Werbung richtet sich nicht gezielt an Menschen mit einer bestimmten politischen Haltung. Die Initiative wirbt weder für Parteien noch für Wahlentscheidungen. Mitmachen ist freiwillig.
 
 ## Ablauf
-1. Informationsseite, Live-Kompass, Quellen und kostenlose Materialien veröffentlichungsbereit machen. Echtes Mitmachen erst nach funktionierendem Verifizierungsverfahren.
-2. Freiwillige Erprobung durch unterschiedliche Hosts, Feedback zu Verständlichkeit, Regeln und schwierigen Situationen einholen. Teilnahmezahl nur tatsächlich bestätigter Konten nennen.
-3. Öffentliches Einführungsvideo und frei zugängliche Host-Karte anbieten. Alle Interessierten können Regeln nutzen, mit oder ohne Unterzeichnung.
-4. Nach vier Wochen Erfahrung auswerten: Gesprächsqualität, Themenklarheit, Korrekturen und respektvolle Moderation. Grenzen und Verbesserungen veröffentlichen. Keine Erfolgsbehauptung aus bloßen Teilnehmerzahlen.
+1. Zuerst stellen wir die Website, den Kompass, die Quellen und das Material bereit. Der Beitritt startet nach Freigabe und Prüfung der Anmeldung.
+2. Interessierte Hosts probieren die Regeln aus. Wir fragen sie, was verständlich war und wo sie Schwierigkeiten hatten.
+3. Das Einführungsvideo und die Host-Karte stehen allen zur Verfügung. Wer die Regeln nutzen will, braucht dafür kein Konto.
+4. Nach vier Wochen Anwendung schauen wir, wie die Gespräche verliefen. Wir veröffentlichen, was geklappt hat und was wir ändern wollen. Eine Zahl der Teilnehmenden sagt allein wenig darüber aus.
 
 ## Sprechertext, ca. 60 Sekunden
-Kennst du das? Du startest ein Live über bezahlbares Wohnen. Ein Gast wirft ein völlig anderes Thema in den Raum. Und eine halbe Stunde später redet niemand mehr über Wohnungen.
+Du startest ein Live über bezahlbares Wohnen. Ein Gast fängt mit einem anderen Thema an und plötzlich redet niemand mehr über Wohnungen. Oder eine falsche Zahl wird so oft wiederholt, dass im Chat niemand mehr weiß, welcher Wert stimmt.
 
-Oder du erklärst etwas richtig gut. Dann fällt eine Beleidigung. Und genau die bleibt bei manchen Zuschauern hängen.
+Für solche Situationen gibt es das Bündnis für demokratische Debattenräume. Wir schlagen drei Regeln vor.
 
-Für solche Situationen möchte ich ein Bündnis für demokratische Debattenräume ins Leben rufen.
+Kläre vor dem Live, wer mitredet, worüber und wie lange.
 
-Drei Brandmauern. Eine offene Debatte.
+Bleibt beim angekündigten Thema. Einwände, die dazu passen, sind willkommen.
 
-Bühne: Du entscheidest, wer wann ans Mikrofon kommt.
-Agenda: Ihr bleibt beim vereinbarten Thema und lasst echte Gegenargumente zu.
-Verstärkung: Ihr prüft Behauptungen und korrigiert Fehler, ohne sie endlos zu wiederholen.
+Frag nach der Quelle. Wenn eine Zahl falsch ist, erkläre kurz, was stimmt.
 
-Das alles beginnt mit Respekt.
+Wir haben uns angeschaut, wie Parteien und Medien in Wallonien mit solchen Fragen umgehen. Ob unsere Regeln im Live helfen, wollen wir ausprobieren.
 
-Die Idee hat ein Vorbild: In Belgien zeigt die Forschung zu Wallonien, wie gemeinsame politische und mediale Schutzregeln eine Rolle spielen können. Für unsere Lives wollen wir diesen Gedanken ausprobieren.
-
-Und ich möchte, dass wir viel öfter über unsere Zukunft reden. Über Wohnen, Bildung, Wirtschaft und darüber, wie wir leben wollen. Mit unterschiedlichen politischen Vorstellungen und denselben fairen Regeln.
-
-Auf wirkungsoekonomie.de/debattenraum findest du alles dazu. Schau es dir an. Die Materialien sind für alle da. Wenn du die Regeln teilen möchtest, kannst du freiwillig mitmachen.
+Über Wohnen, Bildung und Arbeit gibt es genug zu reden. Den Live-Kompass und die Karten für die Moderation findest du auf wirkungsoekonomie.de/debattenraum. Das Material ist kostenlos. Du kannst es gleich im nächsten Live ausprobieren.
 
 ## Kurze Videobeschreibung
-Drei Brandmauern. Eine offene Debatte. Ein überparteiliches Angebot für faire politische Lives, klare Moderation, verlässliche Informationen und Gespräche über unsere Zukunft. Inspiriert von der Forschung zu Wallonien. Mehr auf wirkungsoekonomie.de/debattenraum.
+Was sagst du im Live bei Beleidigungen, falschen Zahlen oder einem Themenwechsel? Auf wirkungsoekonomie.de/debattenraum findest du Regeln, Beispielsätze und Karten zum Ausdrucken.
 
 ## Einblendung
 Bühne · Agenda · Verstärkung
 Hart in der Sache. Respektvoll zum Menschen.
-Über die Zukunft reden.
 wirkungsoekonomie.de/debattenraum
 
 ## Veröffentlichungsbedingung
-Video erst veröffentlichen, wenn URL und Materialien funktionieren. Falls Beitritt noch nicht freigeschaltet: „Du kannst die Regeln und Materialien schon nutzen; die bestätigte Teilnahme folgt nach technischer Freigabe.“ Keine Zusage eines aktuell funktionierenden TikTok-Logins vor End-to-End-Test.
+Prüfe vor der Veröffentlichung, ob die Website und alle Downloads erreichbar sind. Wer das Material nutzen möchte, kann es gleich ausprobieren. Die Teilnahme öffnet nach TikToks Freigabe und einem Test des öffentlichen Zugangs.
