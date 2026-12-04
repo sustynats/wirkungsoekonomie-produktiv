@@ -3,6 +3,10 @@ const api = 'https://open.tiktokapis.com';
 const utf8 = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true });
 const receiptLifetime = 45;
+const uuidPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+const providerCodePattern = /^[^\s\u0000-\u001f]{5,1024}$/;
+const returnCodePattern = /^[A-Za-z0-9._~-]{10,512}$/;
+const expiredCodes = new Set(['bad_oauth_state','flow_state_expired','flow_state_not_found','flow_state_already_used']);
 const handlePattern = /^[a-z0-9_][a-z0-9_.]{0,24}$/;
 
 const hex = (bytes) => Array.from(new Uint8Array(bytes), x => x.toString(16).padStart(2, '0')).join('');
@@ -53,13 +57,16 @@ function clientCredentials(req, form) {
 }
 
 export function createTikTokProvider(config, fetcher = fetch, now = Date.now) {
-  const { supabase, serviceRole, clientId, clientSecret, tiktokKey, tiktokSecret, secret,
+  const { origin, supabase, provider, serviceRole, clientId, clientSecret, tiktokKey, tiktokSecret, secret,
     enabled = false, profileScope = false } = config;
   const ready = enabled && clientId && clientSecret?.length >= 32 && tiktokKey && tiktokSecret && serviceRole && secret?.length >= 32;
-  const callback = supabase + '/auth/v1/callback';
+  const authCallback = supabase + '/auth/v1/callback';
+  const bridgeAuthorize = supabase + '/functions/v1/debattenraum/oauth/authorize';
+  const tiktokCallback = supabase + '/functions/v1/debattenraum/oauth/callback';
+  const websiteCallback = origin + '/debattenraum/auth/tiktok/callback/';
   const scope = profileScope ? 'user.info.basic,user.info.profile' : 'user.info.basic';
   let receiptKey;
-  let subjectKey;
+  let hmacKey;
   const remote = (url, init) => fetcher(url, { ...init, redirect: 'error', signal: AbortSignal.timeout(8000) });
 
   function encryptionKey() {
@@ -68,9 +75,77 @@ export function createTikTokProvider(config, fetcher = fetch, now = Date.now) {
     return receiptKey;
   }
 
+  function signingKey() {
+    hmacKey ??= crypto.subtle.importKey('raw', utf8.encode(secret), { name:'HMAC', hash:'SHA-256' }, false, ['sign','verify']);
+    return hmacKey;
+  }
+
   async function subject(openId) {
-    subjectKey ??= crypto.subtle.importKey('raw', utf8.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-    return hex(await crypto.subtle.sign('HMAC', await subjectKey, utf8.encode('open-id:' + openId)));
+    return hex(await crypto.subtle.sign('HMAC', await signingKey(), utf8.encode('open-id:' + openId)));
+  }
+
+  const statePayload = (state) => utf8.encode('debattenraum:oauth-state:' + provider + ':' + state);
+
+  async function start(challenge) {
+    if (!ready) return null;
+    const query = new URLSearchParams({
+      provider, redirect_to:websiteCallback, code_challenge:challenge, code_challenge_method:'s256',
+    });
+    const response = await fetcher(supabase + '/auth/v1/authorize?' + query, {
+      redirect:'manual', signal:AbortSignal.timeout(8000),
+    });
+    const location = response.headers.get('Location');
+    if (response.status !== 302 || !location) return null;
+    const redirect = new URL(location);
+    const params = redirect.searchParams;
+    if (redirect.origin + redirect.pathname !== bridgeAuthorize || params.get('client_id') !== clientId ||
+        params.get('response_type') !== 'code' || params.get('redirect_uri') !== authCallback) return null;
+    const state = params.get('state');
+    if (!uuidPattern.test(state || '')) return null;
+    const signature = await crypto.subtle.sign('HMAC', await signingKey(), statePayload(state));
+    return authorization + '?' + new URLSearchParams({
+      client_key:tiktokKey, redirect_uri:tiktokCallback, response_type:'code', scope, state:state + '.' + base64url(signature),
+    });
+  }
+
+  function returnToWebsite(query) {
+    return new Response(null, {status:303, headers:{ ...headers, Location:websiteCallback + '?' + new URLSearchParams(query) }});
+  }
+
+  async function complete(params) {
+    if (!ready) return returnToWebsite({error:'closed'});
+    const proof = /^([0-9a-f-]{36})\.([A-Za-z0-9_-]{43})$/i.exec(params.get('state') || '');
+    if (!proof || !uuidPattern.test(proof[1])) return returnToWebsite({error:'expired'});
+    const [, state, encodedSignature] = proof;
+    try {
+      const signature = fromBase64url(encodedSignature);
+      if (base64url(signature) !== encodedSignature ||
+          !await crypto.subtle.verify('HMAC', await signingKey(), signature, statePayload(state))) {
+        return returnToWebsite({error:'expired'});
+      }
+      const error = params.get('error');
+      if (error) return returnToWebsite({error:error === 'access_denied' ? 'denied' : 'tiktok'});
+      const code = params.get('code');
+      if (!providerCodePattern.test(code || '')) return returnToWebsite({error:'tiktok'});
+
+      const response = await fetcher(authCallback + '?' + new URLSearchParams({state, code}), {
+        redirect:'manual', signal:AbortSignal.timeout(25000),
+      });
+      const location = response.headers.get('Location');
+      if (response.status !== 302 || !location) return returnToWebsite({error:'tiktok'});
+      const redirect = new URL(location);
+      const query = redirect.searchParams;
+      const fragment = new URLSearchParams(redirect.hash.slice(1));
+      if (expiredCodes.has(query.get('error_code') || fragment.get('error_code'))) {
+        return returnToWebsite({error:'expired'});
+      }
+      const returnedCode = query.get('code');
+      if (redirect.origin + redirect.pathname !== websiteCallback || query.has('error') || redirect.hash ||
+          !returnCodePattern.test(returnedCode || '')) return returnToWebsite({error:'tiktok'});
+      return returnToWebsite({code:returnedCode});
+    } catch {
+      return returnToWebsite({error:'tiktok'});
+    }
   }
 
   async function seal(claims) {
@@ -102,7 +177,7 @@ export function createTikTokProvider(config, fetcher = fetch, now = Date.now) {
   }
 
   async function verifiedClaims(code) {
-    const token = await tiktokForm('token', { grant_type:'authorization_code', code, redirect_uri:callback });
+    const token = await tiktokForm('token', { grant_type:'authorization_code', code, redirect_uri:tiktokCallback });
     if (!token.ok) return null;
     const tokens = await token.json();
     if (typeof tokens.access_token !== 'string' || !tokens.access_token) return null;
@@ -144,30 +219,21 @@ export function createTikTokProvider(config, fetcher = fetch, now = Date.now) {
     return lock.ok && (await lock.json()).allowed === true;
   }
 
-  return async (req) => {
-    if (!ready) return json({error:'temporarily_unavailable'}, 503);
+  async function handle(req) {
     const url = new URL(req.url);
     const action = url.pathname.split('/').at(-1);
+    if (action === 'callback' && req.method === 'GET') return await complete(url.searchParams);
+    if (action === 'authorize' && req.method === 'GET') return returnToWebsite({error:'expired'});
+    if (!ready) return json({error:'temporarily_unavailable'}, 503);
     try {
-      if (action === 'authorize' && req.method === 'GET') {
-        const state = url.searchParams.get('state');
-        if (url.searchParams.get('response_type') !== 'code' || url.searchParams.get('client_id') !== clientId ||
-            url.searchParams.get('redirect_uri') !== callback || !/^[A-Za-z0-9._~-]{16,2048}$/.test(state || '')) {
-          return json({error:'invalid_request'}, 400);
-        }
-        const destination = authorization + '?' + new URLSearchParams({
-          client_key:tiktokKey, redirect_uri:callback, response_type:'code', scope, state,
-        });
-        return new Response(null, {status:302, headers:{ ...headers, Location:destination }});
-      }
       if (action === 'token' && req.method === 'POST') {
         const form = await readForm(req);
         if (!form) return json({error:'invalid_request'}, 400);
         const [id, proposed] = clientCredentials(req, form);
         if (id !== clientId || proposed.length > 512 || !await sameSecret(clientSecret, proposed)) return json({error:'invalid_client'}, 401);
         const code = form.get('code');
-        if (form.get('grant_type') !== 'authorization_code' || form.get('redirect_uri') !== callback ||
-            !/^[^\s\u0000-\u001f]{5,1024}$/.test(code || '')) return json({error:'invalid_grant'}, 400);
+        if (form.get('grant_type') !== 'authorization_code' || form.get('redirect_uri') !== authCallback ||
+            !providerCodePattern.test(code || '')) return json({error:'invalid_grant'}, 400);
         const claims = await verifiedClaims(code);
         if (!claims) return json({error:'invalid_grant'}, 400);
         return json({access_token:await seal(claims), token_type:'Bearer', expires_in:receiptLifetime, scope});
@@ -182,5 +248,6 @@ export function createTikTokProvider(config, fetcher = fetch, now = Date.now) {
     } catch {
       return json({error:'temporarily_unavailable'}, 502);
     }
-  };
+  }
+  return { start, handle };
 }

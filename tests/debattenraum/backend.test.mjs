@@ -6,6 +6,10 @@ import { createTikTokProvider } from '../../ops/debattenraum/supabase/functions/
 const origin = 'https://wirkungsoekonomie.de';
 const db = 'https://db.example.invalid';
 const callback = db + '/auth/v1/callback';
+const bridge = db + '/functions/v1/debattenraum/oauth/';
+const websiteCallback = origin + '/debattenraum/auth/tiktok/callback/';
+const providerState = '00000000-0000-4000-8000-000000000075';
+const loginUrl = 'https://www.tiktok.com/v2/auth/authorize/';
 const actor = '00000000-0000-4000-8000-000000000001';
 const otherActor = '00000000-0000-4000-8000-000000000002';
 const id = 'a'.repeat(64);
@@ -16,7 +20,7 @@ const clientSecret = 'test-client-placeholder-'.repeat(2);
 const secret = 'test-proof-placeholder-'.repeat(2);
 const memberSettings = { origin, supabase:db, publishable:'test-public', serviceRole:'test-server',
   memberService:true, registration:true, provider:'custom:tiktok' };
-const bridgeSettings = { supabase:db, serviceRole:'test-server', clientId, clientSecret, secret,
+const bridgeSettings = { origin, supabase:db, provider:'custom:tiktok', serviceRole:'test-server', clientId, clientSecret, secret,
   tiktokKey:'fake-tiktok', tiktokSecret:'fixture-token-key', enabled:true };
 
 const json = (body,status=200) => Response.json(body,{status});
@@ -27,7 +31,10 @@ const send = (handler, body, requestOrigin=origin, session='test-session') => ha
 
 function memberFixture(overrides={}) {
   const changes = [];
-  const settings = { ...memberSettings, ...overrides };
+  const settings = { ...memberSettings, startTikTok: async (value) => {
+    changes.push(['oauth_start',value]);
+    return loginUrl;
+  }, ...overrides };
   let used = false;
   let provider = settings.provider;
   let preferredUsername = 'confirmed_account';
@@ -69,16 +76,11 @@ test('Registration and OAuth are closed by default, foreign origins and email lo
 });
 
 test('The direct login requests the exact TikTok provider and Supabase PKCE callback', async () => {
-  const {handler} = memberFixture();
+  const {handler,changes} = memberFixture();
   assert.equal((await send(handler,{op:'start_oauth',challenge:'invalid'},origin,null)).status,400);
   const result = await (await send(handler,{op:'start_oauth',challenge},origin,null)).json();
-  const url = new URL(result.destination);
-  assert.equal(url.origin,db);
-  assert.equal(url.pathname,'/auth/v1/authorize');
-  assert.equal(url.searchParams.get('provider'),'custom:tiktok');
-  assert.equal(url.searchParams.get('code_challenge'),challenge);
-  assert.equal(url.searchParams.get('code_challenge_method'),'s256');
-  assert.equal(url.searchParams.get('redirect_to'),origin+'/debattenraum/auth/tiktok/callback/');
+  assert.equal(result.destination,loginUrl);
+  assert.deepEqual(changes.find(([op])=>op==='oauth_start'),['oauth_start',challenge]);
 });
 
 test('The PKCE exchange uses only the verified identity and excludes provider tokens', async () => {
@@ -128,7 +130,22 @@ function bridgeFixture(overrides={}) {
   let revoked = true;
   let tokenSubject = 'fixture-open-id';
   let scope = 'user.info.basic';
-  const handler = createTikTokProvider({ ...bridgeSettings, ...overrides }, async (url,init) => {
+  let authorizeTarget = bridge + 'authorize?' + new URLSearchParams({
+    response_type:'code', client_id:clientId, redirect_uri:callback, state:providerState,
+  });
+  let returnTarget = websiteCallback + '?code=fixture-supabase-code';
+  const { start, handle:handler } = createTikTokProvider({ ...bridgeSettings, ...overrides }, async (url,init) => {
+    const target = new URL(url);
+    if (target.origin === db && target.pathname === '/auth/v1/authorize') {
+      events.push(['authorize',Object.fromEntries(target.searchParams)]);
+      assert.equal(init.redirect,'manual');
+      return Response.redirect(authorizeTarget);
+    }
+    if (target.origin === db && target.pathname === '/auth/v1/callback') {
+      events.push(['callback',Object.fromEntries(target.searchParams)]);
+      assert.equal(init.redirect,'manual');
+      return Response.redirect(returnTarget);
+    }
     if (url.endsWith('/token/')) {
       events.push(['token',Object.fromEntries(init.body)]);
       return json({access_token:'provider-only-access',refresh_token:'provider-only-refresh',open_id:tokenSubject,scope});
@@ -157,24 +174,56 @@ function bridgeFixture(overrides={}) {
     }));
   };
   const userinfo = receipt => handler(new Request(db+'/functions/v1/debattenraum/oauth/userinfo',{headers:{Authorization:'Bearer '+receipt}}));
-  return {handler,exchange,userinfo,events,advance:ms=>{time+=ms;},failRevoke:()=>{revoked=false;},useSubject:next=>{tokenSubject=next;},useScope:next=>{scope=next;}};
+  const finish = params => handler(new Request(bridge+'callback?'+new URLSearchParams(params)));
+  return {handler,start,finish,exchange,userinfo,events,advance:ms=>{time+=ms;},failRevoke:()=>{revoked=false;},
+    useSubject:next=>{tokenSubject=next;},useScope:next=>{scope=next;},
+    useAuthorizeTarget:next=>{authorizeTarget=next;},useReturnTarget:next=>{returnTarget=next;}};
+
 }
 
-test('The bridge translates the authorize request without changing Supabase state or the callback', async () => {
-  const {handler} = bridgeFixture();
-  const state='supabase.test-state.123456';
-  const url = new URL(db+'/functions/v1/debattenraum/oauth/authorize');
-  url.search = new URLSearchParams({response_type:'code',client_id:clientId,redirect_uri:callback,state});
-  const result = await handler(new Request(url));
-  assert.equal(result.status,302);
-  const redirect = new URL(result.headers.get('Location'));
-  assert.equal(redirect.origin,'https://www.tiktok.com');
-  assert.equal(redirect.searchParams.get('client_key'),'fake-tiktok');
-  assert.equal(redirect.searchParams.get('scope'),'user.info.basic');
-  assert.equal(redirect.searchParams.get('redirect_uri'),callback);
-  assert.equal(redirect.searchParams.get('state'),state);
-  url.searchParams.set('redirect_uri','https://foreign.invalid/callback');
-  assert.equal((await handler(new Request(url))).status,400);
+test('Only an Auth state for this TikTok login is signed and the return stays bound to the Debattenraum', async () => {
+  const f = bridgeFixture();
+  const destination = new URL(await f.start(challenge));
+  assert.equal(destination.origin + destination.pathname,loginUrl);
+  assert.equal(destination.searchParams.get('client_key'),'fake-tiktok');
+  assert.equal(destination.searchParams.get('scope'),'user.info.basic');
+  assert.equal(destination.searchParams.get('redirect_uri'),bridge+'callback');
+  assert.deepEqual(f.events[0],['authorize',{provider:'custom:tiktok',redirect_to:websiteCallback,
+    code_challenge:challenge,code_challenge_method:'s256'}]);
+  const state = destination.searchParams.get('state');
+  assert.equal(state.split('.')[0],providerState);
+  const user = await f.finish({state,code:'fixture-tiktok-code',redirect_to:'https://foreign.invalid/'});
+  assert.equal(user.status,303);
+  assert.equal(user.headers.get('Location'),websiteCallback+'?code=fixture-supabase-code');
+  assert.deepEqual(f.events[1],['callback',{state:providerState,code:'fixture-tiktok-code'}]);
+
+  const invalid = await f.finish({state:providerState,code:'fixture-tiktok-code'});
+  assert.equal(invalid.headers.get('Location'),websiteCallback+'?error=expired');
+  const rawAuthorize = await f.handler(new Request(bridge+'authorize?state='+providerState));
+  assert.equal(rawAuthorize.headers.get('Location'),websiteCallback+'?error=expired');
+  const tampered = state.replace(providerState,actor);
+  assert.equal((await f.finish({state:tampered,code:'fixture-tiktok-code'})).headers.get('Location'),websiteCallback+'?error=expired');
+  assert.equal(f.events.length,2);
+
+  f.useAuthorizeTarget('https://foreign.invalid/authorize?state='+providerState);
+  assert.equal(await f.start(challenge),null);
+});
+
+test('The callback contains expired state, refusal and an unexpected destination inside the Debattenraum', async () => {
+  const f = bridgeFixture();
+  const state = new URL(await f.start(challenge)).searchParams.get('state');
+  const code = 'fixture-tiktok-code';
+  assert.equal((await f.finish({state,error:'access_denied'})).headers.get('Location'),websiteCallback+'?error=denied');
+  assert.equal(f.events.length,1);
+  f.useReturnTarget('https://akademie.wirkungsoekonomie.de/#error=invalid_request&error_code=bad_oauth_state');
+  const expired = await f.finish({state,code});
+  assert.equal(expired.headers.get('Location'),websiteCallback+'?error=expired');
+  f.useReturnTarget('https://akademie.wirkungsoekonomie.de/?code=fixture-supabase-code');
+  assert.equal((await f.finish({state,code})).headers.get('Location'),websiteCallback+'?error=tiktok');
+  f.useReturnTarget(websiteCallback+'?code=fixture-supabase-code#access_token=invalid');
+  assert.equal((await f.finish({state,code})).headers.get('Location'),websiteCallback+'?error=tiktok');
+  const disabled = bridgeFixture({enabled:false});
+  assert.equal((await disabled.finish({state,code})).headers.get('Location'),websiteCallback+'?error=closed');
 });
 
 test('The bridge exchanges credentials server-side, revokes the TikTok token and emits single-use userinfo without email', async () => {
@@ -185,6 +234,7 @@ test('The bridge exchanges credentials server-side, revokes the TikTok token and
   assert.deepEqual(f.events.find(([op])=>op==='revoke'),['revoke','provider-only-access']);
   const request = f.events.find(([op])=>op==='token')[1];
   assert.equal(request.client_key,'fake-tiktok');
+  assert.equal(request.redirect_uri,bridge+'callback');
   assert.ok(!('client_id' in request));
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   const finalCharacter = alphabet.indexOf(result.access_token.at(-1));

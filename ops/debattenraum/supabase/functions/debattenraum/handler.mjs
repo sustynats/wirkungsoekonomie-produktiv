@@ -43,11 +43,10 @@ async function parseRequest(req) {
 }
 
 export function createDebateHandler(config, fetcher = fetch) {
-  const { origin, supabase, publishable, serviceRole, memberService = false, registration = false, provider = '' } = config;
+  const { origin, supabase, publishable, serviceRole, memberService = false, registration = false, provider = '', startTikTok } = config;
   const sandbox = memberService && !registration && provider === 'custom:tiktok-sandbox';
   const available = memberService && registration && provider === 'custom:tiktok';
   const oauth = available || sandbox;
-  const redirect = origin + '/debattenraum/auth/tiktok/callback/';
 
   function remote(url, init) {
     return fetcher(url, { ...init, redirect: 'error', signal: AbortSignal.timeout(10_000) });
@@ -120,8 +119,9 @@ export function createDebateHandler(config, fetcher = fetch) {
       if (!oauth) reject(503, 'closed');
       if (!/^[A-Za-z0-9_-]{43}$/.test(body.challenge || '')) reject(400, 'invalid');
       await rate('auth:authorize', 240, 900);
-      const query = new URLSearchParams({ provider, redirect_to:redirect, code_challenge:body.challenge, code_challenge_method:'s256' });
-      return { destination:supabase + '/auth/v1/authorize?' + query };
+      const destination = await startTikTok(body.challenge);
+      if (!destination) reject(502, 'tiktok');
+      return { destination };
     }
     if (op === 'exchange') {
       if (!oauth) reject(503, 'closed');
