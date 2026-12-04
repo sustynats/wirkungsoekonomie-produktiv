@@ -31,6 +31,13 @@ const endpoint = sandbox ? config.sandboxEndpoint : config.endpoint;
 const scope = sandbox ? 'debattenraum.sandbox.' : 'debattenraum.';
 const sessionKey = scope + 'session';
 const returnKey = scope + 'status';
+
+if (location.pathname === participationPath) {
+  window.addEventListener('hashchange', () => {
+    if ((location.hash === sandboxFragment) !== sandbox) location.reload();
+  });
+}
+
 const label = (handle) => '@' + handle;
 const profileUrl = (handle) => 'https://www.tiktok.com/' + label(handle);
 function rememberVerifier(verifier) {
@@ -98,10 +105,18 @@ function bind(el, event, status, run) {
     e.preventDefault();
     const submitter = event === 'submit' ? e.submitter : el;
     if (submitter?.disabled) return;
-    if (submitter) submitter.disabled = true;
+    if (submitter) {
+      submitter.disabled = true;
+      submitter.setAttribute('aria-busy', 'true');
+    }
     try { await run(e); }
     catch (error) { status.textContent = message(error); }
-    finally { if (submitter) submitter.disabled = false; }
+    finally {
+      if (submitter) {
+        submitter.removeAttribute('aria-busy');
+        submitter.disabled = false;
+      }
+    }
   });
 }
 
@@ -319,7 +334,8 @@ async function completeTikTok(callback) {
   const query = readLink();
   const verifier = takeVerifier();
   const retry = participationPath + (sandbox ? sandboxFragment : '');
-  select('[data-oauth-retry]').href = retry;
+  const retryLink = select('[data-oauth-retry]');
+  if (retryLink) retryLink.href = retry;
   if (!endpoint) {
     callback.textContent = messages.closed;
     return;
