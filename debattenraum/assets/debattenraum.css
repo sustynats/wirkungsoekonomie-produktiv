@@ -131,3 +131,13 @@
   .debattenraum h2{font-size:18pt}
 }
 .debattenraum video{display:block;width:min(100%,22.5rem);height:auto;max-height:70vh;background:var(--petrol);border-radius:.5rem}
+
+/* ── Die drei Igel · Badges auf den drei Brandmauern ─────────────────── */
+.debattenraum .wall{position:relative;box-shadow:0 1px 2px rgba(20,59,67,.05);transition:box-shadow .18s ease}
+.debattenraum .wall:hover{box-shadow:0 10px 24px -15px rgba(20,59,67,.38)}
+.debattenraum .wall::before{content:"";display:block;width:clamp(4.4rem,8.5vw,5.6rem);aspect-ratio:1;margin:0 0 1rem;border-radius:50%;background:#fff 50%/cover no-repeat;box-shadow:0 2px 7px rgba(20,59,67,.14)}
+.debattenraum .wall-0::before{background-image:url("/debattenraum/assets/igel-buehne.webp")}
+.debattenraum .wall-1::before{background-image:url("/debattenraum/assets/igel-agenda.webp")}
+.debattenraum .wall-2::before{background-image:url("/debattenraum/assets/igel-verstaerkung.webp")}
+@media(prefers-reduced-motion:reduce){.debattenraum .wall{transition:none}}
+@media print{.debattenraum .wall{box-shadow:none}.debattenraum .wall::before{width:3rem;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}

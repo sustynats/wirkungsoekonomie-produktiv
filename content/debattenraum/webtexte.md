@@ -36,22 +36,24 @@ Wenn du selbst jemanden angegriffen hast, kannst du sagen „Das war gerade pers
 Das gilt für Gäste, Moderation und Chat. Wer angegriffen wird, darf das Gespräch beenden.
 
 ## Die drei Brandmauern
-### 1 · Bühne
-**Wen hole ich ins Live?**
+Denk an die drei Igel! Drei Fragen, die du dir vor, während und nach jedem Live stellen kannst.
+
+### 1 · Wen?
+**Wen hole ich hoch?**
 
 Sag vor der Einladung, worum es geht, wer welche Rolle hat und wie lange alle reden können. Nenne politische Funktionen, wenn sie für das Thema wichtig sind. Wer immer wieder unterbricht, beleidigt oder Absprachen ignoriert, muss beim nächsten Mal nicht wieder eingeladen werden. Über öffentliche Aussagen kannst du auch berichten, ohne die Person ins Live zu holen.
 
 Wer eingeladen ist, erreicht das Publikum des Lives. Was die Zuschauerinnen und Zuschauer daraus mitnehmen, hängt vom Gespräch ab.
 
-### 2 · Agenda
-**Wie bleiben wir beim Thema?**
+### 2 · Worüber?
+**Worüber reden wir?**
 
 Lass Einwände zu, die zur Frage passen. Wenn jemand ein anderes Thema aufmacht, kannst du es dir für später notieren. Bei einem Wohnungs-Live könntest du sagen „Dazu können wir ein eigenes Live machen. Heute geht es um Wohnen.“
 
 Worüber Medien häufig berichten, kann dem Publikum wichtiger erscheinen. In der Forschung heißt das Agenda-Setting. [S5]
 
-### 3 · Verstärkung
-**Was wiederholen wir?**
+### 3 · Was bleibt?
+**Was bleibt hängen?**
 
 Frag zuerst, ob es um eine Meinung oder um eine Behauptung geht, die sich prüfen lässt. Bitte um die Quelle. Bei einer falschen Zahl nenne den richtigen Wert und erkläre kurz, woher du ihn hast. Wenn du es gerade nicht weißt, sag das und prüfe es später.
 
