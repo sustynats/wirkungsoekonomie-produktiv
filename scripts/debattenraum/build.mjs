@@ -118,8 +118,8 @@ page('', 'Bündnis für demokratische Debattenräume', description,
 );
 
 const charterList = charter.trim().split('\n').slice(2).map((item) => '<li>' + escape(item.replace(/^\d+\. /, '')) + '</li>').join('');
-const memberUI = `<div data-membership data-charter-hash="${charterHash}">
-  <p data-member-status role="status">Die bestätigte Teilnahme ist noch nicht verfügbar. Charta, Kompass und Materialien kannst du bereits frei nutzen.</p>
+const memberUI = `<div id="tiktok-test" data-membership data-charter-hash="${charterHash}">
+  <p data-member-status role="status">Die bestätigte Teilnahme ist noch nicht verfügbar. Der öffentliche Beitritt startet nach der App-Freigabe durch TikTok.</p>
   <div data-login><p>Du bestätigst dein Creator-Konto direkt bei TikTok. Lies vorher den <a href="/debattenraum/datenschutz/">Datenschutzhinweis</a>.</p><button type="button" class="button primary" data-tiktok disabled>Mit TikTok bestätigen</button></div>
   <div data-account hidden>
     <p data-verification></p>
@@ -205,7 +205,7 @@ page('nutzungsbedingungen/', 'Nutzungsbedingungen für den Debattenraum', 'Bedin
   intro('Regeln für die Nutzung', 'Für die Website des Bündnisses für demokratische Debattenräume. Die bestätigte Teilnahme ist noch geschlossen.') + informationSections('nutzungsbedingungen.json'));
 
 page('auth/tiktok/callback/', 'TikTok-Bestätigung | Debattenräume', 'Rückkehr zur Kontobestätigung.',
-  intro('Kontobestätigung', 'Du wirst zurück zur Teilnahme geführt.') + '<div class="wrap"><p data-oauth-status role="status">Die Bestätigung wird geprüft.</p><p><a href="' + base + 'mitmachen/">Zur Teilnahme</a></p></div>', false);
+  intro('Kontobestätigung', 'Hier wird deine Rückkehr von TikTok verarbeitet.') + '<div class="wrap"><p data-oauth-status role="status">Wenn du hier stehen bleibst, kehre zur Teilnahme zurück und starte die TikTok-Bestätigung erneut.</p><p><a data-oauth-retry href="' + base + 'mitmachen/">Zur Teilnahme</a></p></div>', false);
 
 page('verwaltung/', 'Moderation | Debattenräume', 'Geschützter Arbeitsbereich für die Moderation.',
   intro('Moderation', 'Anträge, Profilfreigaben und Beschwerden bearbeiten.') + '<section class="section"><div class="wrap" data-admin><p data-admin-status role="status">Melde dich für den geschützten Arbeitsbereich über die Teilnahme an.</p><a href="' + base + 'mitmachen/">Zur Anmeldung</a><div data-admin-output></div></div></section>', false);

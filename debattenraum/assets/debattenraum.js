@@ -1,9 +1,10 @@
-import { endpoint } from './konfiguration.js';
+import * as config from './konfiguration.js';
 
 const base = '/debattenraum/';
-const sessionKey = 'debattenraum.session';
+const participationPath = base + 'mitmachen/';
+const callbackPath = base + 'auth/tiktok/callback/';
+const sandboxFragment = '#tiktok-test';
 const pkceKey = 'debattenraum.pkce';
-const returnKey = 'debattenraum.status';
 const handlePattern = /^[a-z0-9_][a-z0-9_.]{0,24}$/;
 const messages = {
   unavailable: 'Der Dienst ist gerade nicht erreichbar.',
@@ -23,10 +24,17 @@ const select = (query, parent = document) => parent.querySelector(query);
 const show = (element, visible) => { if (element) element.hidden = !visible; };
 const value = (key) => { try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; } };
 const store = (key, data) => data === null ? sessionStorage.removeItem(key) : sessionStorage.setItem(key, JSON.stringify(data));
+const sandbox = location.pathname === callbackPath
+  ? value(pkceKey)?.sandbox === true
+  : location.pathname === participationPath && location.hash === sandboxFragment;
+const endpoint = sandbox ? config.sandboxEndpoint : config.endpoint;
+const scope = sandbox ? 'debattenraum.sandbox.' : 'debattenraum.';
+const sessionKey = scope + 'session';
+const returnKey = scope + 'status';
 const label = (handle) => '@' + handle;
 const profileUrl = (handle) => 'https://www.tiktok.com/' + label(handle);
 function rememberVerifier(verifier) {
-  store(pkceKey, { verifier, expiry: Date.now() + 15 * 60 * 1000 });
+  store(pkceKey, { verifier, sandbox, expiry: Date.now() + 15 * 60 * 1000 });
 }
 function takeVerifier() {
   const saved = value(pkceKey);
@@ -38,11 +46,9 @@ let session = value(sessionKey);
 
 function readLink() {
   const params = new URLSearchParams(location.search);
-  if (location.pathname === base + 'auth/tiktok/callback/') {
-    const fragment = new URLSearchParams(location.hash.slice(1));
-    if (fragment.has('error')) params.set('error', fragment.get('error'));
-    if (location.search || location.hash) history.replaceState(null, '', location.pathname);
-  }
+  const fragment = new URLSearchParams(location.hash.slice(1));
+  if (fragment.has('error')) params.set('error', fragment.get('error'));
+  if (location.search || location.hash) history.replaceState(null, '', location.pathname);
   return params;
 }
 
@@ -52,6 +58,7 @@ async function api(op, body = {}, access = null) {
     headers: { 'Content-Type': 'application/json', ...(access ? { Authorization: 'Bearer ' + access } : {}) },
     body: JSON.stringify({ op, ...body }),
     cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
+    signal: AbortSignal.timeout(20000),
   });
   const result = await res.json();
   if (!res.ok) throw new Error(result.error);
@@ -308,8 +315,30 @@ function adminUI(root) {
   return { render, status };
 }
 
-async function start() {
+async function completeTikTok(callback) {
   const query = readLink();
+  const verifier = takeVerifier();
+  const retry = participationPath + (sandbox ? sandboxFragment : '');
+  select('[data-oauth-retry]').href = retry;
+  if (!endpoint) {
+    callback.textContent = messages.closed;
+    return;
+  }
+  try {
+    if (query.has('error')) throw new Error('denied');
+    if (!verifier || !query.has('code')) throw new Error('session');
+    callback.textContent = 'Die Bestätigung wird geprüft.';
+    updateSession(await api('exchange', { code: query.get('code'), verifier }));
+    store(returnKey, 'Dein Creator-Konto wurde bestätigt.');
+  } catch (error) {
+    store(returnKey, message(error));
+  }
+  location.replace(retry);
+}
+
+async function start() {
+  const callback = select('[data-oauth-status]');
+  if (callback) return await completeTikTok(callback);
   const copy = select('[data-copy]');
   if (copy && navigator.clipboard) {
     show(copy, true);
@@ -326,19 +355,6 @@ async function start() {
   print?.addEventListener('click', () => window.print());
   if (!endpoint) return;
 
-  const callback = select('[data-oauth-status]');
-  if (callback) {
-    try {
-      const verifier = takeVerifier();
-      if (query.has('error')) throw new Error('denied');
-      if (!verifier || !query.has('code')) throw new Error('session');
-      updateSession(await api('exchange', { code: query.get('code'), verifier }));
-      store(returnKey, 'Dein Creator-Konto wurde bestätigt.');
-    } catch (error) { store(returnKey, message(error)); }
-    location.replace(base + 'mitmachen/');
-    return;
-  }
-
   const root = select('[data-membership]');
   const authMessage = value(returnKey);
   store(returnKey, null);
@@ -348,7 +364,10 @@ async function start() {
   const directories = document.querySelectorAll('[data-directory]');
   if (!root && !admin && !report && !directories.length) return;
   const flags = await api('status');
-  if (!flags.membership) return;
+  if (!flags.membership || flags.sandbox !== sandbox || (sandbox && flags.available)) {
+    if (sandbox) select('[data-member-status]').textContent = 'Der TikTok-Testzugang ist derzeit geschlossen.';
+    return;
+  }
   for (const list of directories) {
     directory(list).catch(() => {
       select('[data-directory-status]', list).textContent = 'Die Teilnehmerliste ist gerade nicht erreichbar.';
@@ -356,8 +375,12 @@ async function start() {
   }
   if (root) {
     const membership = memberUI(root, flags);
-    await membership.render().catch((error) => { membership.status.textContent = message(error); });
-    if (authMessage) membership.status.textContent = authMessage;
+    try {
+      await membership.render();
+      if (authMessage) membership.status.textContent = authMessage;
+    } catch (error) {
+      membership.status.textContent = message(error);
+    }
   }
   if (admin && session && !flags.sandbox) {
     const controls = adminUI(admin);
