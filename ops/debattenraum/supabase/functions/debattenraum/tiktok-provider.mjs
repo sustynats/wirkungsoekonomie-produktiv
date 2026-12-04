@@ -83,7 +83,10 @@ export function createTikTokProvider(config, fetcher = fetch, now = Date.now) {
 
   async function open(receipt) {
     try {
-      const [iv, encrypted] = receipt.split('.').map(fromBase64url);
+      const [encodedIv, encodedData] = receipt.split('.');
+      const iv = fromBase64url(encodedIv);
+      const encrypted = fromBase64url(encodedData);
+      if (base64url(iv) !== encodedIv || base64url(encrypted) !== encodedData) return null;
       const data = await crypto.subtle.decrypt({name:'AES-GCM',iv}, await encryptionKey(), encrypted);
       const { claims, expires } = JSON.parse(decoder.decode(data));
       if (Number.isSafeInteger(expires) && expires > Math.floor(now()/1000) && /^[a-f0-9]{64}$/.test(claims?.sub)) return claims;

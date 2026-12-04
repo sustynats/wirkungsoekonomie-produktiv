@@ -186,6 +186,12 @@ test('The bridge exchanges credentials server-side, revokes the TikTok token and
   const request = f.events.find(([op])=>op==='token')[1];
   assert.equal(request.client_key,'fake-tiktok');
   assert.ok(!('client_id' in request));
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  const finalCharacter = alphabet.indexOf(result.access_token.at(-1));
+  assert.equal(finalCharacter % 4, 0);
+  const alternative = result.access_token.slice(0, -1) + alphabet[finalCharacter + 1];
+  assert.deepEqual(Buffer.from(alternative.split('.')[1], 'base64url'), Buffer.from(result.access_token.split('.')[1], 'base64url'));
+  assert.equal((await f.userinfo(alternative)).status,401);
   const user = await (await f.userinfo(result.access_token)).json();
   assert.deepEqual(Object.keys(user),['sub']);
   assert.match(user.sub,/^[a-f0-9]{64}$/);
