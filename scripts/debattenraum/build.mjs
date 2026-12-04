@@ -120,10 +120,9 @@ page('', 'Bündnis für demokratische Debattenräume', description,
 const charterList = charter.trim().split('\n').slice(2).map((item) => '<li>' + escape(item.replace(/^\d+\. /, '')) + '</li>').join('');
 const memberUI = `<div data-membership data-charter-hash="${charterHash}">
   <p data-member-status role="status">Die bestätigte Teilnahme ist noch nicht verfügbar. Charta, Kompass und Materialien kannst du bereits frei nutzen.</p>
-  <div data-login hidden><form data-action="login"><label>E-Mail-Adresse <input type="email" name="email" maxlength="254" autocomplete="email" required></label><p>Wir senden einen Anmeldelink. Beim ersten Anmelden wird ein Zugang im bestehenden Supabase-Login angelegt. Lies vorher den <a href="/debattenraum/datenschutz/">Datenschutzhinweis</a>.</p><button class="button primary">Anmeldelink senden</button></form></div>
+  <div data-login><p>Du bestätigst dein Creator-Konto direkt bei TikTok. Lies vorher den <a href="/debattenraum/datenschutz/">Datenschutzhinweis</a>.</p><button type="button" class="button primary" data-tiktok disabled>Mit TikTok bestätigen</button></div>
   <div data-account hidden>
-    <p data-verification></p><div class="actions"><button type="button" class="button primary" data-tiktok hidden>Mit TikTok bestätigen</button></div>
-    <form data-action="manual" hidden><label>TikTok-Handle <input name="handle" required maxlength="25"></label><button class="button secondary">Profilcode anfordern</button><p data-proof></p><button type="button" data-proof-submit hidden class="button secondary">Code steht im Profil · Prüfung anfragen</button></form>
+    <p data-verification></p>
     <form data-action="join" hidden>
       <label class="choice"><input type="checkbox" name="adult" required> Ich bin mindestens 18 Jahre alt.</label>
       <label class="choice"><input type="checkbox" name="charter" required> Ich stimme der Charta v1.0 freiwillig zu und willige ausdrücklich in die im Datenschutzhinweis beschriebene Verarbeitung für meine Mitgliedschaft ein.</label>

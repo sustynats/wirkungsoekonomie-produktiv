@@ -29,12 +29,11 @@
     "title": "So ist die Teilnahme vorgesehen",
     "paragraphs": [
       "Die bestätigte Teilnahme ist geschlossen. Der folgende Ablauf beschreibt die vorbereitete Funktion. Vor der Freischaltung veröffentlichen wir die Angaben zu den tatsächlich eingesetzten Diensten, Speicherorten, Übermittlungen, Rechtsgrundlagen und Löschfristen.",
-      "Für den Zugang erhältst du über Supabase Auth einen Anmeldelink per E-Mail. Die E-Mail-Adresse dient der Anmeldung und Verwaltung des Zugangs. Der Debattenraum verwendet für die Zuordnung eine interne Konto-ID. Für den Anmeldelink und die Sitzung hält dein Browser technische Daten vor. Für den Spam-Schutz beim Versand des Links ist Cloudflare Turnstile vorgesehen.",
+      "Die Teilnahme setzt die direkte Bestätigung des Creator-Kontos bei TikTok voraus. Der Debattenraum erhebt für die Teilnahme keine E-Mail-Adresse. Supabase Auth legt für die Verwaltung des Zugangs eine interne Konto-ID an. Dein Browser hält die technischen Daten für die Anmeldung und die Sitzung vor.",
       "Für die freiwillige Mitgliedschaft werden die Bestätigung der Volljährigkeit, die Version der Charta, der Zeitpunkt deiner Zustimmung und gegebenenfalls ein Widerruf erfasst. Eine Mitgliedschaft in einer Debatteninitiative kann Rückschlüsse auf politische Ansichten ermöglichen. Eine ausdrückliche informierte Einwilligung ist für die Teilnahme vorgesehen. Parteipräferenzen oder politische Profile werden dafür weder abgefragt noch erstellt."
     ],
     "links": [
-      ["Datenschutzinformationen von Supabase", "https://supabase.com/privacy"],
-      ["Datenschutzinformationen zu Cloudflare Turnstile", "https://www.cloudflare.com/turnstile-privacy-policy/"]
+      ["Datenschutzinformationen von Supabase", "https://supabase.com/privacy"]
     ]
   },
   {
@@ -42,9 +41,8 @@
     "title": "Was bei der TikTok-Kontobestätigung vorgesehen ist",
     "variant": "tint",
     "paragraphs": [
-      "Wenn du dich nach der Freischaltung für TikTok Login Kit entscheidest, öffnet sich die Freigabe bei TikTok. TikTok verarbeitet die dortige Anmeldung und Freigabe nach seiner eigenen Datenschutzerklärung. Beim Besuch des Debattenraums werden keine TikTok-Anmeldedaten abgefragt.",
-      "Für die Bestätigung verwenden wir die app-spezifische TikTok-Konto-ID als pseudonymisierten Wert. Bei gesondert zugelassenem Profilzugriff können zusätzlich der bestätigte @Name und der Anzeigename übernommen werden. Die erhaltenen TikTok-Zugriffstokens sind für die einmalige Abfrage auf dem Server vorgesehen und werden anschließend widerrufen. Wir beantragen keinen Zugriff auf Kontakte, Nachrichten, Videos oder das Posten auf deinem Konto.",
-      "Falls die manuelle Bestätigung freigegeben wird, kannst du alternativ einen befristeten Profilcode freiwillig in deinem öffentlichen TikTok-Profil anzeigen. Nach Prüfung oder Ablauf kannst du den Code wieder entfernen."
+      "Wenn du nach der Freischaltung auf „Mit TikTok bestätigen“ klickst, öffnet sich die Freigabe bei TikTok. TikTok verarbeitet Anmeldung und Freigabe nach seiner eigenen Datenschutzerklärung. Beim Besuch des Debattenraums werden keine TikTok-Anmeldedaten abgefragt.",
+      "Für die Bestätigung verwenden wir die app-spezifische TikTok-Konto-ID als pseudonymisierten Wert. Bei gesondert zugelassenem Profilzugriff können zusätzlich der bestätigte @Name und der Anzeigename übernommen werden. Die TikTok-Zugriffstokens dienen einer einmaligen Abfrage auf dem Server und werden anschließend widerrufen. Wir beantragen keinen Zugriff auf Kontakte, Nachrichten, Videos oder das Posten auf deinem Konto."
     ],
     "links": [
       ["TikTok-Datenschutzrichtlinie für den EWR", "https://www.tiktok.com/legal/page/eea/privacy-policy/de"]

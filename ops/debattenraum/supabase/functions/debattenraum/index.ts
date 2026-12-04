@@ -1,25 +1,35 @@
 import { createDebateHandler } from './handler.mjs';
+import { createTikTokProvider } from './tiktok-provider.mjs';
 
 const env = (key: string) => Deno.env.get(key)?.trim() ?? '';
-const flag = (key: string) => env(key) === 'true';
-Deno.serve(createDebateHandler({
+const mode = env('DEBATE_DIRECT_PROVIDER');
+const sandbox = mode === 'custom:tiktok-sandbox';
+const registration = env('DEBATE_REGISTRATION_ENABLED') === 'true';
+const memberService = env('DEBATE_MEMBER_SERVICE_ENABLED') === 'true';
+const supabase = env('SUPABASE_URL');
+const serviceRole = env('SUPABASE_SERVICE_ROLE_KEY');
+const members = createDebateHandler({
   origin: env('DEBATE_WEB_ORIGIN') || 'https://wirkungsoekonomie.de',
-  supabase: env('SUPABASE_URL'),
+  supabase,
   publishable: env('DEBATE_SUPABASE_PUBLISHABLE_KEY') || env('SUPABASE_ANON_KEY'),
-  serviceRole: env('SUPABASE_SERVICE_ROLE_KEY'),
+  serviceRole,
+  provider: mode,
+  memberService,
+  registration,
+});
+const tiktok = createTikTokProvider({
+  supabase,
+  serviceRole,
+  clientId: env('DEBATE_OAUTH_CLIENT_ID'),
+  clientSecret: env('DEBATE_OAUTH_CLIENT_SECRET'),
+  tiktokKey: env(sandbox ? 'TIKTOK_SANDBOX_CLIENT_KEY' : 'TIKTOK_CLIENT_KEY'),
+  tiktokSecret: env(sandbox ? 'TIKTOK_SANDBOX_CLIENT_SECRET' : 'TIKTOK_CLIENT_SECRET'),
   secret: env('DEBATE_HMAC_KEY'),
-  captcha: env('DEBATE_TURNSTILE_SITE_KEY'),
-  captchaSecret: env('DEBATE_TURNSTILE_SECRET'),
-  existingAuthCaptcha: flag('DEBATE_USE_EXISTING_AUTH_CAPTCHA'),
-  clientKey: env('TIKTOK_CLIENT_KEY'),
-  clientSecret: env('TIKTOK_CLIENT_SECRET'),
-  sandboxActor: env('DEBATE_SANDBOX_USER_ID').toLowerCase(),
-  sandboxEmail: env('DEBATE_SANDBOX_EMAIL').toLowerCase(),
-  sandboxClientKey: env('TIKTOK_SANDBOX_CLIENT_KEY'),
-  sandboxClientSecret: env('TIKTOK_SANDBOX_CLIENT_SECRET'),
-  memberService: flag('DEBATE_MEMBER_SERVICE_ENABLED'),
-  registration: flag('DEBATE_REGISTRATION_ENABLED'),
-  oauth: flag('DEBATE_TIKTOK_OAUTH_ENABLED'),
-  profileScope: flag('DEBATE_TIKTOK_PROFILE_SCOPE'),
-  manual: flag('DEBATE_MANUAL_VERIFICATION_ENABLED'),
-}));
+  enabled: memberService && (sandbox ? !registration : mode === 'custom:tiktok' && registration),
+  profileScope: !sandbox && env('DEBATE_TIKTOK_PROFILE_SCOPE') === 'true',
+});
+
+Deno.serve((request) => {
+  const path = new URL(request.url).pathname;
+  return /\/oauth\/(authorize|token|userinfo)$/.test(path) ? tiktok(request) : members(request);
+});

@@ -32,6 +32,8 @@ test('Public routes, search metadata, share image and staging visibility', () =>
   }
   assert.match(read('debattenraum/assets/konfiguration.js'), /export const endpoint = '';/);
   assert.match(readPage('mitmachen/'), /Die bestätigte Teilnahme ist noch nicht verfügbar/);
+  assert.match(readPage('mitmachen/'), /data-tiktok disabled>Mit TikTok bestätigen/);
+  assert.doesNotMatch(readPage('mitmachen/'), /type="email"|Anmeldelink|Profilcode anfordern/);
   assert.ok(!readPage('mitmachen/').includes('name="public" checked'));
   const homepage = readPage();
   assert.match(homepage, /<title>Bündnis für demokratische Debattenräume<\/title>/);
