@@ -159,7 +159,9 @@ async function startTikTok() {
   const challenge = btoa(String.fromCharCode(...hash)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
   const { destination } = await api('start_oauth', { challenge });
   const url = new URL(destination);
-  if (url.origin !== new URL(endpoint, location.href).origin || url.pathname !== '/auth/v1/authorize') throw new Error('invalid');
+  const tiktok = url.origin === 'https://www.tiktok.com' && url.pathname === '/v2/auth/authorize/';
+  const priorStart = url.origin === new URL(endpoint, location.href).origin && url.pathname === '/auth/v1/authorize';
+  if (!tiktok && !priorStart) throw new Error('invalid');
   rememberVerifier(verifier);
   location.assign(url.href);
 }
@@ -341,7 +343,10 @@ async function completeTikTok(callback) {
     return;
   }
   try {
-    if (query.has('error')) throw new Error('denied');
+    const error = query.get('error');
+    if (error === 'expired') throw new Error('session');
+    if (error === 'closed' || error === 'tiktok') throw new Error(error);
+    if (error) throw new Error('denied');
     if (!verifier || !query.has('code')) throw new Error('session');
     callback.textContent = 'Die Bestätigung wird geprüft.';
     updateSession(await api('exchange', { code: query.get('code'), verifier }));
