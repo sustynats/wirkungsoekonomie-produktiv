@@ -31,7 +31,8 @@ test('Public routes, search metadata, share image and staging visibility', () =>
     assert.ok(!sitemap.includes(origin + '/debattenraum/' + route));
   }
   assert.match(read('debattenraum/assets/konfiguration.js'), /export const endpoint = '';/);
-  assert.match(readPage('mitmachen/'), /Die bestätigte Teilnahme ist noch nicht verfügbar/);
+  assert.match(readPage('mitmachen/'), /Der öffentliche Beitritt öffnet, sobald TikTok die Anmeldung freigegeben hat\./);
+  assert.match(readPage('mitmachen/'), /data-login hidden/);
   assert.match(readPage('mitmachen/'), /data-tiktok disabled>Mit TikTok bestätigen/);
   assert.match(readPage('mitmachen/'), /id="tiktok-test" data-membership/);
   const callback = readPage('auth/tiktok/callback/');

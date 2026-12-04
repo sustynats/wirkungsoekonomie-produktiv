@@ -24,9 +24,10 @@ const select = (query, parent = document) => parent.querySelector(query);
 const show = (element, visible) => { if (element) element.hidden = !visible; };
 const value = (key) => { try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; } };
 const store = (key, data) => data === null ? sessionStorage.removeItem(key) : sessionStorage.setItem(key, JSON.stringify(data));
+const isSandboxLink = () => new URLSearchParams(location.search).get('test') === 'tiktok' || location.hash === sandboxFragment;
 const sandbox = location.pathname === callbackPath
   ? value(pkceKey)?.sandbox === true
-  : location.pathname === participationPath && location.hash === sandboxFragment;
+  : location.pathname === participationPath && isSandboxLink();
 const endpoint = sandbox ? config.sandboxEndpoint : config.endpoint;
 const scope = sandbox ? 'debattenraum.sandbox.' : 'debattenraum.';
 const sessionKey = scope + 'session';
@@ -34,7 +35,7 @@ const returnKey = scope + 'status';
 
 if (location.pathname === participationPath) {
   window.addEventListener('hashchange', () => {
-    if ((location.hash === sandboxFragment) !== sandbox) location.reload();
+    if (isSandboxLink() !== sandbox) location.reload();
   });
 }
 
@@ -176,7 +177,7 @@ function memberUI(root, flags) {
 
   async function render() {
     show(account, Boolean(session));
-    show(login, !session);
+    show(login, !session && flags.oauth);
     tiktok.disabled = !flags.oauth;
     if (!session) {
       status.textContent = flags.available ? 'Bestätige dein Creator-Konto bei TikTok.' : flags.sandbox ?
@@ -335,7 +336,7 @@ function adminUI(root) {
 async function completeTikTok(callback) {
   const query = readLink();
   const verifier = takeVerifier();
-  const retry = participationPath + (sandbox ? sandboxFragment : '');
+  const retry = participationPath + (sandbox ? '?test=tiktok' + sandboxFragment : '');
   const retryLink = select('[data-oauth-retry]');
   if (retryLink) retryLink.href = retry;
   if (!endpoint) {
@@ -384,6 +385,7 @@ async function start() {
   const report = select('[data-report-form]');
   const directories = document.querySelectorAll('[data-directory]');
   if (!root && !admin && !report && !directories.length) return;
+  if (root && sandbox) select('[data-member-status]', root).textContent = 'Der TikTok-Testzugang wird geladen.';
   const flags = await api('status');
   if (!flags.membership || flags.sandbox !== sandbox || (sandbox && flags.available)) {
     if (sandbox) select('[data-member-status]').textContent = 'Der TikTok-Testzugang ist derzeit geschlossen.';

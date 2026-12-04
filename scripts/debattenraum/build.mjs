@@ -119,8 +119,8 @@ page('', 'Bündnis für demokratische Debattenräume', description,
 
 const charterList = charter.trim().split('\n').slice(2).map((item) => '<li>' + escape(item.replace(/^\d+\. /, '')) + '</li>').join('');
 const memberUI = `<div id="tiktok-test" data-membership data-charter-hash="${charterHash}">
-  <p data-member-status role="status">Die bestätigte Teilnahme ist noch nicht verfügbar. Der öffentliche Beitritt startet nach der App-Freigabe durch TikTok.</p>
-  <div data-login><p>Du bestätigst dein Creator-Konto direkt bei TikTok. Lies vorher den <a href="/debattenraum/datenschutz/">Datenschutzhinweis</a>.</p><button type="button" class="button primary" data-tiktok disabled>Mit TikTok bestätigen</button></div>
+  <p data-member-status role="status">Der öffentliche Beitritt öffnet, sobald TikTok die Anmeldung freigegeben hat.</p>
+  <div data-login hidden><p>Du bestätigst dein Creator-Konto direkt bei TikTok. Lies vorher den <a href="/debattenraum/datenschutz/">Datenschutzhinweis</a>.</p><button type="button" class="button primary" data-tiktok disabled>Mit TikTok bestätigen</button></div>
   <div data-account hidden>
     <p data-verification></p>
     <form data-action="join" hidden>
