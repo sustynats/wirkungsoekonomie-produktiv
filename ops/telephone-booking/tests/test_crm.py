@@ -78,6 +78,29 @@ class CrmTests(unittest.TestCase):
             with self.assertRaises(Exception):crm.contact_values({'name':'test','linkedin_url':'https://evil.example/in/fake'})
         with self.assertRaises(ValueError):crm.meeting_time('2027-03-28T02:30')
 
+    def test_zoom_manual_meeting_roundtrip_preserves_notes_and_public_booking_rules(self):
+        self.app.config['BOOKING_CRM_TOKEN'] = 'crm-only-token-' * 4
+        headers = {'Authorization': 'Bearer ' + self.app.config['BOOKING_CRM_TOKEN']}
+        contact = self.client.post('/internal/crm/contacts', json={'name': 'Synthetic Zoom Contact'}, headers=headers).json['id']
+        data = {'contact_id': contact, 'channel': 'zoom', 'status': 'planned',
+                'start': '2026-12-10T10:00', 'end': '2026-12-10T10:45',
+                'import_key': 'calendar:synthetic-zoom', 'notes': 'Zoom-Link wird ergänzt.'}
+        response = self.client.post('/internal/crm/meetings', json=data, headers=headers)
+        self.assertEqual(response.status_code, 200)
+        repeated = self.client.post('/internal/crm/meetings', json=data, headers=headers)
+        self.assertEqual(response.json, repeated.json)
+        meeting = self.client.get('/internal/crm', headers=headers).json['meetings'][0]
+        self.assertEqual(meeting['channel'], 'zoom')
+        self.assertEqual(meeting['start'], '2026-12-10T09:00:00Z')
+        self.assertEqual(meeting['end'], '2026-12-10T09:45:00Z')
+        updated = self.client.post('/internal/crm/meetings', json={**meeting, 'notes': 'Link ergänzt'}, headers=headers)
+        self.assertEqual(updated.status_code, 200)
+        saved = self.client.get('/internal/crm', headers=headers).json['meetings'][0]
+        self.assertEqual(saved['channel'], 'zoom')
+        self.assertEqual(saved['notes'], 'Link ergänzt')
+        public = self.client.post(fixtures.PREFIX + '/requests', json=self.payload(channel='zoom'), headers=self.headers)
+        self.assertEqual(public.status_code, 400)
+
     def test_calendar_link_is_private_safe_and_revoked_on_cancel(self):
         ref, admin, _=self.verified_phone();self.action(admin,'approve')
         secret=self.app.config['BOOKING_SECRET'];key=participant_calendar_key(ref,secret)
