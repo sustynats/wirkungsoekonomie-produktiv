@@ -182,7 +182,7 @@ def save_meeting(db, data, now):
     if status == 'completed' and start > now:
         raise BookingError('Ein zukünftiges Gespräch kann noch nicht stattgefunden haben.', 400)
     channel = data.get('channel', 'phone')
-    if channel not in ('phone', 'discord'): raise BookingError('Bitte wähle Telefon oder Discord.', 400)
+    if channel not in ('phone', 'discord', 'zoom'): raise BookingError('Bitte wähle Telefon, Discord oder Zoom.', 400)
     identifier = secrets.token_hex(16)
     # Caller supplies a stable import key only for an explicit private backfill.
     source = 'manual'
