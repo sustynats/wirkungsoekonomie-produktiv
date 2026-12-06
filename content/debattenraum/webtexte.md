@@ -2,9 +2,9 @@
 
 ## Wallonien
 
-Radikal rechte Parteien waren in Wallonien lange schwächer als in Flandern. Eine Studie nennt die Regeln von Parteien und Medien als einen Grund.
+Bei der Regionalwahl 2024 gewann die radikale Rechte in Wallonien keinen einzigen Sitz. In Flandern holte der Vlaams Belang 31 Sitze.
 
-Daher kommt die Idee für unsere drei Regeln. Kontroverse Diskussionen sind willkommen.
+Der Umgang von Parteien und Medien ist unser Vorbild. Kontroverse Diskussionen sind willkommen.
 
 ## Grenzen
 
@@ -28,7 +28,7 @@ Französischsprachige belgische Parteien haben in ihrer Demokratie-Charta festge
 
 ## Vergleichsstudie
 
-Léonie de Jonge hat untersucht, warum radikal rechte Parteien in Wallonien lange schwächer waren als in Flandern. Sie nennt den Umgang von Parteien und Medien als einen wichtigen Erklärungsfaktor. Auch die Geschichte der Parteien und ihre Organisation spielen eine Rolle. Die Studie kann den Anteil einzelner Faktoren nicht beziffern. Bei den Kommunalwahlen 2024 hielt die politische Abgrenzung in einigen Gemeinden nicht.
+Léonie de Jonge hat untersucht, warum radikal rechte Parteien in Wallonien seltener Wahlerfolge erzielten als in Flandern. Ihre Studie erschien vor der Regionalwahl 2024. Sie nennt den Umgang von Parteien und Medien als einen wichtigen Erklärungsfaktor. Auch die Geschichte der Parteien und ihre Organisation spielen eine Rolle. Die Studie kann den Anteil einzelner Faktoren nicht beziffern. Bei den Kommunalwahlen 2024 hielt die politische Abgrenzung in einigen flämischen Gemeinden nicht.
 
 ## Übertragung auf Lives
 
