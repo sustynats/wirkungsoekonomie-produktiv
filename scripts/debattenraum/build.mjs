@@ -83,8 +83,22 @@ const areaList = (items) => '<ul class="area-list">' + items.map(([label, copy],
 )).join('') + '</ul>';
 const quickRules = areas.map((area) => '<li class="area-' + area.id + '"><a href="#' + area.id + '">' + hedgehog(area.image, 132) +
   '<div><strong>' + escape(areaTitle(area)) + '</strong><span class="quick-claim">' + escape(area.claim) + '</span><span class="quick-detail">' + escape(area.preview) + '</span></div></a></li>').join('');
-const [wallonia, welcome] = web.get('Wallonien').split('\n\n');
-const hero = '<section class="hero"><div class="wrap hero-grid"><div id="belgien"><h1>Drei Brandmauern.<br><em>Eine offene Debatte.</em></h1><p>' + inline(wallonia) + ' <a href="' + base + 'wissen/">Mehr zu Wallonien</a></p><p>' + inline(welcome) + '</p></div><div class="hero-rules"><h2>Denk an die drei Igel!</h2><ul>' + quickRules + '</ul><p class="hero-motto">Hart in der Sache. Respektvoll zum Menschen.</p></div></div></section>';
+const [wallonia, welcome, walloniaResult] = web.get('Wallonien').split('\n\n');
+const hero = `<section class="hero"><div class="wrap hero-grid">
+  <div id="belgien">
+    <h1>Drei Brandmauern.<br><em>Eine offene Debatte.</em></h1>
+    <p>${inline(wallonia)}</p>
+    <p>${inline(welcome)}</p>
+  </div>
+  <div class="hero-rules">
+    <h2>Denk an die drei Igel!</h2><ul>${quickRules}</ul>
+    <p class="hero-motto">Hart in der Sache. Respektvoll zum Menschen.</p>
+  </div>
+</div></section>`;
+const electionContext = `<aside class="wallonia-result tint" aria-label="Regionalwahlen in Belgien 2024"><div class="wrap">
+  <p>${inline(walloniaResult)} <a href="${base}wissen/#belgisches-modell">Walloniens Regeln und die Wahlergebnisse</a></p>
+</div></aside>`;
+
 const walls = areas.map((area, index) => '<article id="' + area.id + '" class="wall wall-' + index + '"><h3 class="area-heading">' + badge(area) + escape(areaTitle(area)) + '</h3><div class="wall-claim"><p>' + escape(area.claim) + '</p></div><p>' + escape(area.rule) + '</p><p><strong>Warum?</strong> ' + escape(area.why) + '</p>' + link(base + 'wissen/#schutz-' + area.id, 'Mehr zu ' + area.topic) + '</article>').join('');
 const boundaries = areas.map((area, index) => '<article class="wall wall-' + index + '"><h3 class="area-heading">' + badge(area) + escape(areaTitle(area)) + '</h3><ul class="boundary-list">' + area.boundaries.map(([example, action]) => '<li>' + escape(example) + ' <strong>' + escape(action) + '</strong></li>').join('') + '</ul></article>').join('');
 const faqs = web.get('FAQ').split('\n\n').map((item) => {
@@ -98,7 +112,7 @@ const compassLinks = kompass.situations.map(({ id, title }) => '<a id="kompass-'
 const profileList = '<div data-directory><p data-directory-status>Hier erscheinen Profile, wenn die Teilnehmenden zustimmen und die Moderation sie freigibt.</p><ul data-profiles></ul></div>';
 
 page('', 'Bündnis für demokratische Debattenräume', description,
-  hero +
+  hero + electionContext +
   section('regeln', 'Die drei Brandmauern', '<div id="respekt" class="wall-grid">' + walls + '</div>') +
   section('dialog', 'Wo ziehen wir die Grenze?', '<div id="situationen" class="bounds-grid">' + boundaries + '</div><div class="reading boundary-note">' + prose(web.get('Grenzen')) + '</div>', 'tint') +
   section('loesungen', 'Warum hilft das?', '<div class="reading">' + cardList(praxis.gruende) + '</div>') +

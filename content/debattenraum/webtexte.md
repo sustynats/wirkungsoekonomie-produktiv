@@ -2,9 +2,11 @@
 
 ## Wallonien
 
-Bei der Regionalwahl 2024 gewann die radikale Rechte in Wallonien keinen einzigen Sitz. In Flandern holte der Vlaams Belang 31 Sitze.
+Die Idee kommt aus Wallonien im Süden Belgiens. Dort lehnen demokratische Parteien Bündnisse mit antidemokratischen Gruppen ab. Redaktionen berichten über solche Gruppen, ohne sie zu Live-Debatten einzuladen.
 
-Der Umgang von Parteien und Medien ist unser Vorbild. Kontroverse Diskussionen sind willkommen.
+Daraus sind unsere drei Regeln entstanden. Kontroverse Diskussionen sind willkommen.
+
+Bei der Regionalwahl 2024 gewann die radikale Rechte in Wallonien keinen einzigen Sitz im Parlament. In Flandern, der Region im Norden Belgiens, holte die Partei Vlaams Belang 31 Sitze.
 
 ## Grenzen
 
