@@ -15,6 +15,7 @@ parser.add_argument("--model", required=True, help="Local Thorsten-Voice CC0 ONN
 args = parser.parse_args()
 out = Path("debattenraum/assets").resolve()
 scenes = json.loads(Path("content/debattenraum/video.json").read_text())
+areas = json.loads(Path("content/debattenraum/praxis.json").read_text())["schutzbereiche"]
 colors = ["#143b43", "#20545b", "#143b43", "#275b57", "#143b43", "#20545b"]
 serif = ImageFont.truetype(args.serif, 62)
 sans = ImageFont.truetype(args.sans, 32)
@@ -44,8 +45,6 @@ def wrap(text, font):
 
 with tempfile.TemporaryDirectory(prefix="debattenraum-clip-") as directory:
     work = Path(directory)
-    teaser = Image.open(out / "story-teaser.png")
-    art = ImageOps.contain(teaser.crop((150, 380, 930, 1160)), (555, 555))
     begin = 0.0
     caption = ["WEBVTT", ""]
     segments = []
@@ -61,7 +60,18 @@ with tempfile.TemporaryDirectory(prefix="debattenraum-clip-") as directory:
         draw.text((64, 86), "BÜNDNIS FÜR DEMOKRATISCHE DEBATTENRÄUME", font=small, fill="#c5e8d9")
         draw.line((64, 146, 656, 146), fill="#a6c4bd", width=2)
         draw.multiline_text((62, 210), wrap(heading, serif), font=serif, spacing=9, fill="#f7f5f0")
-        frame.paste(art, (82, 458))
+        active = areas[i - 1:i] if 1 <= i <= len(areas) else areas
+        size = 340 if len(active) == 1 else 180
+        mask = Image.new("L", (size, size))
+        ImageDraw.Draw(mask).ellipse((0, 0, size - 1, size - 1), fill=255)
+        for j, area in enumerate(active):
+            with Image.open(out / area["image"]) as original:
+                badge = ImageOps.fit(original.convert("RGB"), (size, size))
+            x = 360 + (j - (len(active) - 1) / 2) * (size + 16) - size / 2
+            frame.paste(badge, (int(x), 674 - size // 2), mask)
+        if len(active) == 1:
+            claim = active[0]["claim"]
+            draw.text((360, 896), claim, font=sans, anchor="mm", fill="#f7f5f0")
         draw.line((64, 1070, 656, 1070), fill="#a6c4bd", width=2)
         draw.text((64, 1128), "wirkungsoekonomie.de/debattenraum", font=sans, fill="#c5e8d9")
         image = stem.with_suffix(".png")
