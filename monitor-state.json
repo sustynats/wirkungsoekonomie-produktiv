@@ -16,21 +16,18 @@
     "delivery-redaktionsworker.yml": {
       "firstSeen": "2026-11-22T21:21:00.804Z",
       "active": true
-    },
-    "freigabe-quittung": {
-      "firstSeen": "2026-12-06T19:50:57.238Z",
-      "active": true
-    },
-    "delivery-wirkungsticker.yml": {
-      "firstSeen": "2026-12-06T20:06:00.777Z",
-      "active": true
-    },
-    "editorial-status": {
-      "firstSeen": "2026-12-06T20:07:22.579Z",
-      "active": false
     }
   },
-  "outbox": [],
+  "outbox": [
+    {
+      "id": "920f66ccc701c111dba8f61c",
+      "content": "✓ WÖk-Störung behoben\nQuittung freigegebener Fassungen\nPrüfung: 2026-12-06T20:20:50.760Z"
+    },
+    {
+      "id": "d330f87943b48eb8e6f0366b",
+      "content": "✓ WÖk-Störung behoben\nNachrichtenimport\nPrüfung: 2026-12-06T20:20:50.760Z"
+    }
+  ],
   "dailyDate": "2026-12-06",
   "public_delivery": {
     "started_at": "2026-09-14T05:06:00.782Z",
@@ -4181,7 +4178,7 @@
       }
     },
     "last_new_at": "2026-11-22T23:20:51.984Z",
-    "checked_at": "2026-12-06T20:07:22.579Z",
+    "checked_at": "2026-12-06T20:20:50.760Z",
     "last_current_new_at": "2026-11-22T22:20:51.616Z"
   },
   "recovery_attempts": [
