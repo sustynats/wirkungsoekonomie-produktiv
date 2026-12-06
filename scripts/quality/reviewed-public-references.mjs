@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { personalContentHash } from '../news/personal-editorial.mjs';
+import { maskReviewedEpisodeReferences } from './reviewed-episode-references.mjs';
 
 // Public subject/source names in one already approved manuscript. This is not
 // an article-wide exemption: only these exact, reviewed occurrences are masked
@@ -19,7 +20,9 @@ const reviewed = {
 
 export function textForProductionNameCheck(root, relative, text) {
   if (relative !== `_site/wirkungsticker/analyse/${reviewed.slug}/index.html`
-    || !text.includes(`data-editorial-content-hash="${reviewed.content_hash}"`)) return text;
+    || !text.includes(`data-editorial-content-hash="${reviewed.content_hash}"`)) {
+    return maskReviewedEpisodeReferences(root, relative, text);
+  }
   let edition;
   try {
     const catalog = JSON.parse(fs.readFileSync(path.join(root, 'data/news/personal-editorials.json'), 'utf8'));
