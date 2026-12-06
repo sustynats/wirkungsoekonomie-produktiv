@@ -194,6 +194,7 @@ const deepDives = {
 page('wissen/', 'Forschung und Vorbild Wallonien | Debattenräume', 'Das belgische Vorbild, Forschung zu den drei Regeln und offene Fragen für TikTok-Lives.',
   intro('Was wir aus Wallonien lernen', 'Parteien und Redaktionen im französischsprachigen Belgien haben Regeln für den Umgang mit antidemokratischen Akteuren entwickelt.') +
   section('belgisches-modell', 'Was in Belgien vereinbart wurde', '<div class="reading">' + prose(web.get('Belgisches Modell')) + '</div>' + researchCards(['belgische-charta', 'csa', 'cdj', 'clause'])) +
+  section('wahl-2024', 'Die Regionalwahl 2024', researchCards(['wahl-wallonien-2024', 'wahl-flandern-2024'])) +
   section('vergleich', 'Was die Forschung beobachtet hat', '<div class="reading">' + prose(web.get('Vergleichsstudie')) + '</div>' + researchCards(['wallonien', 'kommunalwahlen', 'crisp']), 'tint') +
   section('uebertragung', 'Was wir für unsere Lives daraus machen', '<div class="reading">' + prose(web.get('Übertragung auf Lives')) + '</div>') +
   section('toleranz', 'Karl Popper über offene Gesellschaften', researchCards(['popper']), 'tint') +
