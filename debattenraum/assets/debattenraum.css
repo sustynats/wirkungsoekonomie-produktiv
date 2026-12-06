@@ -2,7 +2,7 @@
 @font-face{font-family:Debatte Serif;src:url("/assets/fonts/source-serif-4-400-italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:Debatte Sans;src:url("/assets/fonts/source-sans-3-400.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Debatte Sans;src:url("/assets/fonts/source-sans-3-700.woff2") format("woff2");font-weight:700;font-display:swap}
-.debattenraum{--paper:#f7f5f0;--tile:#fffdfa;--petrol:#143b43;--ink:#17292d;--muted:#4b6061;--mint:#c5e8d9;--tint:#e7efe9;--line:#cbd8d1;--blue:#286882;--green:#226b61;--amber:#8f511a;--serif:"Debatte Serif",Georgia,serif;--sans:"Debatte Sans",system-ui,sans-serif;background:var(--paper);color:var(--ink);font:400 1.125rem/1.53 var(--sans);margin:0}
+.debattenraum{--paper:#f7f5f0;--tile:#fffdfa;--petrol:#143b43;--ink:#17292d;--muted:#4b6061;--mint:#c5e8d9;--tint:#e7efe9;--line:#cbd8d1;--green:#226b61;--wer:#19B5F5;--was:#2BD67B;--wie:#FF9F1C;--serif:"Debatte Serif",Georgia,serif;--sans:"Debatte Sans",system-ui,sans-serif;background:var(--paper);color:var(--ink);font:400 1.125rem/1.53 var(--sans);margin:0}
 .debattenraum *, .debattenraum *::before,.debattenraum *::after{box-sizing:border-box}
 .debattenraum [hidden]{display:none!important}
 .debattenraum h1,.debattenraum h2,.debattenraum h3,.debattenraum p{margin:0 0 .76em}
@@ -23,7 +23,7 @@
 .debattenraum .masthead-inner{justify-content:space-between;gap:1rem;padding-block:.85rem}
 .debattenraum .brand{gap:.65rem;text-decoration:none;color:var(--petrol);font-size:.91rem;line-height:1.08;flex:none}
 .debattenraum .brand strong{font:400 1.36rem/1.12 var(--serif)}
-.debattenraum .brand img{display:block;width:2.9rem;height:2.9rem}
+.debattenraum .brand img{display:block;width:clamp(4.5rem,8vw,6.6rem);height:auto;aspect-ratio:3;border-radius:.2rem}
 .debattenraum .masthead nav{gap:clamp(.65rem,2.6vw,2.35rem);font-size:.99rem;font-weight:700}
 .debattenraum .masthead nav a{padding:.48rem 0;text-decoration:none}
 .debattenraum .masthead nav a:hover{text-decoration:underline}
@@ -31,7 +31,7 @@
 .debattenraum .hero{background:var(--petrol);color:#ecf4eb}
 .debattenraum .hero-grid{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:clamp(2rem,4vw,4rem);padding-block:clamp(2rem,5vw,5.1rem)}
 .debattenraum .eyebrow{font-size:.81rem;font-weight:700;text-transform:uppercase;letter-spacing:.135em;color:var(--green)}
-.debattenraum .hero h1{font-size:clamp(2.63rem,5.08vw,4.65rem);color:#fff8ec;margin-bottom:1.45rem;letter-spacing:-.049em;line-height:1.02;text-wrap:initial}
+.debattenraum .hero h1{font-size:clamp(2.4rem,4.55vw,4.15rem);color:#fff8ec;margin-bottom:1.45rem;letter-spacing:-.049em;line-height:1.02;text-wrap:initial}
 .debattenraum .hero h1 em{color:#bde6d6}
 .debattenraum .lead{font-size:clamp(1.16rem,1.77vw,1.37rem);max-width:34em;line-height:1.47}
 .debattenraum .actions{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center;margin-block:.6rem 1rem}
@@ -53,9 +53,9 @@
 .debattenraum .wall-grid,.debattenraum .bounds-grid,.debattenraum .material-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .debattenraum .wall,.debattenraum .material-grid article,.debattenraum .research-item,.debattenraum .panel{background:var(--tile);border:1px solid var(--line);border-radius:.5rem;padding:clamp(1rem,2.5vw,1.95rem)}
 .debattenraum .split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.4rem,5vw,4.5rem);align-items:start}
-.debattenraum .wall,.debattenraum .compass-group{border-top:5px solid var(--blue)}
-.debattenraum .wall-1,.debattenraum .compass-group.wall-1{border-top-color:var(--green)}
-.debattenraum .wall-2,.debattenraum .compass-group.wall-2{border-top-color:var(--amber)}
+.debattenraum .wall,.debattenraum .compass-group{border-top:5px solid var(--wer)}
+.debattenraum .wall-1,.debattenraum .compass-group.wall-1{border-top-color:var(--was)}
+.debattenraum .wall-2,.debattenraum .compass-group.wall-2{border-top-color:var(--wie)}
 .debattenraum .wall p{font-size:1.04rem}
 .debattenraum .plain-list{padding-left:1.2em}
 .debattenraum .plain-list li{margin-block:.36em}
@@ -85,7 +85,6 @@
 .debattenraum .debate-footer{background:var(--petrol);color:#ecf4eb;padding-block:2.6rem}
 .debattenraum .debate-footer .wrap{display:flex;align-items:start;justify-content:space-between;gap:1.3rem}
 .debattenraum .debate-footer .brand{color:#fff8ec;margin-bottom:1rem}
-.debattenraum .debate-footer .brand img{background:#f5f1e7;border-radius:50%}
 .debattenraum .debate-footer nav{display:grid;gap:.45rem .95rem;grid-template-columns:1fr 1fr;font-size:.98rem}
 @media(max-width:820px){
   .debattenraum .hero-grid,.debattenraum .wall-grid,.debattenraum .bounds-grid{grid-template-columns:1fr}
@@ -119,18 +118,44 @@
 @media(prefers-reduced-motion:reduce){.debattenraum .wall{transition:none}}
 
 .debattenraum .hero-rules h2{color:#fff8ec;font-size:clamp(1.65rem,3vw,2.85rem);margin:0 0 .65rem}
-.debattenraum .hero-rules ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.3rem,1vw,.65rem)}
-.debattenraum .hero-rules li{display:flex}
-.debattenraum .hero-rules a{display:flex;flex-direction:column;align-items:center;width:100%;padding:clamp(.54rem,1.25vw,1rem) .32rem;border:1px solid #85aaa7;border-radius:.5rem;background:#204951;text-align:center;text-decoration:none;line-height:1.25}
-.debattenraum .hero-rules a:hover{text-decoration:underline;background:#2c555a}
-.debattenraum .hero-rules img,.debattenraum .wall-claim img{display:block;width:clamp(3.5rem,10vw,6rem);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;background:#fff}
-.debattenraum .hero-rules strong{font-size:clamp(.82rem,1.4vw,1.07rem);color:#fff8ec;margin:.55rem 0 .3rem;min-height:2.5em;display:grid;place-items:center}
-.debattenraum .hero-rules span{font-size:clamp(.82rem,1.45vw,1rem)}
+.debattenraum .hero-rules ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}
+.debattenraum .hero-rules li{display:flex;--area-color:var(--wer)}
+.debattenraum .hero-rules li.area-was{--area-color:var(--was)}
+.debattenraum .hero-rules li.area-wie{--area-color:var(--wie)}
+.debattenraum .hero-rules a{display:flex;flex-direction:column;width:100%;border:2px solid #111;border-radius:.38rem;background:#fffdfa;color:#111;box-shadow:0 3px 0 #111;text-decoration:none;line-height:1.26}
+.debattenraum .hero-rules a:hover strong{text-decoration:underline}
+.debattenraum .hero-rules img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:.25rem .25rem 0 0}
+.debattenraum .hero-rules li div{padding:.52rem .55rem .65rem;border-top:4px solid var(--area-color)}
+.debattenraum .hero-rules strong,.debattenraum .quick-claim,.debattenraum .quick-detail{display:block}
+.debattenraum .hero-rules strong{font-size:.94rem}
+.debattenraum .quick-claim{font-size:.95rem;font-weight:700;margin:.22rem 0 .35rem}
+.debattenraum .quick-detail{font-size:.85rem}
+.debattenraum .hero-motto{font:400 1rem/1.26 var(--serif);margin:.8rem 0 0;color:#ebf4ec}
 .debattenraum .hero #belgien p{max-width:41ch}
 .debattenraum .wall{scroll-margin:1rem}
-.debattenraum .wall-claim{display:flex;align-items:center;gap:1rem;margin-bottom:.85rem}
-.debattenraum .wall-claim p{font-size:1.2rem;font-weight:700;color:var(--petrol);margin:0}
-.debattenraum .respect-line{font:400 clamp(1.35rem,3vw,2.25rem)/1.22 var(--serif);color:var(--petrol);margin:1.3rem 0 0}
+.debattenraum .wall-claim p{font-size:1.2rem;font-weight:700;color:var(--petrol);margin:.45rem 0 .72rem}
+.debattenraum .area-heading,.debattenraum .area-list li,.debattenraum .area-links a{display:flex;align-items:center;gap:.55rem}
+.debattenraum .area-heading img,.debattenraum .area-list img,.debattenraum .area-links img{display:block;width:2rem;height:2rem;flex:none}
+.debattenraum .area-list,.debattenraum .area-links{list-style:none;padding:0;margin:0 0 1rem}
+.debattenraum .area-list li{align-items:flex-start;margin:.62rem 0}
+.debattenraum .area-links{display:flex;flex-wrap:wrap;gap:.55rem 1rem}
+.debattenraum .area-links a{min-height:44px}
+.debattenraum .community-cue{border-inline-start:4px solid var(--was);background:var(--tile);padding:.8rem 1rem;margin:1.15rem 0}
+.debattenraum .community-cue p:last-child{margin:0}
+@media(max-width:620px){
+  .debattenraum .masthead-inner{gap:.15rem;padding-block:.3rem}
+  .debattenraum .brand strong{font-size:1.15rem}
+  .debattenraum .hero-grid{padding-block:1.05rem 1.35rem;gap:1.05rem}
+  .debattenraum .hero h1{margin-bottom:.55em}
+  .debattenraum .hero-rules ul{grid-template-columns:1fr;gap:.42rem}
+  .debattenraum .hero-rules h2{margin-bottom:.48rem}
+  .debattenraum .hero-rules a{display:grid;grid-template-columns:3.55rem minmax(0,1fr);align-items:stretch}
+  .debattenraum .hero-rules img{width:3.55rem;height:100%;object-fit:cover;border-radius:.23rem 0 0 .23rem}
+  .debattenraum .hero-rules li div{padding:.27rem .5rem .3rem;border-top:0;border-inline-start:4px solid var(--area-color)}
+  .debattenraum .hero-rules strong,.debattenraum .quick-claim{font-size:.88rem}
+  .debattenraum .quick-claim{margin:0 0 .12rem}
+  .debattenraum .quick-detail{font-size:.79rem}
+}
 .debattenraum .boundary-list{list-style:none;padding:0;margin:0}
 .debattenraum .boundary-list li{padding:.44rem 0;border-top:1px solid var(--line);line-height:1.35}
 .debattenraum .boundary-list strong{display:block;color:var(--green)}

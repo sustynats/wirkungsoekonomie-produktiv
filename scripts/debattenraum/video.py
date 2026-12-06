@@ -62,13 +62,12 @@ with tempfile.TemporaryDirectory(prefix="debattenraum-clip-") as directory:
         draw.multiline_text((62, 210), wrap(heading, serif), font=serif, spacing=9, fill="#f7f5f0")
         active = areas[i - 1:i] if 1 <= i <= len(areas) else areas
         size = 340 if len(active) == 1 else 180
-        mask = Image.new("L", (size, size))
-        ImageDraw.Draw(mask).ellipse((0, 0, size - 1, size - 1), fill=255)
         for j, area in enumerate(active):
-            with Image.open(out / area["image"]) as original:
-                badge = ImageOps.fit(original.convert("RGB"), (size, size))
+            file = out / ("igel-pop-" + area["id"] + "_rund.png")
+            with Image.open(file) as original:
+                badge = ImageOps.contain(original.convert("RGBA"), (size, size))
             x = 360 + (j - (len(active) - 1) / 2) * (size + 16) - size / 2
-            frame.paste(badge, (int(x), 674 - size // 2), mask)
+            frame.paste(badge, (int(x), 674 - size // 2), badge)
         if len(active) == 1:
             claim = active[0]["claim"]
             draw.text((360, 896), claim, font=sans, anchor="mm", fill="#f7f5f0")

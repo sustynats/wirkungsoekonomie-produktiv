@@ -18,7 +18,6 @@ out = Path("debattenraum/assets")
 data = json.loads(Path("content/debattenraum/praxis.json").read_text())
 ink, petrol, cream, mint = "#17292d", "#143b43", "#f7f5f0", "#c5e8d9"
 url = "wirkungsoekonomie.de/debattenraum"
-accents = ["#96c7e5", "#9adbc2", "#f3bf80"]
 areas = data["schutzbereiche"]
 labels = "   ".join(area["label"] + " - " + area["topic"] for area in areas)
 
@@ -41,24 +40,20 @@ def text(draw, xy, message, size, fill=ink, serif=False, space=10, width=None):
     draw.multiline_text(xy, message, font=font, fill=fill, spacing=space)
 
 
-def mark(draw, center, size, strokes=accents):
-    x, y = center
-    for radius, color in zip((.48, .355, .23), strokes):
-        r = size * radius
-        draw.arc((x-r, y-r, x+r, y+r), start=46, end=329, fill=color, width=max(4, round(size * .024)))
-    weight = max(4, round(size * .022))
-    draw.line([(x-size*.16, y+size*.14), (x-size*.21, y+size*.24), (x-size*.05, y+size*.19)], fill=strokes[2], width=weight, joint="curve")
-    draw.line([(x-size*.07,y),(x+size*.07,y)], fill=strokes[2], width=weight)
-
-
 def hedgehogs(image, center, size, gap):
     x, y = center
-    mask = Image.new("L", (size, size))
-    ImageDraw.Draw(mask).ellipse((0, 0, size - 1, size - 1), fill=255)
     for i, area in enumerate(areas):
-        with Image.open(out / area["image"]) as original:
-            badge = ImageOps.fit(original.convert("RGB"), (size, size))
-        image.paste(badge, (x + (i - 1) * (size + gap) - size // 2, y - size // 2), mask)
+        path = out / ("igel-pop-" + area["id"] + "_rund.png")
+        with Image.open(path) as original:
+            badge = ImageOps.contain(original.convert("RGBA"), (size, size))
+        image.paste(badge, (x + (i - 1) * (size + gap) - size // 2, y - size // 2), badge)
+
+
+def trio(image, center, width):
+    x, y = center
+    with Image.open(out / "igel-pop-trio.png") as original:
+        art = ImageOps.contain(original, (width, width // 3))
+    image.paste(art, (x - art.width // 2, y - art.height // 2))
 
 
 def save(image, file):
@@ -81,13 +76,20 @@ def pdf(file, size, heading, subtitle, entries, closing):
     story = [Paragraph(escape(subtitle), note), Paragraph(escape(heading), title),
              PDFImage(art, width=strip_width, height=strip_width * 110 / 348, hAlign="LEFT"),
              Spacer(1, 8 if compact else 16)]
-    story.extend(Paragraph("<b>" + escape(label) + "</b> " + escape(copy), body) for label, copy in entries)
+    for label, copy in entries:
+        area = next((area for area in areas if label.startswith(area["label"])), None)
+        badge = ""
+        if area:
+            size = 10 if compact else 16
+            file = out / ("igel-pop-" + area["id"] + "_rund.png")
+            badge = f'<img src="{escape(str(file))}" width="{size}" height="{size}" valign="middle"/> '
+        story.append(Paragraph(badge + "<b>" + escape(label) + "</b> " + escape(copy), body))
     story.extend([Spacer(1, 4 if compact else 12), Paragraph(escape(closing), body), Paragraph('<link href="https://' + url + '/">' + url + "</link>", note)])
     doc.build(story)
 
 
 host_copy = data["host"] + data["antworten"]
-closing = "Welche Lösung könnte bei eurem Thema helfen?"
+closing = "Hey, denk an die Igelz!"
 claim = "Hart in der Sache. Respektvoll zum Menschen."
 pdf("host-karte-a4.pdf", A4, claim, "HOST-KARTE · DEMOKRATISCHE DEBATTENRÄUME", host_copy, closing)
 pdf("host-karte-kompakt.pdf", A6, claim, "HOST-KARTE", host_copy, closing)
@@ -96,7 +98,7 @@ pdf("beispiel-agenda.pdf", A4, "Ein Live in 30 Minuten", "BEISPIEL-AGENDA", data
 
 image = Image.new("RGB", (1200, 630), petrol)
 draw = ImageDraw.Draw(image)
-hedgehogs(image, (904, 315), 139, 17)
+trio(image, (910, 315), 485)
 text(draw, (66, 94), "BÜNDNIS FÜR DEMOKRATISCHE\nDEBATTENRÄUME", 26, mint)
 text(draw, (65, 231), "Drei Brandmauern.\nEine offene Debatte.", 63, cream, True, 9)
 text(draw, (68, 445), labels, 23, mint)
@@ -106,36 +108,18 @@ save(image, "vorschau.png")
 image = Image.new("RGB", (1080, 1080), cream)
 draw = ImageDraw.Draw(image)
 draw.rectangle((0, 0, 1080, 470), fill=petrol)
-hedgehogs(image, (875, 254), 100, 12)
+trio(image, (868, 254), 335)
 text(draw, (65, 60), "DENK AN DIE DREI IGEL!", 26, mint)
 text(draw, (65, 150), "Drei Brandmauern.\nEine offene Debatte.", 57, cream, True)
 for i, (label, _) in enumerate(data["host"]):
     y = 520 + i*139
-    draw.rounded_rectangle((64, y+7, 85, y+65), 8, fill=accents[i])
-    text(draw, (112,y), label, 44, petrol, True)
-    text(draw, (112,y+56), areas[i]["claim"], 30, width=900)
+    with Image.open(out / ("igel-pop-" + areas[i]["id"] + "_rund.png")) as original:
+        badge = ImageOps.contain(original.convert("RGBA"), (102, 102))
+    image.paste(badge, (64, y), badge)
+    text(draw, (197,y), label, 44, petrol, True)
+    text(draw, (197,y+56), areas[i]["claim"], 30, width=800)
 text(draw, (64, 996), url, 25, petrol)
 save(image, "info-karte.png")
-
-image = Image.new("RGB", (1080, 1920), petrol)
-draw = ImageDraw.Draw(image)
-text(draw, (92, 175), "BÜNDNIS FÜR DEMOKRATISCHE\nDEBATTENRÄUME", 38, mint)
-hedgehogs(image, (540, 770), 274, 24)
-text(draw, (91, 1235), "Drei Brandmauern.\nEine offene Debatte.", 81, cream, True)
-text(draw, (94, 1510), labels, 35, cream)
-text(draw, (94, 1630), url, 38, mint)
-save(image, "story-teaser.png")
-
-image = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
-draw = ImageDraw.Draw(image)
-draw.rounded_rectangle((48, 132, 1032, 315), 28, fill=petrol)
-text(draw, (80, 155), "Drei Brandmauern. Eine offene Debatte.", 42, cream, True)
-text(draw, (80, 233), labels, 30, mint)
-hedgehogs(image, (925, 251), 48, 6)
-draw.rounded_rectangle((48, 1560, 1032, 1740), 28, fill=petrol)
-text(draw, (80, 1581), "Hart in der Sache. Respektvoll zum Menschen.", 38, cream)
-text(draw, (80, 1661), url, 33, mint)
-save(image, "live-overlay.png")
 
 image = Image.new("RGB", (1080, 1920), cream)
 draw = ImageDraw.Draw(image)
@@ -150,15 +134,16 @@ for i, (label, copy) in enumerate(data["host"]):
 draw.line((69, 1112, 1011, 1112), fill="#a9beb4", width=3)
 for i, (label, copy) in enumerate(data["antworten"]):
     text(draw, (68, 1165 + i*69), label + " " + copy, 33, petrol, space=3, width=935)
-text(draw, (68, 1745), "Was könnte bei diesem Problem helfen?", 35, petrol, True)
+text(draw, (68, 1745), "Hey, denk an die Igelz!", 39, petrol, True)
 text(draw, (68, 1820), url, 31, petrol)
 save(image, "host-karte-handy.png")
 
 image = Image.new("RGB", (1080, 520), "#e7efe9")
 draw = ImageDraw.Draw(image)
-mark(draw, (210, 253), 288, ["#286882","#226b61","#8f511a"])
+trio(image, (207, 253), 338)
 text(draw, (403, 98), "Faire Debatte", 67, petrol, True)
-text(draw, (403, 235), "Ich halte mich an die Charta", 38, petrol)
-text(draw, (403, 308), labels, 23, petrol)
-text(draw, (403, 386), url, 26, petrol)
+text(draw, (403, 215), "Ich halte mich an die Charta", 38, petrol)
+text(draw, (403, 278), "Hey, denk an die Igelz!", 27, petrol)
+text(draw, (403, 332), labels, 23, petrol)
+text(draw, (403, 402), url, 26, petrol)
 save(image, "badge.png")

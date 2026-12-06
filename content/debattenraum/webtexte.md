@@ -4,7 +4,7 @@
 
 Radikal rechte Parteien waren in Wallonien lange schwächer als in Flandern. Eine Studie nennt die Regeln von Parteien und Medien als einen Grund.
 
-Daher kommt die Idee für unsere drei Regeln. Kontroverse Diskussionen sind willkommen.
+Daher kommen unsere drei Regeln. Kontroverse Diskussionen sind willkommen.
 
 ## Grenzen
 
