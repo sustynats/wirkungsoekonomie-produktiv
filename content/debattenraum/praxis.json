@@ -1,25 +1,212 @@
 {
   "host": [
-    ["Wen?", "Kläre vor dem Live, wer worüber und wie lange spricht."],
-    ["Worüber?", "Lass Einwände zu. Heb andere Themen für später auf."],
-    ["Was bleibt?", "Frag nach der Quelle. Erkläre, was du herausgefunden hast."]
+    [
+      "WER? - Personen",
+      "Lade Gäste ein, die fair mitreden. Begrenze bei wiederholten Störungen den Zugang."
+    ],
+    [
+      "WAS? - Themen",
+      "Bleib bei der Frage, wegen der alle da sind. Lass Einwände zum Thema zu."
+    ],
+    [
+      "WIE? - Regeln",
+      "Frag nach Belegen, stoppe Angriffe und berichtige Fehler."
+    ]
   ],
   "antworten": [
-    ["Andere Meinung?", "Frag nach dem Grund."], ["Jemand macht sich Sorgen?", "Hör erst mal zu."], ["Eine Zahl?", "Frag nach der Quelle."],
-    ["Du weißt es nicht?", "Sag es und prüfe es später."], ["Eine Beleidigung?", "Unterbrich und sprich sie an."],
-    ["Eine Drohung?", "Beende das Gespräch sofort."], ["Dein Fehler?", "Stell ihn richtig."]
+    [
+      "Andere Meinung?",
+      "Frag nach dem Grund."
+    ],
+    [
+      "Eine Sorge?",
+      "Hör erst mal zu."
+    ],
+    [
+      "Eine Zahl?",
+      "Frag nach der Quelle."
+    ],
+    [
+      "Unsicher?",
+      "Sag es und prüfe es später."
+    ],
+    [
+      "Eine Beleidigung?",
+      "Unterbrich und sprich sie an."
+    ],
+    [
+      "Eine Drohung?",
+      "Beende das Gespräch."
+    ],
+    [
+      "Dein Fehler?",
+      "Stell ihn richtig."
+    ]
   ],
   "moderation": [
-    ["Vor dem Live", "Sprecht ab, wer welche Aufgabe hat und bei welchem Signal ihr eingreift."],
-    ["Im Chat", "Gib Fragen zum Thema an den Host weiter. Greif bei Beleidigungen ein, auch wenn sie aus dem eigenen Chat kommen."],
-    ["Bei Drohungen", "Unterbrich das Gespräch. Schütze die Betroffenen und melde die Drohung bei Bedarf der Plattform."],
-    ["Nach dem Live", "Schreib offene Fragen auf. Verlinke Quellen und ergänze Korrekturen auch unter den Clips."]
+    [
+      "WER? - Personen",
+      "Klärt, wer Gäste aufnimmt, eingreift und bei Drohungen das Gespräch beendet."
+    ],
+    [
+      "WAS? - Themen",
+      "Gib passende Fragen aus dem Chat weiter. Heb Themenwechsel für später auf."
+    ],
+    [
+      "WIE? - Regeln",
+      "Stoppe Beleidigungen auch im eigenen Chat. Notiere offene Fragen und ergänze Quellen und Korrekturen auch unter den Clips."
+    ]
   ],
   "agenda": [
-    ["0-3 Min.", "Thema vorstellen, Fakten nennen und Regeln klären"],
-    ["3-10 Min.", "Unterschiedliche Meinungen und Ziele besprechen"],
-    ["10-22 Min.", "Vorschläge prüfen. Was kosten sie, wem helfen sie, wo gibt es Konflikte?"],
-    ["22-27 Min.", "Fragen aus dem Publikum beantworten"],
-    ["27-30 Min.", "Festhalten, worüber ihr euch einig seid. Offene Fragen und Quellen nennen."]
+    [
+      "0-3 Min.",
+      "WER, WAS, WIE klären. Gäste vorstellen, Thema und Gesprächsregeln nennen."
+    ],
+    [
+      "3-10 Min.",
+      "Unterschiedliche Meinungen und Ziele besprechen"
+    ],
+    [
+      "10-22 Min.",
+      "Vorschläge prüfen. Was kosten sie, wem helfen sie, wo gibt es Konflikte?"
+    ],
+    [
+      "22-27 Min.",
+      "Fragen aus dem Publikum beantworten"
+    ],
+    [
+      "27-30 Min.",
+      "Festhalten, worüber ihr euch einig seid. Offene Fragen und Quellen nennen."
+    ]
+  ],
+  "schutzbereiche": [
+    {
+      "id": "wer",
+      "label": "WER?",
+      "topic": "Personen",
+      "image": "igel-buehne.webp",
+      "claim": "Ich schütze den Zugang.",
+      "rule": "Ich gebe niemandem ein Mikrofon, der mein Live für Propaganda, persönliche Angriffe oder wiederholte Störungen missbraucht.",
+      "why": "Eine Einladung verschafft öffentliche Aufmerksamkeit. Über die Aussagen einer Person können wir auch sprechen, ohne sie einzuladen.",
+      "boundaries": [
+        [
+          "Andere politische Meinung",
+          "zulassen"
+        ],
+        [
+          "Berechtigtes Interesse am Austausch",
+          "zulassen"
+        ],
+        [
+          "Wiederholter Missbrauch des Lives",
+          "Zugang begrenzen"
+        ],
+        [
+          "Drohungen und schwere Angriffe",
+          "Gespräch beenden"
+        ]
+      ],
+      "charter": [
+        2
+      ]
+    },
+    {
+      "id": "was",
+      "label": "WAS?",
+      "topic": "Themen",
+      "image": "igel-agenda.webp",
+      "claim": "Ich schütze das Thema.",
+      "rule": "Ich lasse mir keine Themen und Deutungen aufzwingen.",
+      "why": "Wenn wir ständig auf Provokationen reagieren, bestimmen irgendwann andere, worüber wir sprechen.",
+      "boundaries": [
+        [
+          "Relevante Gegenargumente",
+          "zulassen"
+        ],
+        [
+          "Konkrete Sorgen und Probleme",
+          "besprechen"
+        ],
+        [
+          "Gezielte Themenverschiebungen",
+          "stoppen"
+        ],
+        [
+          "Unbelegte Problemdefinitionen",
+          "hinterfragen"
+        ]
+      ],
+      "charter": [
+        3,
+        7
+      ]
+    },
+    {
+      "id": "wie",
+      "label": "WIE?",
+      "topic": "Regeln",
+      "image": "igel-verstaerkung.webp",
+      "claim": "Ich schütze das Gespräch.",
+      "rule": "Ich stoppe Beleidigungen, endlose Wiederholungen und Scheinausgewogenheit. Tatsachenbehauptungen prüfe ich.",
+      "why": "Auch eine richtige Antwort hilft wenig, wenn sie im Streit untergeht.",
+      "boundaries": [
+        [
+          "Meinungen",
+          "diskutieren"
+        ],
+        [
+          "Tatsachenbehauptungen",
+          "prüfen"
+        ],
+        [
+          "Falschinformationen",
+          "korrigieren"
+        ],
+        [
+          "Persönliche Herabwürdigungen",
+          "stoppen"
+        ],
+        [
+          "Behauptungsketten",
+          "Punkt für Punkt prüfen"
+        ],
+        [
+          "Scheinausgewogenheit",
+          "vermeiden"
+        ],
+        [
+          "Eigene Fehler",
+          "berichtigen"
+        ]
+      ],
+      "charter": [
+        1,
+        4,
+        5,
+        6
+      ]
+    }
+  ],
+  "gruende": [
+    [
+      "Aufmerksamkeit",
+      "Wer ein Mikrofon bekommt, erhält zusätzliche Öffentlichkeit."
+    ],
+    [
+      "Themenwahl",
+      "Worüber wir ständig sprechen, kann wichtiger erscheinen, als es tatsächlich ist."
+    ],
+    [
+      "Wiederholung",
+      "Was Menschen mehrfach hören, kann ihnen glaubwürdiger erscheinen."
+    ],
+    [
+      "Scheinausgewogenheit",
+      "Gleiche Redezeit macht eine unbelegte Behauptung nicht so gut belegt wie eine wissenschaftlich gestützte Aussage."
+    ],
+    [
+      "Respekt",
+      "Eine Beleidigung kann auch Menschen im Publikum treffen, die sich dieselbe Frage stellen."
+    ]
   ]
 }

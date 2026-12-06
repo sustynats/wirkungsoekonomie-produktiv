@@ -62,17 +62,33 @@ test('Debattenraum copy uses short hyphens and avoids the reported formula', () 
 
 test('All compass situations and the charter render directly into HTML', () => {
   const scenarios = JSON.parse(read('content/debattenraum/kompass.json')).situations;
-  const html = readPage();
+  const html = readPage('hosts/');
+  const homepage = readPage();
+  const groups = JSON.parse(read('content/debattenraum/praxis.json')).schutzbereiche;
   assert.equal(scenarios.length, 16);
+  for (const { id, label, topic, claim } of groups) {
+    assert.ok(homepage.includes('href="#' + id + '"'));
+    assert.ok(homepage.includes(label + ' - ' + topic));
+    assert.ok(homepage.includes(claim));
+    assert.ok(readPage('wissen/').includes('id="schutz-' + id + '"'));
+  }
   for (const row of scenarios) {
     const section = html.split('id="kompass-' + row.id + '"')[1]?.split('</details>')[0];
+    assert.ok(homepage.includes('href="/debattenraum/hosts/#kompass-' + row.id + '"'), row.id);
     assert.ok(section?.includes(row.example), row.id);
     assert.ok(section.includes(row.action[0].toUpperCase() + row.action.slice(1)), row.id);
   }
   const charter = read('content/debattenraum/charta.txt');
   assert.equal(charter, read('debattenraum/assets/charta-v1.0.txt'));
   const hash = createHash('sha256').update(charter).digest('hex');
-  assert.ok(readPage('mitmachen/').includes(hash));
+  const membership = readPage('mitmachen/');
+  assert.ok(membership.includes(hash));
+  const clauses = charter.trim().split('\n').slice(2);
+  assert.equal(groups.flatMap(group => group.charter).sort((a, b) => a - b).join(), '1,2,3,4,5,6,7');
+  for (const [index, clause] of clauses.entries()) {
+    const group = groups.find(({ charter }) => charter.includes(index + 1));
+    assert.ok(membership.includes(group.label + ' - ' + group.topic + '</span> ' + clause.replace(/^\d+\. /, '')));
+  }
   assert.ok(read('ops/debattenraum/supabase/migrations/20261203000100_debate_membership.sql').includes(hash));
 });
 
