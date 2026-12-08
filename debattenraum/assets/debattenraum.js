@@ -5,7 +5,6 @@ const participationPath = base + 'mitmachen/';
 const callbackPath = base + 'auth/tiktok/callback/';
 const sandboxFragment = '#tiktok-test';
 const pkceKey = 'debattenraum.pkce';
-const handlePattern = /^[a-z0-9_][a-z0-9_.]{0,24}$/;
 const messages = {
   unavailable: 'Das hat gerade nicht geklappt. Versuch es später noch einmal.',
   rate: 'Warte kurz und versuch es noch einmal.',
@@ -40,7 +39,6 @@ if (location.pathname === participationPath) {
 }
 
 const label = (handle) => '@' + handle;
-const profileUrl = (handle) => 'https://www.tiktok.com/' + label(handle);
 function rememberVerifier(verifier) {
   store(pkceKey, { verifier, sandbox, expiry: Date.now() + 15 * 60 * 1000 });
 }
@@ -121,39 +119,6 @@ function bind(el, event, status, run) {
   });
 }
 
-function renderProfile(person, list) {
-  if (!handlePattern.test(person.handle || '') || person.handle.endsWith('.')) return;
-  const item = document.createElement('li');
-  const link = document.createElement('a');
-  link.href = profileUrl(person.handle);
-  link.rel = 'noreferrer';
-  link.textContent = person.name ? person.name + ' (' + label(person.handle) + ')' : label(person.handle);
-  item.append(link);
-  list.append(item);
-}
-
-async function directory(root) {
-  const list = select('[data-profiles]', root);
-  const status = select('[data-directory-status]', root);
-  let offset = 0;
-  let next;
-  const more = async () => {
-    const { profiles } = await api('directory', { offset });
-    profiles.forEach(person => renderProfile(person, list));
-    if (list.childElementCount) status.textContent = '';
-    offset += profiles.length;
-    next.hidden = profiles.length < 60;
-  };
-  next = button('Weitere bestätigte Profile anzeigen', async () => {
-    next.disabled = true;
-    try { await more(); } catch (error) { status.textContent = message(error); }
-    finally { next.disabled = false; }
-  });
-  next.hidden = true;
-  root.append(next);
-  await more();
-}
-
 async function startTikTok() {
   const verifier = Array.from(crypto.getRandomValues(new Uint8Array(48)), n => n.toString(16).padStart(2, '0')).join('');
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
@@ -188,19 +153,13 @@ function memberUI(root, flags) {
     const model = await accountApi('account');
     const active = model.status === 'active';
     const suspended = model.status === 'suspended';
-    const publicName = model.handle ? [model.name, label(model.handle)].filter(Boolean).join(' · ') : '';
     select('[data-verification]', root).textContent = model.verified ?
       'Creator-Konto bestätigt.' : 'Bestätige dein Creator-Konto noch einmal bei TikTok.';
     show(join, flags.available && model.verified && !active && !suspended);
     show(controls, model.sandboxOAuth !== true);
-    show(select('[data-public-choice]', root), Boolean(publicName));
-    if (!publicName) join.elements.namedItem('public').checked = false;
-    select('[data-preview]', root).textContent = publicName ? 'So würde dein Profil in der Liste erscheinen: ' + publicName : 'Für die öffentliche Liste brauchst du einen bestätigten TikTok-Namen.';
-    show(select('[data-member-action=public]', root), active && Boolean(publicName) && !model.visible);
-    show(select('[data-member-action=private]', root), active && model.visible);
     show(select('[data-member-action=withdraw]', root), active);
     select('[data-member-state]', root).textContent = suspended ? 'Die Moderation hat deine Teilnahme vorläufig ausgesetzt. Bei Fragen kannst du ihr schreiben.' :
-      active ? (model.visible ? (model.approved ? 'Dein Profil ist öffentlich.' : 'Die Moderation prüft dein Profil vor der Veröffentlichung.') : 'Du machst mit. Dein Profil bleibt privat.') :
+      active ? 'Du machst mit. Deine Teilnahme bleibt privat.' :
       'Du bist noch kein Mitglied des Bündnisses.';
     status.textContent = model.sandboxOAuth ? 'Du bist für den TikTok-Test angemeldet.' : 'Du bist angemeldet.';
   }
@@ -209,7 +168,7 @@ function memberUI(root, flags) {
   bind(join, 'submit', status, async () => {
     const formData = new FormData(join);
     await accountApi('join', {
-      hash: root.dataset.charterHash, adult: formData.has('adult'), charter: formData.has('charter'), public: formData.has('public'),
+      hash: root.dataset.charterHash, adult: formData.has('adult'), charter: formData.has('charter'), public: false,
     });
     join.reset();
     await render();
@@ -219,18 +178,13 @@ function memberUI(root, flags) {
       const op = element.dataset.memberAction;
       const confirmations = {
         delete: 'Bündnisdaten dauerhaft löschen? Dein Zugang für andere Angebote der Wirkungsökonomie bleibt bestehen.',
-        public: 'Darf dein bestätigtes Creator-Profil in der öffentlichen Liste erscheinen, wenn die Moderation es freigibt?',
         withdraw: 'Deine Teilnahme an der Charta widerrufen?',
       };
       if (confirmations[op] && !window.confirm(confirmations[op])) return;
-      await accountApi(op, op === 'public' ? { public: true } : {});
+      await accountApi(op);
       await render();
-      status.textContent = { private: 'Dein Profil ist jetzt privat.', withdraw: 'Du hast deine Teilnahme widerrufen.', delete: 'Deine Bündnisdaten wurden gelöscht.', public: 'Die Moderation prüft dein Profil vor der Veröffentlichung.' }[op];
-      document.querySelectorAll('[data-directory]').forEach((list) => {
-        select('[data-profiles]', list).replaceChildren();
-        select('[data-directory-status]', list).textContent = 'Lade die Seite neu, um die aktuelle Liste zu sehen.';
-        list.querySelector('button')?.remove();
-      });
+      status.textContent = { withdraw: 'Du hast deine Teilnahme widerrufen.', delete: 'Deine Bündnisdaten wurden gelöscht.' }[op];
+
     });
   }
   bind(select('[data-sign-out]', root), 'click', status, async () => {
@@ -305,9 +259,7 @@ function adminUI(root) {
     }
     const states = { pending: 'Offen', active: 'Aktiv', withdrawn: 'Widerrufen', suspended: 'Suspendiert' };
     group('Teilnahmen', members, (article, item) => {
-      paragraph(article, [states[item.status], item.handle ? label(item.handle) : 'Ohne öffentlichen TikTok-Namen', item.verified ? 'Bestätigt' : 'Unbestätigt', item.visible ? (item.approved ? 'Öffentlich' : 'Freigabe ausstehend') : 'Privat'].join(' · '));
-      if (item.status === 'active' && item.visible && !item.approved) article.append(action('admin_approve', 'Profil freigeben', item.id));
-      if (item.visible) article.append(action('admin_hide', 'Profil ausblenden', item.id));
+      paragraph(article, [states[item.status], item.handle ? label(item.handle) : 'Ohne TikTok-Namen', item.verified ? 'Bestätigt' : 'Unbestätigt'].join(' · '));
       if (item.status === 'suspended') article.append(action('admin_restore', 'Teilnahme wiederherstellen', item.id));
       else article.append(action('admin_suspend', 'Teilnahme aussetzen', item.id));
     });
@@ -383,18 +335,12 @@ async function start() {
 
   const admin = select('[data-admin]');
   const report = select('[data-report-form]');
-  const directories = document.querySelectorAll('[data-directory]');
-  if (!root && !admin && !report && !directories.length) return;
+  if (!root && !admin && !report) return;
   if (root && sandbox) select('[data-member-status]', root).textContent = 'Der TikTok-Test wird geladen.';
   const flags = await api('status');
   if (!flags.membership || flags.sandbox !== sandbox || (sandbox && flags.available)) {
     if (sandbox) select('[data-member-status]').textContent = 'Du kannst die Anmeldung gerade nicht testen.';
     return;
-  }
-  for (const list of directories) {
-    directory(list).catch(() => {
-      select('[data-directory-status]', list).textContent = 'Die Teilnehmerliste ist gerade nicht erreichbar.';
-    });
   }
   if (root) {
     const membership = memberUI(root, flags);
