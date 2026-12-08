@@ -56,7 +56,9 @@ const logo = '<img src="' + assets + 'igel-pop-trio.svg" width="96" height="32" 
 const header = '<header class="masthead"><div class="wrap masthead-inner"><a class="brand" href="' + base + '">' + logo + '<span>Bündnis für demokratische<br><strong>Debattenräume</strong></span></a><nav aria-label="Debattenraum"><a href="' + base + '#regeln">Die drei Igel</a><a href="' + base + 'hosts/">Host-Kit</a><a class="nav-cta" href="' + base + 'mitmachen/">Mitmachen</a></nav></div></header>';
 const footer = '<footer class="debate-footer"><div class="wrap"><div><a class="brand" href="' + base + '">' + logo + '<span>Bündnis für demokratische<br><strong>Debattenräume</strong></span></a><p>Eine Initiative der <a href="/">Wirkungsökonomie</a>.</p></div><nav aria-label="Weiterführende Links"><a href="' + base + 'wissen/">Forschung und Quellen</a><a href="' + base + 'kontakt/">Kontakt und Korrekturen</a><a href="' + base + 'datenschutz/">Datenschutz</a><a href="' + base + 'nutzungsbedingungen/">Nutzungsbedingungen</a><a href="/impressum/">Impressum</a></nav></div></footer>';
 const template = readFileSync('templates/debattenraum.html', 'utf8');
-const cssVersion = createHash('sha256').update(readFileSync(join(root, 'assets/debattenraum.css'))).digest('hex').slice(0, 12);
+const assetVersion = (file) => createHash('sha256').update(readFileSync(join(root, 'assets', file))).digest('hex').slice(0, 12);
+const cssVersion = assetVersion('debattenraum.css');
+const jsVersion = assetVersion('debattenraum.js');
 const sitemapUrls = [];
 function page(path, title, summary, markup, indexable = true) {
   const file = join(root, path);
@@ -65,7 +67,7 @@ function page(path, title, summary, markup, indexable = true) {
   const html = template.replace(/{{([A-Z]+)}}/g, (_, key) => ({
     TITLE: escape(title), DESCRIPTION: escape(summary), CANONICAL: url,
     ROBOTS: indexable ? '<meta name="robots" content="index, follow">' : '<meta name="robots" content="noindex, nofollow">',
-    HEADER: header, FOOTER: footer, CONTENT: markup, CSSVERSION: cssVersion
+    HEADER: header, FOOTER: footer, CONTENT: markup, CSSVERSION: cssVersion, JSVERSION: jsVersion
   })[key]);
   writeFileSync(join(file, 'index.html'), html);
   if (indexable) sitemapUrls.push(url);
@@ -95,7 +97,6 @@ const compassHtml = areas.map((area, index) => '<section class="compass-group wa
   '<details><summary>' + escape(title) + '</summary><div class="compass-answer" id="kompass-' + escape(id) + '"><strong>' + escape(action) + '</strong><p>' + escape(guidance) + '</p><blockquote>„' + escape(example) + '“</blockquote></div></details>'
 )).join('') + '</div></section>').join('');
 const compassLinks = kompass.situations.map(({ id, title }) => '<a id="kompass-' + escape(id) + '" href="' + base + 'hosts/#kompass-' + escape(id) + '">Zum Beispiel „' + escape(title) + '“</a>').join('');
-const profileList = '<div data-directory><p data-directory-status>Hier erscheinen Profile, wenn die Teilnehmenden zustimmen und die Moderation sie freigibt.</p><ul data-profiles></ul></div>';
 
 page('', 'Bündnis für demokratische Debattenräume', description,
   hero +
@@ -103,7 +104,7 @@ page('', 'Bündnis für demokratische Debattenräume', description,
   section('dialog', 'Wo ziehen wir die Grenze?', '<div id="situationen" class="bounds-grid">' + boundaries + '</div><div class="reading boundary-note">' + prose(web.get('Grenzen')) + '</div>', 'tint') +
   section('loesungen', 'Warum hilft das?', '<div class="reading">' + cardList(praxis.gruende) + '</div>') +
   section('praxis', 'Für dein nächstes Live', '<div class="actions">' + link(base + 'hosts/#live-kompass', 'Fälle und Sätze im Live-Kompass', 'button primary') + link(base + 'hosts/', 'Karten im Host-Kit', 'button secondary') + link(base + 'material/', 'Material und Video') + '</div><div class="compass-links">' + compassLinks + '</div>', 'tint') +
-  section('beitritt', 'Drei Igel. Gemeinsame Regeln.', '<p>Schließe dich dem Bündnis an.</p><div class="actions">' + link(base + 'mitmachen/', 'Mitmachen', 'button primary') + '<a href="' + base + 'mitmachen/#hosts">Diese Hosts machen mit</a><a id="faq" href="' + base + 'mitmachen/#faq">Häufige Fragen</a></div>')
+  section('beitritt', 'Drei Igel. Gemeinsame Regeln.', '<p>Schließe dich dem Bündnis an.</p><div class="actions">' + link(base + 'mitmachen/', 'Mitmachen', 'button primary') + '<a id="faq" href="' + base + 'mitmachen/#faq">Häufige Fragen</a></div>')
 );
 
 const ruleLinks = '<ul class="area-links" aria-label="Die drei Regeln">' + areas.map((area) => '<li><a href="' + base + '#' + area.id + '">' + badge(area) + escape(areaTitle(area)) + '</a></li>').join('') + '</ul>';
@@ -130,19 +131,17 @@ const memberUI = `<div id="tiktok-test" data-membership data-charter-hash="${cha
     <form data-action="join" hidden>
       <label class="choice"><input type="checkbox" name="adult" required> Ich bin mindestens 18 Jahre alt.</label>
       <label class="choice"><input type="checkbox" name="charter" required> Ich stimme der Charta (Version 1.0) freiwillig zu. Ich willige ausdrücklich ein, dass meine Daten für die Mitgliedschaft wie im Datenschutzhinweis beschrieben verarbeitet werden.</label>
-      <p data-preview></p><label data-public-choice class="choice"><input type="checkbox" name="public"> Ich willige ein, dass mein bestätigtes Creator-Profil in der öffentlichen Liste erscheint.</label>
       <button class="button primary">Teilnahme bestätigen</button>
     </form>
-    <div data-controls hidden><p data-member-state></p><div class="actions"><button class="button secondary" data-member-action="private">Profil privat stellen</button><button class="button secondary" data-member-action="public">Profil zur Veröffentlichung einreichen</button><button class="button secondary" data-member-action="withdraw">Teilnahme widerrufen</button><button class="button secondary" data-member-action="delete">Bündnisdaten löschen</button></div></div>
+    <div data-controls hidden><p data-member-state></p><div class="actions"><button class="button secondary" data-member-action="withdraw">Teilnahme widerrufen</button><button class="button secondary" data-member-action="delete">Bündnisdaten löschen</button></div></div>
     <p><button class="button secondary" data-sign-out>Abmelden</button> <a href="${base}kontakt/">Hilfe zur Mitgliedschaft</a></p>
   </div>
 </div>`;
 page('mitmachen/', 'Mitmachen und Charta | Debattenräume', 'Lies die Charta und erfahre, wie du dich mit deinem TikTok-Konto anmelden kannst.',
   intro('Drei Igel. Gemeinsame Regeln.', 'Wir können unterschiedliche politische Meinungen haben und uns trotzdem auf faire Regeln für unsere Lives verständigen. Schließe dich dem Bündnis an.') +
   section('charta', 'Die Charta', '<p class="eyebrow">Version 1.0</p><p>Ich verpflichte mich freiwillig:</p><ol class="charter reading">' + charterList + '</ol>' + download('charta-v1.0.txt', 'Charta als Textdatei')) +
-  section('teilnahme', 'Deine Teilnahme', '<p>Um mitzumachen, bestätigst du zuerst dein Creator-Konto bei TikTok. Du stimmst der Teilnahme und der Veröffentlichung deines Profils getrennt zu. Dein Profil bleibt zunächst privat.</p>' + memberUI +
+  section('teilnahme', 'Deine Teilnahme', '<p>Um mitzumachen, bestätigst du zuerst dein Creator-Konto bei TikTok. Danach kannst du der Charta zustimmen. Deine Teilnahme bleibt privat.</p>' + memberUI +
   '<p><a href="' + base + 'datenschutz/">Datenschutzhinweis zur Teilnahme</a></p>', 'tint') +
-  section('hosts', 'Diese Hosts machen mit', profileList) +
   section('faq', 'Häufige Fragen', '<div class="reading">' + ruleLinks + '<div class="faq">' + faqs + '</div>' + communityCue + '</div>', 'tint')
 );
 
@@ -171,7 +170,6 @@ const materials = [
   ['live-overlay.png', 'Live-Overlay', '1080 × 1920 · PNG mit Transparenz'],
   ['info-karte.png', 'Infokarte', '1080 × 1080 · PNG'],
   ['story-teaser.png', 'Story-Teaser', '1080 × 1920 · PNG'],
-  ['badge.png', 'Abzeichen zur Charta', 'PNG · Selbstverpflichtung'],
   ['vorschau.png', 'Linkvorschau', '1200 × 630 · PNG'],
   ['igel-pop-trio.svg', 'Die drei Igel als Vektorgrafik', 'SVG'],
   ...campaignFiles.slice(1).filter(([file]) => file !== 'live-overlay.png').map(([file, label]) => [file, label, 'PNG'])
@@ -180,7 +178,7 @@ page('material/', 'Material und Einführung | Debattenräume', 'Grafiken, Einfü
   intro('Material für dein Live', 'Hier kannst du die Grafiken, das Einführungsvideo und einen Text für deinen eigenen Aufruf herunterladen.') +
   section('downloads', 'Grafiken zum Download', '<div class="material-grid">' + materials.map(([file, label, spec]) =>
     '<article><div class="material-image"><img src="' + assets + file + '" alt="" loading="lazy" decoding="async" width="320" height="180"></div><h3>' + escape(label) + '</h3><p>' + escape(spec) + '</p>' + download(file, label + ' herunterladen') + '</article>'
-  ).join('') + '</div><div class="actions">' + areas.map((area) => download('igel-pop-' + area.id + '_figur.svg', areaTitle(area) + ' · freigestellte Figur')).join('') + '</div><p>Mit dem Abzeichen kannst du zeigen, dass du dich freiwillig an die Regeln hältst. Ob ein Profil offiziell freigegeben ist, siehst du in der öffentlichen Liste.</p>') +
+  ).join('') + '</div><div class="actions">' + areas.map((area) => download('igel-pop-' + area.id + '_figur.svg', areaTitle(area) + ' · freigestellte Figur')).join('') + '</div>') +
   section('video', 'Einführung in rund einer Minute', '<div class="split"><div><video controls playsinline preload="none" width="360" height="640" poster="' + assets + 'story-teaser.png"><source src="' + assets + 'einfuehrung.mp4" type="video/mp4"><track kind="captions" label="Deutsch" srclang="de" src="' + assets + 'einfuehrung.vtt" default></video><p class="note">Mit Computerstimme und deutschen Untertiteln.</p>' + download('einfuehrung.mp4', 'Einführungsvideo · MP4') + '</div><div><h3>Was im Video gesagt wird</h3>' + readJson('video.json').map(([, copy]) => '<p>' + escape(copy.replace('wirkungsoekonomie punkt D E, Schrägstrich Debattenraum', 'wirkungsoekonomie.de/debattenraum')) + '</p>').join('') + '</div></div><div class="reading"><h3>Sprechertext für einen eigenen Aufruf</h3>' + prose(clip) + '<h3>Videobeschreibung</h3>' + prose(caption) + download('einfuehrung.txt', 'Sprechertext, Beschreibung und Einblendungen · TXT') + '</div>', 'tint')
 );
 
@@ -206,7 +204,7 @@ const contact = 'mailto:impact@wirkungsoekonomie.org';
 page('kontakt/', 'Kontakt, Beschwerden und Korrekturen | Debattenräume', 'Kontakt zur Initiative, Beschwerdeverfahren und Korrekturen.',
   intro('Kontakt und Korrekturen', 'Schreib uns, wenn du eine Frage hast, dir ein Fehler aufgefallen ist oder du einen Vorfall melden möchtest.') +
   section('kontakt', 'Wer hinter dem Debattenraum steht', '<div class="reading"><p>Die Wirkungsökonomie hat den Debattenraum gestartet. Wer für die Website verantwortlich ist und wie du uns erreichst, steht im <a href="/impressum/">Impressum</a>.</p>' + link(contact + '?subject=Debattenraum%20%7C%20Kontakt', 'E-Mail an die Initiative', 'button primary') + '</div>') +
-  section('beschwerden', 'So läuft eine Beschwerde ab', '<div class="reading"><ol class="charter"><li>Schreib kurz, was passiert ist und welche Regel betroffen ist. Wenn es einen öffentlichen Link gibt, schick ihn mit.</li><li>Die Moderation prüft die Meldung und hört die Betroffenen an. Bei einem akuten schweren Angriff kann sie ein öffentliches Profil vorläufig ausblenden.</li><li>Die Moderation hält ihre Entscheidung und die Gründe dafür fest. Du kannst weitere Hinweise schicken oder um eine erneute Prüfung bitten.</li><li>Beschwerden und Entscheidungen zu einzelnen Personen behandeln wir vertraulich. Wenn auf der Website ein Fehler steht, berichtigen wir ihn an der betreffenden Stelle.</li></ol>' + link(contact + '?subject=Debattenraum%20%7C%20Beschwerde%20oder%20Korrektur', 'Beschwerde oder Korrektur per E-Mail') + '<div data-report-form hidden><h3>Hinweis an die Moderation</h3><form data-action="report"><label>Kategorie <select name="category" required><option value="correction">Korrektur</option><option value="conduct">Regelverstoß</option><option value="privacy">Datenschutz</option></select></label><label>Was ist passiert? <textarea name="details" minlength="20" maxlength="1200" required></textarea></label><label>Öffentlicher Link (freiwillig) <input name="link" type="url" maxlength="400"></label><label class="trap" hidden>Website <input name="website" tabindex="-1" autocomplete="off"></label><button class="button primary">Hinweis übermitteln</button></form><p data-report-status role="status"></p></div></div>', 'tint')
+  section('beschwerden', 'So läuft eine Beschwerde ab', '<div class="reading"><ol class="charter"><li>Schreib kurz, was passiert ist und welche Regel betroffen ist. Wenn es einen öffentlichen Link gibt, schick ihn mit.</li><li>Die Moderation prüft die Meldung und hört die Betroffenen an. Bei einem akuten schweren Angriff kann sie eine Teilnahme vorläufig aussetzen.</li><li>Die Moderation hält ihre Entscheidung und die Gründe dafür fest. Du kannst weitere Hinweise schicken oder um eine erneute Prüfung bitten.</li><li>Beschwerden und Entscheidungen zu einzelnen Personen behandeln wir vertraulich. Wenn auf der Website ein Fehler steht, berichtigen wir ihn an der betreffenden Stelle.</li></ol>' + link(contact + '?subject=Debattenraum%20%7C%20Beschwerde%20oder%20Korrektur', 'Beschwerde oder Korrektur per E-Mail') + '<div data-report-form hidden><h3>Hinweis an die Moderation</h3><form data-action="report"><label>Kategorie <select name="category" required><option value="correction">Korrektur</option><option value="conduct">Regelverstoß</option><option value="privacy">Datenschutz</option></select></label><label>Was ist passiert? <textarea name="details" minlength="20" maxlength="1200" required></textarea></label><label>Öffentlicher Link (freiwillig) <input name="link" type="url" maxlength="400"></label><label class="trap" hidden>Website <input name="website" tabindex="-1" autocomplete="off"></label><button class="button primary">Hinweis übermitteln</button></form><p data-report-status role="status"></p></div></div>', 'tint')
 );
 
 function informationSections(file) {
@@ -226,7 +224,7 @@ page('auth/tiktok/callback/', 'TikTok-Bestätigung | Debattenräume', 'Nach der 
   intro('Kontobestätigung', 'Du kommst von TikTok zurück. Gleich geht es weiter zur Teilnahme.') + '<div class="wrap"><p data-oauth-status role="status">Wenn es hier nicht weitergeht, geh zurück zur Teilnahme und starte die TikTok-Bestätigung erneut.</p><p><a data-oauth-retry href="' + base + 'mitmachen/">Zur Teilnahme</a></p></div>', false);
 
 page('verwaltung/', 'Moderation | Debattenräume', 'Geschützter Arbeitsbereich für die Moderation.',
-  intro('Moderation', 'Anträge, Profilfreigaben und Beschwerden bearbeiten.') + '<section class="section"><div class="wrap" data-admin><p data-admin-status role="status">Melde dich über die Teilnahme-Seite an, um den Moderationsbereich zu öffnen.</p><a href="' + base + 'mitmachen/">Zur Anmeldung</a><div data-admin-output></div></div></section>', false);
+  intro('Moderation', 'Teilnahmen, Beschwerden und Korrekturen bearbeiten.') + '<section class="section"><div class="wrap" data-admin><p data-admin-status role="status">Melde dich über die Teilnahme-Seite an, um den Moderationsbereich zu öffnen.</p><a href="' + base + 'mitmachen/">Zur Anmeldung</a><div data-admin-output></div></div></section>', false);
 
 const sitemapPath = 'sitemap.xml';
 let sitemap = readFileSync(sitemapPath, 'utf8').replace(/\s*<url>\s*<loc>https:\/\/wirkungsoekonomie\.de\/debattenraum\/[^<]*<\/loc>[\s\S]*?<\/url>/g, '');

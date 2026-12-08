@@ -137,13 +137,3 @@ for i, (label, copy) in enumerate(data["antworten"]):
 text(draw, (68, 1745), "Hey, denk an die Igelz!", 39, petrol, True)
 text(draw, (68, 1820), url, 31, petrol)
 save(image, "host-karte-handy.png")
-
-image = Image.new("RGB", (1080, 520), "#e7efe9")
-draw = ImageDraw.Draw(image)
-trio(image, (207, 253), 338)
-text(draw, (403, 98), "Faire Debatte", 67, petrol, True)
-text(draw, (403, 215), "Ich halte mich an die Charta", 38, petrol)
-text(draw, (403, 278), "Hey, denk an die Igelz!", 27, petrol)
-text(draw, (403, 332), labels, 23, petrol)
-text(draw, (403, 402), url, 26, petrol)
-save(image, "badge.png")

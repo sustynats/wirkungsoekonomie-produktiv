@@ -2,8 +2,8 @@ const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const subjectPattern = /^[a-f0-9]{64}$/;
 const handlePattern = /^[a-z0-9_][a-z0-9_.]{0,24}$/;
 const pkce = /^[A-Za-z0-9._~-]{43,128}$/;
-const actions = new Set(['account','private','public','withdraw','delete','logout','report','join']);
-const moderation = new Set(['admin_list','admin_approve','admin_hide','admin_suspend','admin_restore','admin_report_review','admin_report_resolved']);
+const actions = new Set(['account','private','withdraw','delete','logout','report','join']);
+const moderation = new Set(['admin_list','admin_hide','admin_suspend','admin_restore','admin_report_review','admin_report_resolved']);
 
 class Failure extends Error {
   constructor(status, code) { super(code); this.status = status; }
@@ -114,7 +114,8 @@ export function createDebateHandler(config, fetcher = fetch) {
   async function process(op, body, token) {
     if (op === 'status') return { available, membership:memberService, oauth, sandbox };
     if (!memberService || !supabase || !publishable || !serviceRole) reject(503, 'unavailable');
-    if (op === 'directory') return await rpc('directory', null, { offset:pageOffset(body.offset) });
+    // Keep cached clients compatible while the participant directory is paused.
+    if (op === 'directory') return { profiles:[] };
     if (op === 'start_oauth') {
       if (!oauth) reject(503, 'closed');
       if (!/^[A-Za-z0-9_-]{43}$/.test(body.challenge || '')) reject(400, 'invalid');
@@ -154,8 +155,8 @@ export function createDebateHandler(config, fetcher = fetch) {
     }
 
     if (op === 'join') {
-      if (!subjectPattern.test(body.hash || '') || body.adult !== true || body.charter !== true || typeof body.public !== 'boolean') reject(400, 'invalid');
-      return await rpc(op, actor, { adult:true, charter:true, hash:body.hash, public:body.public });
+      if (!subjectPattern.test(body.hash || '') || body.adult !== true || body.charter !== true) reject(400, 'invalid');
+      return await rpc(op, actor, { adult:true, charter:true, hash:body.hash, public:false });
     }
     if (op === 'report') {
       if (!['correction','conduct','privacy'].includes(body.category) || body.website) reject(400, 'invalid');
@@ -174,7 +175,7 @@ export function createDebateHandler(config, fetcher = fetch) {
       if (!uuid.test(body.id || '')) reject(400, 'invalid');
       return await rpc(op, actor, { id:body.id, reason:text(body.reason,10,400) });
     }
-    return await rpc(op, actor, op === 'public' ? { public:body.public === true } : {});
+    return await rpc(op, actor);
   }
 
   return async (req) => {

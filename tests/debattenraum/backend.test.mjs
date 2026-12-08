@@ -59,7 +59,7 @@ function memberFixture(overrides={}) {
     changes.push([op,actor_id,input]);
     if (op === 'rate') return json({allowed:true});
     if (op === 'admin_list') return json({code:'42501'},403);
-    if (op === 'directory') return json({profiles:[]});
+    if (op === 'directory') return json({profiles:[{handle:'confirmed_account'}]});
     return json({});
   });
   return {handler,changes,useProvider:next=>{provider=next;},useUsername:next=>{preferredUsername=next;}};
@@ -115,8 +115,12 @@ test('The registered sandbox identity can authenticate without storing a members
 
 test('Membership writes trust Auth ownership and retain the moderation privilege gate', async () => {
   const {handler,changes} = memberFixture();
-  assert.equal((await send(handler,{op:'public',member_id:otherActor,public:true})).status,200);
-  assert.deepEqual(changes.find(([op])=>op==='public'),['public',actor,{public:true}]);
+  assert.equal((await send(handler,{op:'join',member_id:otherActor,adult:true,charter:true,hash:id,public:true})).status,200);
+  assert.deepEqual(changes.find(([op])=>op==='join'),['join',actor,{adult:true,charter:true,hash:id,public:false}]);
+  assert.deepEqual(await (await send(handler,{op:'directory'},origin,null)).json(),{profiles:[]});
+  assert.equal((await send(handler,{op:'public',public:true})).status,404);
+  assert.equal((await send(handler,{op:'admin_approve',id:otherActor,reason:'Test der Privatsphäre'})).status,404);
+  assert.ok(!changes.some(([op])=>['directory','public','admin_approve'].includes(op)));
   assert.equal((await send(handler,{op:'admin_list'})).status,403);
   assert.equal((await send(handler,{op:'report',category:'conduct',details:'Ein konkreter Vorfall im Live.',website:'bot.example.invalid'})).status,400);
   assert.equal((await send(handler,{op:'logout'})).status,200);

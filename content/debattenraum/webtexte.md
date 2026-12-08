@@ -16,9 +16,9 @@ Die Regeln gelten für Gäste, Hosts, Moderation und die eigene Community. Eine 
 
 **Was bestätigt TikTok?** Die Anmeldung bestätigt deinen Zugriff auf das TikTok-Konto. Die freiwillige Zustimmung zur Charta folgt danach.
 
-**Kann ich mein Profil privat lassen?** Ja. Du entscheidest separat, ob die Moderation dein Profil für die öffentliche Liste prüfen soll.
+**Wer sieht, dass ich mitmache?** Deine Teilnahme bleibt privat.
 
-**Wie beende ich meine Teilnahme?** Melde dich über TikTok an. Dort kannst du die Teilnahme oder die Veröffentlichung deines Profils widerrufen.
+**Wie beende ich meine Teilnahme?** Melde dich über TikTok an. Dort kannst du deine Teilnahme widerrufen.
 
 **Wie melde ich einen Fehler oder Vorfall?** Auf der Kontaktseite kannst du der Moderation schreiben.
 

@@ -39,7 +39,11 @@ test('Public routes, search metadata, share image and staging visibility', () =>
   assert.match(callback, /data-oauth-retry href="\/debattenraum\/mitmachen\/"/);
   assert.doesNotMatch(callback, /Die Bestätigung wird geprüft/);
   assert.doesNotMatch(readPage('mitmachen/'), /type="email"|Anmeldelink|Profilcode anfordern/);
-  assert.ok(!readPage('mitmachen/').includes('name="public" checked'));
+  assert.match(readPage('mitmachen/'), /Deine Teilnahme bleibt privat\./);
+  for (const route of ['', 'mitmachen/', 'material/']) {
+    assert.doesNotMatch(readPage(route), /data-directory|data-public-choice|name="public"|Diese Hosts machen mit|Abzeichen zur Charta|badge\.png/);
+  }
+  assert.ok(!existsSync('debattenraum/assets/badge.png'));
   const homepage = readPage();
   assert.match(homepage, /<title>Bündnis für demokratische Debattenräume<\/title>/);
   assert.match(homepage, /<h2>Denk an die drei Igel!<\/h2>/);
