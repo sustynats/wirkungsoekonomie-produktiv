@@ -19,14 +19,19 @@
     },
     "editorial-status": {
       "firstSeen": "2026-12-09T01:05:56.838Z",
-      "active": false
-    },
-    "delivery-wirkungsticker.yml": {
-      "firstSeen": "2026-12-09T01:08:17.527Z",
       "active": true
     }
   },
-  "outbox": [],
+  "outbox": [
+    {
+      "id": "ca928005bd474692844f39a4",
+      "content": "⚠ WÖk-Betriebsstörung\nPrivate Redaktionsverarbeitung: Redaktionsjournal nicht pruefbar (BRIDGE_RUN_LOCKED). Fehlende Entwuerfe und Publikationsquittungen duerfen nicht als erledigt gelten.\nSeit: 2026-12-09T01:05:56.838Z\nhttps://github.com/sustynats/wirkungsoekonomie-produktiv/actions/workflows/ops-discord-monitor.yml"
+    },
+    {
+      "id": "a6a6f2d67753001467685c28",
+      "content": "✓ WÖk-Störung behoben\nNachrichtenimport\nPrüfung: 2026-12-09T01:21:05.928Z"
+    }
+  ],
   "dailyDate": "2026-12-08",
   "public_delivery": {
     "started_at": "2026-09-14T05:06:00.782Z",
@@ -4177,7 +4182,7 @@
       }
     },
     "last_new_at": "2026-11-22T23:20:51.984Z",
-    "checked_at": "2026-12-09T01:08:17.527Z",
+    "checked_at": "2026-12-09T01:21:05.928Z",
     "last_current_new_at": "2026-11-22T22:20:51.616Z"
   },
   "recovery_attempts": [
