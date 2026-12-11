@@ -210,7 +210,8 @@
   .debattenraum:has(.rule-stack) .subhero{display:block!important;padding:0;border:0;background:#fff}
   .debattenraum .rule-stack{display:block}
   .debattenraum .rule-detail{margin-bottom:.55rem}
-  .debattenraum .rule-detail summary{break-after:avoid}
+  .debattenraum .rule-detail summary,.debattenraum:has(.rule-stack) :is(h1,h2,h3){break-after:avoid}
+  .debattenraum .rule-intro p{orphans:3;widows:3}
   .debattenraum .rule-detail::details-content{content-visibility:visible!important;height:auto!important}
   .debattenraum .rule-tools,.debattenraum .rule-summary,.debattenraum .rule-permalink{display:none}
   .debattenraum .rule-detail,.debattenraum .rule-table :is(td,th){background:#fff}
