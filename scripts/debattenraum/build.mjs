@@ -1,12 +1,14 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { endpoint as registrationEndpoint } from '../../debattenraum/assets/konfiguration.js';
 
 const content = 'content/debattenraum';
 const root = 'debattenraum';
 const base = '/debattenraum/';
 const assets = base + 'assets/';
 const site = 'https://wirkungsoekonomie.de';
+const registrationConfigured = Boolean(registrationEndpoint);
 const description = 'Drei Igel für faire politische Lives. Wer darf teilnehmen? Was wird diskutiert? Welche Regeln gelten?';
 const read = (file) => readFileSync(join(content, file), 'utf8');
 const readJson = (file) => JSON.parse(read(file));
@@ -64,7 +66,8 @@ function download(name, label) {
 const trio = '<img src="' + assets + 'igel-trio.svg" width="96" height="32" alt="">';
 const logoAlt = 'Logo des Bündnisses für demokratische Debattenräume: drei Igel mit Mikrofon, Kompass und Regelbuch vor einer lila Kuppel';
 const logo = '<img class="plaque" src="' + assets + 'logo-debattenraeume.svg" width="1200" height="1200" alt="' + escape(logoAlt) + '">';
-const header = '<header class="masthead"><div class="wrap masthead-inner"><a class="brand" href="' + base + '">' + trio + '<span>Bündnis für demokratische<br><strong>Debattenräume</strong></span></a><nav aria-label="Debattenraum"><a href="' + base + '#regeln">Die drei Igel</a><a href="' + base + 'hosts/">Host-Kit</a><a class="nav-cta" href="' + base + 'mitmachen/">Mitmachen</a></nav></div></header>';
+const charterPath = base + 'mitmachen/';
+const header = '<header class="masthead"><div class="wrap masthead-inner"><a class="brand" href="' + base + '">' + trio + '<span>Bündnis für demokratische<br><strong>Debattenräume</strong></span></a><nav aria-label="Debattenraum"><a href="' + base + '#regeln">Die drei Igel</a><a href="' + base + 'hosts/">Host-Kit</a><a class="nav-cta" href="' + charterPath + '">' + (registrationConfigured ? 'Mitmachen' : 'Charta') + '</a></nav></div></header>';
 const footer = '<footer class="debate-footer"><div class="wrap"><div><a class="footer-logo" href="' + base + '">' + logo + '</a><p>Eine Initiative der <a href="/">Wirkungsökonomie</a>.</p></div><nav aria-label="Weiterführende Links"><a href="' + base + 'regeln/">Regelwerk</a><a href="' + base + 'wissen/">Grundlagen und Quellen</a><a href="' + base + 'kontakt/">Kontakt und Korrekturen</a><a href="' + base + 'datenschutz/">Datenschutz</a><a href="' + base + 'nutzungsbedingungen/">Nutzungsbedingungen</a><a href="/impressum/">Impressum</a></nav></div></footer>';
 const template = readFileSync('templates/debattenraum.html', 'utf8');
 const assetVersion = (file) => createHash('sha256').update(readFileSync(join(root, 'assets', file))).digest('hex').slice(0, 12);
@@ -119,7 +122,7 @@ page('', 'Bündnis für demokratische Debattenräume', description,
   section('praxis', 'Was sag ich im Live?', '<p>Such dir die Situation aus, die gerade vorkommt. Jede Antwort enthält einen Satz, den du direkt sagen kannst.</p><div class="compass">' + practiceExamples + '</div><div class="actions">' + link(base + 'hosts/#live-kompass', 'Mehr Situationen im Live-Kompass', 'button primary') + link(base + 'hosts/', 'Karten im Host-Kit', 'button secondary') + link(base + 'material/', 'Material und Video') + '</div><div class="compass-links">' + compassLinks + '</div>', 'tint') +
   section('dialog', 'Wo ziehen wir die Grenze?', '<div id="situationen" class="bounds-grid">' + boundaries + '</div><div class="reading boundary-note">' + prose(web.get('Grenzen')) + '</div>') +
   section('loesungen', 'Wofür wir stehen', '<div class="reading">' + prose(web.get('Selbstverständnis')) + '<p id="belgien">' + link(base + 'wissen/', 'Grundlagen und Quellen') + '</p></div>', 'tint') +
-  section('beitritt', 'Drei Igel. Gemeinsame Regeln.', '<p>Schließe dich dem Bündnis an.</p><div class="actions">' + link(base + 'mitmachen/', 'Mitmachen', 'button primary') + '<a id="faq" href="' + base + 'mitmachen/#faq">Häufige Fragen</a></div>')
+  section('beitritt', 'Drei Igel. Gemeinsame Regeln.', '<div class="actions">' + link(charterPath, registrationConfigured ? 'Mitmachen' : 'Charta lesen', registrationConfigured ? 'button primary' : 'button secondary') + '<a id="faq" href="' + charterPath + '#faq">Häufige Fragen</a></div>')
 );
 
 const ruleSummaries = readJson('regel-kurz.json');
@@ -167,7 +170,7 @@ const charterList = charterClauses.map((item, index) => {
   return '<li><span class="charter-tag">' + escape(areaTitle(area)) + '</span> ' + escape(item.replace(/^\d+\. /, '')) + '</li>';
 }).join('');
 const memberUI = `<div id="tiktok-test" data-membership data-charter-hash="${charterHash}">
-  <p data-member-status role="status">Zum Mitmachen brauchen wir noch TikToks Freigabe für die Anmeldung.</p>
+  <p data-member-status role="status">${registrationConfigured ? 'Der Anmeldestatus wird geladen.' : 'Die Anmeldung ist geschlossen. Wir warten auf TikToks Freigabe.'}</p>
   <div data-login hidden><p>Bestätige dein Creator-Konto direkt bei TikTok. Hier findest du den <a href="/debattenraum/datenschutz/">Datenschutzhinweis</a>.</p><button type="button" class="button primary" data-tiktok disabled>Mit TikTok bestätigen</button></div>
   <div data-account hidden>
     <p data-verification></p>
@@ -180,11 +183,12 @@ const memberUI = `<div id="tiktok-test" data-membership data-charter-hash="${cha
     <p><button class="button secondary" data-sign-out>Abmelden</button> <a href="${base}kontakt/">Hilfe zur Mitgliedschaft</a></p>
   </div>
 </div>`;
-page('mitmachen/', 'Mitmachen und Charta | Debattenräume', 'Lies die Charta und erfahre, wie du dich mit deinem TikTok-Konto anmelden kannst.',
-  intro('Drei Igel. Gemeinsame Regeln.', 'Wir können unterschiedliche politische Meinungen haben und uns trotzdem auf faire Regeln für unsere Lives verständigen. Schließe dich dem Bündnis an.') +
-  section('selbstverpflichtung', 'Ich schütze demokratische Debattenräume.', '<div class="reading"><p class="eyebrow">Selbstverpflichtung · Version 2.0</p>' + prose(charterV2) + '<p class="note">Diese Fassung ist für künftige Beitritte vorgesehen. Bereits erteilte Zustimmungen gelten für ihre jeweilige Charta-Version. Die Anmeldung ist derzeit geschlossen.</p><div class="actions">' + link(base + 'mitmachen/#teilnahme', 'Dem Bündnis beitreten', 'button primary') + download('charta-v2.0.md', 'Selbstverpflichtung herunterladen') + '</div></div>') +
-  section('charta', 'Die Charta', '<p class="eyebrow">Version 1.0</p><p>Ich verpflichte mich freiwillig:</p><ol class="charter reading">' + charterList + '</ol>' + download('charta-v1.0.txt', 'Charta als Textdatei')) +
-  section('teilnahme', 'Deine Teilnahme', '<p>Um mitzumachen, bestätigst du zuerst dein Creator-Konto bei TikTok. Danach kannst du der Charta zustimmen. Deine Teilnahme bleibt privat.</p>' + memberUI +
+page('mitmachen/', (registrationConfigured ? 'Mitmachen und Charta' : 'Charta des Bündnisses') + ' | Debattenräume', 'Die freiwillige Selbstverpflichtung des Bündnisses und der Stand der privaten Anmeldung.',
+  intro('Drei Igel. Gemeinsame Regeln.', 'Wir können unterschiedliche politische Meinungen haben und uns trotzdem auf faire Regeln für unsere Lives verständigen.') +
+  section('selbstverpflichtung', 'Ich schütze demokratische Debattenräume.', '<div class="reading"><p class="eyebrow">Selbstverpflichtung · Version 2.0</p>' + prose(charterV2) + '<p class="note">Diese Fassung ist für künftige Beitritte vorgesehen. Bereits erteilte Zustimmungen gelten für ihre jeweilige Charta-Version.</p><div class="actions">' + (registrationConfigured ? link(charterPath + '#teilnahme', 'Dem Bündnis beitreten', 'button primary') : '') + download('charta-v2.0.md', 'Selbstverpflichtung herunterladen') + '</div></div>') +
+  section('charta', 'Bisherige Charta', '<p class="eyebrow">Version 1.0</p><p>Ich verpflichte mich freiwillig:</p><ol class="charter reading">' + charterList + '</ol>' + download('charta-v1.0.txt', 'Charta als Textdatei')) +
+  section('teilnahme', registrationConfigured ? 'Deine Teilnahme' : 'Stand der Anmeldung', (registrationConfigured ? '<p>Um mitzumachen, bestätigst du zuerst dein Creator-Konto bei TikTok. Danach kannst du der Charta zustimmen. Deine Teilnahme bleibt privat.</p>' : '') + memberUI +
+  (registrationConfigured ? '' : '<p>Wenn die Anmeldung öffnet, bleibt jede Teilnahme privat.</p>') +
   '<p><a href="' + base + 'datenschutz/">Datenschutzhinweis zur Teilnahme</a></p>', 'tint') +
   section('faq', 'Häufige Fragen', '<div class="reading">' + ruleLinks + '<div class="faq">' + faqs + '</div>' + communityCue + '</div>', 'tint')
 );

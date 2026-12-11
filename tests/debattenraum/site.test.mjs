@@ -33,7 +33,7 @@ test('Public routes, search metadata, share image and staging visibility', () =>
     assert.ok(!sitemap.includes(origin + '/debattenraum/' + route));
   }
   assert.match(read('debattenraum/assets/konfiguration.js'), /export const endpoint = '';/);
-  assert.match(readPage('mitmachen/'), /Zum Mitmachen brauchen wir noch TikToks Freigabe für die Anmeldung\./);
+  assert.match(readPage('mitmachen/'), /Die Anmeldung ist geschlossen\. Wir warten auf TikToks Freigabe\./);
   assert.match(readPage('mitmachen/'), /data-login hidden/);
   assert.match(readPage('mitmachen/'), /data-tiktok disabled>Mit TikTok bestätigen/);
   assert.match(readPage('mitmachen/'), /id="tiktok-test" data-membership/);
@@ -41,7 +41,8 @@ test('Public routes, search metadata, share image and staging visibility', () =>
   assert.match(callback, /data-oauth-retry href="\/debattenraum\/mitmachen\/"/);
   assert.doesNotMatch(callback, /Die Bestätigung wird geprüft/);
   assert.doesNotMatch(readPage('mitmachen/'), /type="email"|Anmeldelink|Profilcode anfordern/);
-  assert.match(readPage('mitmachen/'), /Deine Teilnahme bleibt privat\./);
+  assert.match(readPage('mitmachen/'), /bleibt jede Teilnahme privat\./);
+  assert.doesNotMatch(readPage('mitmachen/'), /Dem Bündnis beitreten/);
   for (const route of ['', 'mitmachen/', 'material/']) {
     assert.doesNotMatch(readPage(route), /data-directory|data-public-choice|name="public"|Diese Hosts machen mit|Abzeichen zur Charta|badge\.png/);
   }
@@ -49,6 +50,8 @@ test('Public routes, search metadata, share image and staging visibility', () =>
   const homepage = readPage();
   assert.match(homepage, /<title>Bündnis für demokratische Debattenräume<\/title>/);
   assert.match(homepage, /<h2>Denk an die drei Igel!<\/h2>/);
+  assert.match(homepage, /class="nav-cta" href="\/debattenraum\/mitmachen\/">Charta<\/a>/);
+  assert.doesNotMatch(homepage, /Schließe dich dem Bündnis an|>Mitmachen</);
   assert.match(homepage, /class="hero-logo"><img[^>]+logo-debattenraeume\.svg/);
   assert.match(readPage('hosts/'), /Hey, denk an die Igelz!/);
   const searchEntrypoints = JSON.parse(read('assets/search/search-curated-entrypoints.json'));
