@@ -334,12 +334,12 @@ function prepareRulebook() {
   });
 
   if (!navigator.clipboard) return;
-  for (const button of document.querySelectorAll('[data-copy-markdown]')) {
-    const status = select('[data-markdown-status]', button.closest('[data-rule-tools]'));
+  for (const button of document.querySelectorAll('[data-copy-rules]')) {
+    const status = select('[data-rules-copy-status]', button.closest('[data-rule-tools]'));
     show(button, true);
     bind(button, 'click', status, async () => {
       try {
-        const markdown = fetch(button.dataset.copyMarkdown).then(response => {
+        const markdown = fetch(button.dataset.copyRules).then(response => {
           if (!response.ok) throw new Error('unavailable');
           return response.text();
         });
@@ -349,9 +349,9 @@ function prepareRulebook() {
         } else {
           await navigator.clipboard.writeText(await markdown);
         }
-        status.textContent = 'Markdown kopiert.';
+        status.textContent = 'Regeln kopiert.';
       } catch {
-        status.textContent = 'Kopieren hat nicht geklappt. Du kannst die Markdown-Datei herunterladen.';
+        status.textContent = 'Kopieren hat nicht geklappt. Du kannst den Regeltext herunterladen.';
       }
     });
   }
