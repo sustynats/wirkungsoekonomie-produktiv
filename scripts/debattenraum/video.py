@@ -16,7 +16,7 @@ args = parser.parse_args()
 out = Path("debattenraum/assets").resolve()
 scenes = json.loads(Path("content/debattenraum/video.json").read_text())
 areas = json.loads(Path("content/debattenraum/praxis.json").read_text())["schutzbereiche"]
-colors = ["#143b43", "#20545b", "#143b43", "#275b57", "#143b43", "#20545b"]
+aubergine = "#3A1A54"
 serif = ImageFont.truetype(args.serif, 62)
 sans = ImageFont.truetype(args.sans, 32)
 small = ImageFont.truetype(args.sans, 25)
@@ -55,24 +55,24 @@ with tempfile.TemporaryDirectory(prefix="debattenraum-clip-") as directory:
         script.write_text(narration, encoding="utf-8")
         run(args.piper, "-m", args.model, "-i", str(script), "-f", str(audio), "--length-scale", "1.02", "--sentence-silence", "0.12")
         duration = float(run("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(audio)))
-        frame = Image.new("RGB", (720, 1280), colors[i])
+        frame = Image.new("RGB", (720, 1280), aubergine)
         draw = ImageDraw.Draw(frame)
-        draw.text((64, 86), "BÜNDNIS FÜR DEMOKRATISCHE DEBATTENRÄUME", font=small, fill="#c5e8d9")
-        draw.line((64, 146, 656, 146), fill="#a6c4bd", width=2)
-        draw.multiline_text((62, 210), wrap(heading, serif), font=serif, spacing=9, fill="#f7f5f0")
+        draw.text((64, 86), "BÜNDNIS FÜR DEMOKRATISCHE DEBATTENRÄUME", font=small, fill="#E4D6F3")
+        draw.line((64, 146, 656, 146), fill="#B9A2D6", width=2)
+        draw.multiline_text((62, 210), wrap(heading, serif), font=serif, spacing=9, fill="#FAF7FC")
         active = areas[i - 1:i] if 1 <= i <= len(areas) else areas
         size = 340 if len(active) == 1 else 180
         for j, area in enumerate(active):
-            file = out / ("igel-pop-" + area["id"] + "_rund.png")
+            file = out / ("igel-" + area["id"] + "_rund.png")
             with Image.open(file) as original:
                 badge = ImageOps.contain(original.convert("RGBA"), (size, size))
             x = 360 + (j - (len(active) - 1) / 2) * (size + 16) - size / 2
             frame.paste(badge, (int(x), 674 - size // 2), badge)
         if len(active) == 1:
             claim = active[0]["claim"]
-            draw.text((360, 896), claim, font=sans, anchor="mm", fill="#f7f5f0")
-        draw.line((64, 1070, 656, 1070), fill="#a6c4bd", width=2)
-        draw.text((64, 1128), "wirkungsoekonomie.de/debattenraum", font=sans, fill="#c5e8d9")
+            draw.text((360, 896), claim, font=sans, anchor="mm", fill="#FAF7FC")
+        draw.line((64, 1070, 656, 1070), fill="#B9A2D6", width=2)
+        draw.text((64, 1128), "wirkungsoekonomie.de/debattenraum", font=sans, fill="#E4D6F3")
         image = stem.with_suffix(".png")
         frame.save(image)
         segment = stem.with_suffix(".mp4")

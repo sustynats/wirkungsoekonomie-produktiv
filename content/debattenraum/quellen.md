@@ -1,6 +1,6 @@
 # Quellen und Grenzen
 
-Die Wissensseite verlinkt auf die Originale in `forschung.json`.
+Die Wissensseite verlinkt auf die Originale in `forschung.json`. `grundlagen.md` enthält die Einordnung der belgischen Regelung, des deutschen Pressekodex, des menschenrechtlichen Rahmens und die Forschungsgrenzen.
 
 ## Belgisches Vorbild
 
@@ -12,6 +12,6 @@ Karl Poppers Anmerkung 4 zu Kapitel 7 in Band I begründet die Offenheit für Wi
 
 ## Die drei Schutzbereiche
 
-- WER? - Personen. Whites Beobachtung eines Nachrichtenredakteurs liefert den Ausgangspunkt für die Frage, wer in einem Format Zugang erhält.
-- WAS? - Themen. McCombs und Shaw untersuchten Themengewichtung. Entman beschrieb die Bedeutung des sprachlichen Rahmens. Iyengar, Peters und Kinder prüften in Experimenten, welche Themen bei der Beurteilung einer Person besonders berücksichtigt wurden.
-- WIE? - Regeln. Die Quellen behandeln Wiederholung, Scheinausgewogenheit, Gesprächston und Korrekturen. Sie untersuchen jeweils einzelne Mechanismen. Das Zusammenspiel der drei Regeln im Live ist eine offene Forschungsfrage.
+- WER? - Die Bühne. Whites Beobachtung eines Nachrichtenredakteurs liefert den Ausgangspunkt für die Frage, wer in einem Format Zugang erhält.
+- WAS? - Das Thema. McCombs und Shaw untersuchten Themengewichtung. Entman beschrieb die Bedeutung des sprachlichen Rahmens. Iyengar, Peters und Kinder prüften in Experimenten, welche Themen bei der Beurteilung einer Person besonders berücksichtigt wurden.
+- WIE? - Die Regeln. Die Quellen behandeln Wiederholung, Scheinausgewogenheit, Gesprächston und Korrekturen. Sie untersuchen jeweils einzelne Mechanismen. Das Zusammenspiel der drei Regeln im Live ist eine offene Forschungsfrage.

@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path';
 const read = (file) => readFileSync(file, 'utf8');
 const readPage = (route = '') => read('debattenraum/' + route + 'index.html');
 const origin = 'https://wirkungsoekonomie.de';
-const routes = ['', 'wissen/', 'mitmachen/', 'hosts/', 'material/', 'kontakt/', 'datenschutz/', 'nutzungsbedingungen/'];
+const routes = ['', 'regeln/', 'wissen/', 'mitmachen/', 'hosts/', 'material/', 'kontakt/', 'datenschutz/', 'nutzungsbedingungen/'];
 
 test('Public routes, search metadata, share image and staging visibility', () => {
   const sitemap = read('sitemap.xml');
@@ -21,6 +21,8 @@ test('Public routes, search metadata, share image and staging visibility', () =>
     assert.ok(sitemap.includes('<loc>' + url + '</loc>'));
     assert.match(html, /<meta name="robots" content="index, follow">/);
     assert.equal(html.match(/<h1(?:\s|>)/g)?.length, 1);
+    assert.doesNotMatch(html, /igel-pop-|#143b43|#226b61/i);
+    assert.match(html, /rel="icon" href="\/debattenraum\/assets\/igel-was_rund\.svg"/);
     for (const [, asset] of html.matchAll(/(?:href|src)="(\/debattenraum\/[^"#?]+)(?:\?[^"#]*)?"/g)) {
       if (asset.endsWith('/')) assert.ok(existsSync(asset.slice(1) + 'index.html'), asset);
       else assert.ok(existsSync(asset.slice(1)), asset);
@@ -47,10 +49,12 @@ test('Public routes, search metadata, share image and staging visibility', () =>
   const homepage = readPage();
   assert.match(homepage, /<title>Bündnis für demokratische Debattenräume<\/title>/);
   assert.match(homepage, /<h2>Denk an die drei Igel!<\/h2>/);
+  assert.match(homepage, /class="hero-logo"><img[^>]+logo-debattenraeume\.svg/);
   assert.match(readPage('hosts/'), /Hey, denk an die Igelz!/);
   const searchEntrypoints = JSON.parse(read('assets/search/search-curated-entrypoints.json'));
   const debate = searchEntrypoints.find(entry => entry.url === '/debattenraum/');
   assert.ok(debate.match.includes('demokratische debattenräume'));
+  assert.ok(searchEntrypoints.some(entry => entry.url === '/debattenraum/regeln/'));
   assert.match(homepage, /href="\/debattenraum\/datenschutz\/">Datenschutz</);
   assert.match(homepage, /href="\/debattenraum\/nutzungsbedingungen\/">Nutzungsbedingungen</);
 });
@@ -89,6 +93,10 @@ test('All compass situations and the charter render directly into HTML', () => {
   const hash = createHash('sha256').update(charter).digest('hex');
   const membership = readPage('mitmachen/');
   assert.ok(membership.includes(hash));
+  assert.match(membership, /Selbstverpflichtung · Version 2\.0/);
+  assert.equal(membership.match(/data-charter-hash=/g)?.length, 1);
+  assert.match(membership, /Ich stimme der Charta \(Version 1\.0\)/);
+  assert.equal(read('debattenraum/assets/charta-v2.0.md'), read('content/debattenraum/selbstverpflichtung-v2.0.md'));
   const clauses = charter.trim().split('\n').slice(2);
   assert.equal(groups.flatMap(group => group.charter).sort((a, b) => a - b).join(), '1,2,3,4,5,6,7');
   for (const [index, clause] of clauses.entries()) {
@@ -98,8 +106,24 @@ test('All compass situations and the charter render directly into HTML', () => {
   assert.ok(read('ops/debattenraum/supabase/migrations/20261203000100_debate_membership.sql').includes(hash));
 });
 
+test('Rulebook has 25 stable, collapsed rules, printable examples and matching Markdown', () => {
+  const html = readPage('regeln/');
+  const ids = [...html.matchAll(/<details class="rule-detail" id="((?:wer|was|wie)-\d+)">/g)].map(([, id]) => id);
+  const expected = Object.entries({wer:8, was:7, wie:10}).flatMap(([area, count]) => Array.from({length:count}, (_, index) => {
+    const id = area + '-' + (index + 1);
+    assert.ok(read('debattenraum/assets/regelwerk-' + area + '-v1.0.md').includes('### ' + area.toUpperCase() + '.' + (index + 1) + ' - '));
+    return id;
+  }));
+  assert.deepEqual(ids, expected);
+  assert.equal(readPage().match(/<details id="praxis-\d+">/g)?.length, 8);
+  for (const criterion of ['Diskriminierung, Hass und Gewalt', 'Leugnung und Rechtfertigung von Völkermord', 'Ungleichwertigkeit von Menschen und ungleiche Grundrechte', 'Angriff auf demokratische Rechte und Freiheiten']) assert.ok(html.includes(criterion));
+  assert.match(readPage('wissen/'), /gallilex\.cfwb\.be.*#page=6/);
+  assert.match(readPage('wissen/'), /Deutscher Pressekodex/);
+  assert.doesNotMatch(readPage(), /gallilex|Pressekodex|Wallonien/);
+});
+
 test('Social artwork matches platform dimensions, including transparent overlay', () => {
-  const sizes = {'vorschau.png':[1200,630],'info-karte.png':[1080,1080],'story-teaser.png':[1080,1920],'live-overlay.png':[1080,1920]};
+  const sizes = {'vorschau.png':[1200,630],'info-karte.png':[1080,1080],'story-teaser.png':[1080,1920],'live-overlay.png':[1080,1920],'apple-touch-icon.png':[180,180]};
   for (const [file, [w, h]] of Object.entries(sizes)) {
     const png = readFileSync('debattenraum/assets/' + file);
     assert.equal(png.readUInt32BE(16), w);

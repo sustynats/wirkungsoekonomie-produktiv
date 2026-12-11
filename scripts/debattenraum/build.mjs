@@ -10,6 +10,14 @@ const site = 'https://wirkungsoekonomie.de';
 const description = 'Drei Igel für faire politische Lives. Wer darf teilnehmen? Was wird diskutiert? Welche Regeln gelten?';
 const read = (file) => readFileSync(join(content, file), 'utf8');
 const readJson = (file) => JSON.parse(read(file));
+function chapters(markdown, level = 2) {
+  const heading = new RegExp('^' + '#'.repeat(level) + ' ', 'm');
+  return markdown.split(heading).map((part) => part.trim()).filter(Boolean);
+}
+function headingAndBody(part) {
+  const [heading, ...lines] = part.split('\n');
+  return [heading, lines.join('\n').trim()];
+}
 const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const research = readJson('forschung.json');
 const praxis = readJson('praxis.json');
@@ -26,10 +34,11 @@ const inline = (value) => escape(value).replace(/\*\*(.+?)\*\*/g, '<strong>$1</s
 function prose(markdown) {
   return markdown.split(/\n\s*\n/).map((block) => {
     if (!block.trim() || /^# /.test(block)) return '';
-    if (block.startsWith('### ')) {
-      const [heading, ...body] = block.slice(4).split('\n');
-      return '<h3>' + inline(heading) + '</h3>' + (body.length ? prose(body.join('\n')) : '');
+    const heading = block.match(/^(#{3,4}) (.+)/);
+    if (heading) {
+      return '<h3>' + inline(heading[2]) + '</h3>' + prose(block.slice(heading[0].length));
     }
+    if (/^1\. /.test(block)) return '<ol class="plain-list">' + block.split('\n').map((line) => '<li>' + inline(line.replace(/^\d+\. /, '')) + '</li>').join('') + '</ol>';
     if (block.startsWith('- ')) return '<ul class="plain-list">' + block.split('\n').map((line) => '<li>' + inline(line.slice(2)) + '</li>').join('') + '</ul>';
     return '<p>' + inline(block) + '</p>';
   }).join('\n');
@@ -52,9 +61,11 @@ function download(name, label) {
   return '<a class="download" href="' + assets + name + '" download>' + escape(label) + ' <span aria-hidden="true">↓</span></a>';
 }
 
-const logo = '<img src="' + assets + 'igel-pop-trio.svg" width="96" height="32" alt="">';
-const header = '<header class="masthead"><div class="wrap masthead-inner"><a class="brand" href="' + base + '">' + logo + '<span>Bündnis für demokratische<br><strong>Debattenräume</strong></span></a><nav aria-label="Debattenraum"><a href="' + base + '#regeln">Die drei Igel</a><a href="' + base + 'hosts/">Host-Kit</a><a class="nav-cta" href="' + base + 'mitmachen/">Mitmachen</a></nav></div></header>';
-const footer = '<footer class="debate-footer"><div class="wrap"><div><a class="brand" href="' + base + '">' + logo + '<span>Bündnis für demokratische<br><strong>Debattenräume</strong></span></a><p>Eine Initiative der <a href="/">Wirkungsökonomie</a>.</p></div><nav aria-label="Weiterführende Links"><a href="' + base + 'wissen/">Forschung und Quellen</a><a href="' + base + 'kontakt/">Kontakt und Korrekturen</a><a href="' + base + 'datenschutz/">Datenschutz</a><a href="' + base + 'nutzungsbedingungen/">Nutzungsbedingungen</a><a href="/impressum/">Impressum</a></nav></div></footer>';
+const trio = '<img src="' + assets + 'igel-trio.svg" width="96" height="32" alt="">';
+const logoAlt = 'Logo des Bündnisses für demokratische Debattenräume: drei Igel mit Mikrofon, Kompass und Regelbuch vor einer lila Kuppel';
+const logo = '<img class="plaque" src="' + assets + 'logo-debattenraeume.svg" width="1200" height="1200" alt="' + escape(logoAlt) + '">';
+const header = '<header class="masthead"><div class="wrap masthead-inner"><a class="brand" href="' + base + '">' + trio + '<span>Bündnis für demokratische<br><strong>Debattenräume</strong></span></a><nav aria-label="Debattenraum"><a href="' + base + '#regeln">Die drei Igel</a><a href="' + base + 'hosts/">Host-Kit</a><a class="nav-cta" href="' + base + 'mitmachen/">Mitmachen</a></nav></div></header>';
+const footer = '<footer class="debate-footer"><div class="wrap"><div><a class="footer-logo" href="' + base + '">' + logo + '</a><p>Eine Initiative der <a href="/">Wirkungsökonomie</a>.</p></div><nav aria-label="Weiterführende Links"><a href="' + base + 'regeln/">Regelwerk</a><a href="' + base + 'wissen/">Grundlagen und Quellen</a><a href="' + base + 'kontakt/">Kontakt und Korrekturen</a><a href="' + base + 'datenschutz/">Datenschutz</a><a href="' + base + 'nutzungsbedingungen/">Nutzungsbedingungen</a><a href="/impressum/">Impressum</a></nav></div></footer>';
 const template = readFileSync('templates/debattenraum.html', 'utf8');
 const assetVersion = (file) => createHash('sha256').update(readFileSync(join(root, 'assets', file))).digest('hex').slice(0, 12);
 const cssVersion = assetVersion('debattenraum.css');
@@ -79,17 +90,16 @@ function intro(title, text, label = 'Debattenräume') {
 
 const areaTitle = ({ label, topic }) => label + ' - ' + topic;
 const hedgehog = (file, size) => '<img src="' + assets + escape(file) + '" width="' + size + '" height="' + size + '" alt="">';
-const badge = ({ id }, size = 32) => hedgehog('igel-pop-' + id + '_rund.svg', size);
+const badge = ({ id }, size = 32) => hedgehog('igel-' + id + '_rund.svg', size);
 const areaList = (items) => '<ul class="area-list">' + items.map(([label, copy], i) => (
   '<li>' + badge(areas[i]) + '<div><strong>' + escape(label) + '</strong> ' + escape(copy) + '</div></li>'
 )).join('') + '</ul>';
 const quickRules = areas.map((area) => '<li class="area-' + area.id + '"><a href="#' + area.id + '">' + hedgehog(area.image, 132) +
-  '<div><strong>' + escape(areaTitle(area)) + '</strong><span class="quick-claim">' + escape(area.claim) + '</span><span class="quick-detail">' + escape(area.preview) + '</span></div></a></li>').join('');
-const [wallonia, welcome] = web.get('Wallonien').split('\n\n');
-const hero = '<section class="hero"><div class="wrap hero-grid"><div id="belgien"><h1>Drei Brandmauern.<br><em>Eine offene Debatte.</em></h1><p>' + inline(wallonia) + ' <a href="' + base + 'wissen/">Mehr zu Wallonien</a></p><p>' + inline(welcome) + '</p></div><div class="hero-rules"><h2>Denk an die drei Igel!</h2><ul>' + quickRules + '</ul><p class="hero-motto">Hart in der Sache. Respektvoll zum Menschen.</p></div></div></section>';
-const walls = areas.map((area, index) => '<article id="' + area.id + '" class="wall wall-' + index + '"><h3 class="area-heading">' + badge(area) + escape(areaTitle(area)) + '</h3><div class="wall-claim"><p>' + escape(area.claim) + '</p></div><p>' + escape(area.rule) + '</p><p><strong>Warum?</strong> ' + escape(area.why) + '</p>' + link(base + 'wissen/#schutz-' + area.id, 'Mehr zu ' + area.topic) + '</article>').join('');
+  '<div><strong>' + escape(areaTitle(area)) + '</strong><span class="quick-claim">' + escape(area.claim) + '</span></div></a></li>').join('');
+const hero = '<section class="hero"><div class="wrap hero-grid"><div class="hero-intro"><p class="hero-label">Bündnis für demokratische Debattenräume</p><h1>Drei Brandmauern.<br><em>Eine offene Debatte.</em></h1><p>Kontroverse Meinungen sind willkommen. Drei Regeln helfen dir, dein Live fair zu moderieren.</p></div><div class="hero-logo">' + logo + '</div><div class="hero-rules"><h2>Denk an die drei Igel!</h2><ul>' + quickRules + '</ul><p class="hero-motto">Hart in der Sache. Respektvoll zum Menschen.</p><p class="hero-practice"><a href="#praxis">Was sage ich im Live?</a></p></div></div></section>';
+const walls = areas.map((area, index) => '<article id="' + area.id + '" class="wall wall-' + index + '"><h3 class="area-heading">' + badge(area) + escape(areaTitle(area)) + '</h3><p class="note character">' + escape(area.character) + '</p><div class="wall-claim"><p>' + escape(area.claim) + '</p></div><p>' + escape(area.rule) + '</p>' + link(base + 'regeln/#' + area.id, 'Regeln zu ' + area.label) + '</article>').join('');
 const boundaries = areas.map((area, index) => '<article class="wall wall-' + index + '"><h3 class="area-heading">' + badge(area) + escape(areaTitle(area)) + '</h3><ul class="boundary-list">' + area.boundaries.map(([example, action]) => '<li>' + escape(example) + ' <strong>' + escape(action) + '</strong></li>').join('') + '</ul></article>').join('');
-const faqs = web.get('FAQ').split('\n\n').map((item) => {
+const faqs = [web.get('FAQ zum Regelwerk'), web.get('FAQ')].join('\n\n').split('\n\n').map((item) => {
   const [q, a] = item.slice(2).split('** ');
   return '<details><summary>' + inline(q) + '</summary><p>' + inline(a) + (q.includes('Vorfall') ? ' ' + link(base + 'kontakt/#beschwerden', 'Kontakt und Korrekturen') : '') + '</p></details>';
 }).join('');
@@ -98,13 +108,45 @@ const compassHtml = areas.map((area, index) => '<section class="compass-group wa
 )).join('') + '</div></section>').join('');
 const compassLinks = kompass.situations.map(({ id, title }) => '<a id="kompass-' + escape(id) + '" href="' + base + 'hosts/#kompass-' + escape(id) + '">Zum Beispiel „' + escape(title) + '“</a>').join('');
 
+const ruleNumber = (id) => id.toUpperCase().replace('-', '.');
+const practiceExamples = readJson('regelwerk-beispiele.json').map(([title, ids, action, example], index) => (
+  '<details id="praxis-' + (index + 1) + '"><summary>' + escape(title) + '</summary><div class="compass-answer"><p>' + escape(action) + '</p><blockquote>„' + escape(example) + '“</blockquote><ul class="rule-links" aria-label="Zugehörige Regeln">' + ids.map((id) => '<li><a href="' + base + 'regeln/#' + id + '">' + ruleNumber(id) + '</a></li>').join('') + '</ul></div></details>'
+)).join('');
+
 page('', 'Bündnis für demokratische Debattenräume', description,
   hero +
-  section('regeln', 'Die drei Brandmauern', '<div id="respekt" class="wall-grid">' + walls + '</div>') +
-  section('dialog', 'Wo ziehen wir die Grenze?', '<div id="situationen" class="bounds-grid">' + boundaries + '</div><div class="reading boundary-note">' + prose(web.get('Grenzen')) + '</div>', 'tint') +
-  section('loesungen', 'Warum hilft das?', '<div class="reading">' + cardList(praxis.gruende) + '</div>') +
-  section('praxis', 'Für dein nächstes Live', '<div class="actions">' + link(base + 'hosts/#live-kompass', 'Fälle und Sätze im Live-Kompass', 'button primary') + link(base + 'hosts/', 'Karten im Host-Kit', 'button secondary') + link(base + 'material/', 'Material und Video') + '</div><div class="compass-links">' + compassLinks + '</div>', 'tint') +
+  section('regeln', 'Die drei Brandmauern', '<div id="respekt" class="wall-grid">' + walls + '</div><p class="rulebook-link">' + link(base + 'regeln/', 'Alle 25 Regeln') + '</p>') +
+  section('praxis', 'Was sag ich im Live?', '<p>Such dir die Situation aus, die gerade vorkommt. Jede Antwort enthält einen Satz, den du direkt sagen kannst.</p><div class="compass">' + practiceExamples + '</div><div class="actions">' + link(base + 'hosts/#live-kompass', 'Mehr Situationen im Live-Kompass', 'button primary') + link(base + 'hosts/', 'Karten im Host-Kit', 'button secondary') + link(base + 'material/', 'Material und Video') + '</div><div class="compass-links">' + compassLinks + '</div>', 'tint') +
+  section('dialog', 'Wo ziehen wir die Grenze?', '<div id="situationen" class="bounds-grid">' + boundaries + '</div><div class="reading boundary-note">' + prose(web.get('Grenzen')) + '</div>') +
+  section('loesungen', 'Wofür wir stehen', '<div class="reading">' + prose(web.get('Selbstverständnis')) + '<p id="belgien">' + link(base + 'wissen/', 'Grundlagen und Quellen') + '</p></div>', 'tint') +
   section('beitritt', 'Drei Igel. Gemeinsame Regeln.', '<p>Schließe dich dem Bündnis an.</p><div class="actions">' + link(base + 'mitmachen/', 'Mitmachen', 'button primary') + '<a id="faq" href="' + base + 'mitmachen/#faq">Häufige Fragen</a></div>')
+);
+
+const ruleSummaries = readJson('regel-kurz.json');
+const rulebook = chapters(read('regelwerk.md')).slice(1);
+const rulebookAreas = rulebook.map((part, index) => {
+  const [areaHeading, areaBody] = headingAndBody(part);
+  const area = areas[index];
+  if (areaHeading !== areaTitle(area)) throw new Error('Das Regelwerk passt nicht zur Reihenfolge der Igel.');
+  const [introduction, ...rules] = chapters(areaBody, 3);
+  const filename = 'regelwerk-' + area.id + '-v1.0.md';
+  const rulesHtml = rules.map((rule, ruleIndex) => {
+    const [heading, body] = headingAndBody(rule);
+    const id = area.id + '-' + (ruleIndex + 1);
+    const number = ruleNumber(id);
+    if (!heading.startsWith(number + ' - ') || !ruleSummaries[id]) throw new Error('Fehlende oder falsch nummerierte Regel ' + number);
+    return '<details class="rule-detail" id="' + id + '"><summary><span class="rule-heading">' + escape(heading) + '</span><span class="rule-summary">' + escape(ruleSummaries[id]) + '</span></summary><div class="rule-body reading">' + prose(body) + '<p class="rule-permalink"><a href="' + base + 'regeln/#' + id + '">Direktlink zu ' + number + '</a></p></div></details>';
+  }).join('');
+  const markdown = '# ' + areaHeading + '\n\n' + areaBody.replace(/^#### (.+)$/gm, '**$1**') + '\n\n' + site + base + 'regeln/#' + area.id + '\n';
+  writeFileSync(join(assets.slice(1), filename), markdown);
+  return section(area.id, areaHeading, '<div class="reading rule-intro">' + badge(area, 48) + '<p class="character">' + escape(area.character) + '</p>' + prose(introduction) + '</div><div class="rule-stack">' + rulesHtml + '</div><div class="rule-tools" data-rule-tools><div class="actions"><button class="button primary" hidden data-copy-markdown="' + assets + filename + '" aria-label="Markdown kopieren für ' + escape(areaHeading) + '">Markdown kopieren</button>' + download(filename, 'Als Markdown herunterladen') + '</div><p role="status" data-markdown-status></p></div>', index === 1 ? 'tint' : '');
+}).join('');
+
+page('regeln/', 'Regelwerk | Bündnis für demokratische Debattenräume', '25 Regeln für Hosts, Creator und Moderation. WER schützt den Zugang, WAS das Thema und WIE das Gespräch.',
+  intro('Unser Regelwerk', 'Für deine nächste Debatte reichen die drei Fragen als Einstieg. Klapp eine Regel auf, wenn du genauer wissen willst, wann und wie sie gilt.', 'Version 1.0 · 11. Dezember 2026') +
+  section('ueberblick', 'Drei Fragen für dein Live', '<ul class="area-links" aria-label="Zu den Regelbereichen">' + areas.map((area) => '<li><a href="#' + area.id + '">' + badge(area) + escape(areaTitle(area)) + '</a></li>').join('') + '</ul><p>Wer bekommt das Mikrofon? Was ist gerade das Thema? Wie bleiben wir fair?</p><div class="actions">' + link(base + '#praxis', 'Beispiele und Antworten für Hosts', 'button secondary') + '<button class="button secondary" hidden data-print>Regelwerk drucken</button></div><p class="note">Längere Regeltexte kannst du als Markdown-Datei in Discord teilen.</p>') +
+  rulebookAreas +
+  section('zusammen', 'Alle drei Brandmauern gehören zusammen', '<div class="reading"><p>Wer eine Provokation nicht ins Live holt, kann ihr trotzdem Aufmerksamkeit geben, indem er das Thema übernimmt oder die Behauptung ständig wiederholt. Deshalb prüfen wir alle drei Fragen.</p><table class="rule-table"><caption>Was die drei Brandmauern schützen</caption><thead><tr><th scope="col">Regelbereich</th><th scope="col">Wir schützen</th><th scope="col">Wir stoppen</th></tr></thead><tbody><tr><th scope="row">WER?</th><td>Den Zugang</td><td>Unkontrollierte Bühnen für antidemokratische Agitation</td></tr><tr><th scope="row">WAS?</th><td>Unsere Themenwahl</td><td>Aufgezwungene Themen und Problemdefinitionen</td></tr><tr><th scope="row">WIE?</th><td>Die Gesprächsführung</td><td>Desinformation, menschenfeindliche Deutungen und Einschüchterung</td></tr></tbody></table><p>' + link(base + 'wissen/', 'Grundlagen und Quellen') + '</p></div>', 'tint')
 );
 
 const ruleLinks = '<ul class="area-links" aria-label="Die drei Regeln">' + areas.map((area) => '<li><a href="' + base + '#' + area.id + '">' + badge(area) + escape(areaTitle(area)) + '</a></li>').join('') + '</ul>';
@@ -118,6 +160,7 @@ const campaignFiles = [
   ['Sticker_Die-Igelz-sind-die-Igelz_transparent.png', 'Sticker „Die Igelz sind die Igelz!“'],
   ['Sticker_Hey-denk-an-die-Igelz_transparent.png', 'Sticker „Hey, denk an die Igelz!“']
 ];
+const charterV2 = read('selbstverpflichtung-v2.0.md');
 const charterClauses = charter.trim().split('\n').slice(2);
 const charterList = charterClauses.map((item, index) => {
   const area = areas.find(({ charter }) => charter.includes(index + 1));
@@ -139,6 +182,7 @@ const memberUI = `<div id="tiktok-test" data-membership data-charter-hash="${cha
 </div>`;
 page('mitmachen/', 'Mitmachen und Charta | Debattenräume', 'Lies die Charta und erfahre, wie du dich mit deinem TikTok-Konto anmelden kannst.',
   intro('Drei Igel. Gemeinsame Regeln.', 'Wir können unterschiedliche politische Meinungen haben und uns trotzdem auf faire Regeln für unsere Lives verständigen. Schließe dich dem Bündnis an.') +
+  section('selbstverpflichtung', 'Ich schütze demokratische Debattenräume.', '<div class="reading"><p class="eyebrow">Selbstverpflichtung · Version 2.0</p>' + prose(charterV2) + '<p class="note">Diese Fassung ist für künftige Beitritte vorgesehen. Bereits erteilte Zustimmungen gelten für ihre jeweilige Charta-Version. Die Anmeldung ist derzeit geschlossen.</p><div class="actions">' + link(base + 'mitmachen/#teilnahme', 'Dem Bündnis beitreten', 'button primary') + download('charta-v2.0.md', 'Selbstverpflichtung herunterladen') + '</div></div>') +
   section('charta', 'Die Charta', '<p class="eyebrow">Version 1.0</p><p>Ich verpflichte mich freiwillig:</p><ol class="charter reading">' + charterList + '</ol>' + download('charta-v1.0.txt', 'Charta als Textdatei')) +
   section('teilnahme', 'Deine Teilnahme', '<p>Um mitzumachen, bestätigst du zuerst dein Creator-Konto bei TikTok. Danach kannst du der Charta zustimmen. Deine Teilnahme bleibt privat.</p>' + memberUI +
   '<p><a href="' + base + 'datenschutz/">Datenschutzhinweis zur Teilnahme</a></p>', 'tint') +
@@ -160,7 +204,7 @@ page('hosts/', 'Host-Kit für faire Lives | Debattenräume', 'Karten für Hosts 
   section('agenda', 'Vorschlag für 30 Minuten', '<div data-copy-source>' + agenda + '</div><p>Passe die Zeiten an dein Live an.</p><div class="actions"><button hidden class="button primary" data-copy>Agenda kopieren</button><button hidden class="button secondary" data-print>Seite drucken</button>' + download('beispiel-agenda.pdf', 'Agenda · PDF') + '</div><p data-copy-status role="status"></p>') +
   section('formate', 'Fünf Formate für faire Gespräche', cardList(formatList), 'tint') +
   section('assets', 'Bilder, Einblendungen und Sticker', communityCue + '<div class="actions">' + campaignFiles.map(([file, label]) => download(file, label)).join('') + '</div>' + link(base + 'material/', 'Infokarte, Figuren und Einführungsvideo')) +
-  section('live-kompass', 'Der Live-Kompass', '<p>Was passiert gerade im Live? Wähle eine Situation und finde einen passenden Satz.</p><p class="note">' + escape(kompass.disclaimer) + '</p>' + compassHtml, 'tint')
+  section('live-kompass', 'Der Live-Kompass', '<p>Was passiert gerade im Live? Wähle eine Situation und finde einen passenden Satz.</p><p class="note">' + escape(kompass.disclaimer) + '</p><p>' + link(base + 'regeln/', 'Alle Regeln im Wortlaut') + '</p>' + compassHtml, 'tint')
 );
 
 const campaign = read('kampagne.md');
@@ -171,33 +215,58 @@ const materials = [
   ['info-karte.png', 'Infokarte', '1080 × 1080 · PNG'],
   ['story-teaser.png', 'Story-Teaser', '1080 × 1920 · PNG'],
   ['vorschau.png', 'Linkvorschau', '1200 × 630 · PNG'],
-  ['igel-pop-trio.svg', 'Die drei Igel als Vektorgrafik', 'SVG'],
+  ['igel-trio.svg', 'Die drei Igel als Vektorgrafik', 'SVG'],
   ...campaignFiles.slice(1).filter(([file]) => file !== 'live-overlay.png').map(([file, label]) => [file, label, 'PNG'])
 ];
 page('material/', 'Material und Einführung | Debattenräume', 'Grafiken, Einführungsvideo und ein Text für deinen eigenen Aufruf zum Herunterladen.',
   intro('Material für dein Live', 'Hier kannst du die Grafiken, das Einführungsvideo und einen Text für deinen eigenen Aufruf herunterladen.') +
+  section('logo', 'Logo des Bündnisses', '<div class="logo-download">' + logo + '<div class="actions">' + download('logo-debattenraeume.svg', 'Logo · SVG') + download('logo-debattenraeume.png', 'Logo · PNG') + '</div></div>') +
   section('downloads', 'Grafiken zum Download', '<div class="material-grid">' + materials.map(([file, label, spec]) =>
     '<article><div class="material-image"><img src="' + assets + file + '" alt="" loading="lazy" decoding="async" width="320" height="180"></div><h3>' + escape(label) + '</h3><p>' + escape(spec) + '</p>' + download(file, label + ' herunterladen') + '</article>'
-  ).join('') + '</div><div class="actions">' + areas.map((area) => download('igel-pop-' + area.id + '_figur.svg', areaTitle(area) + ' · freigestellte Figur')).join('') + '</div>') +
+  ).join('') + '</div><div class="actions">' + areas.map((area) => download('igel-' + area.id + '_figur.svg', areaTitle(area) + ' · freigestellte Figur')).join('') + '</div>') +
   section('video', 'Einführung in rund einer Minute', '<div class="split"><div><video controls playsinline preload="none" width="360" height="640" poster="' + assets + 'story-teaser.png"><source src="' + assets + 'einfuehrung.mp4" type="video/mp4"><track kind="captions" label="Deutsch" srclang="de" src="' + assets + 'einfuehrung.vtt" default></video><p class="note">Mit Computerstimme und deutschen Untertiteln.</p>' + download('einfuehrung.mp4', 'Einführungsvideo · MP4') + '</div><div><h3>Was im Video gesagt wird</h3>' + readJson('video.json').map(([, copy]) => '<p>' + escape(copy.replace('wirkungsoekonomie punkt D E, Schrägstrich Debattenraum', 'wirkungsoekonomie.de/debattenraum')) + '</p>').join('') + '</div></div><div class="reading"><h3>Sprechertext für einen eigenen Aufruf</h3>' + prose(clip) + '<h3>Videobeschreibung</h3>' + prose(caption) + download('einfuehrung.txt', 'Sprechertext, Beschreibung und Einblendungen · TXT') + '</div>', 'tint')
 );
 
 const sourceCard = ([id, title, citation, explanation, url]) => '<article id="' + id + '" class="research-item"><h3>' + escape(title) + '</h3><p class="note">' + escape(citation) + '</p><p>' + escape(explanation) + '</p>' + link(url, title + ' im Original') + '</article>';
 const researchCards = (ids) => '<div class="research-grid">' + ids.map((id) => sourceCard(research.find(([key]) => key === id))).join('') + '</div>';
-const deepDives = {
-  wer: ['gatekeeping'],
-  was: ['agenda', 'framing', 'priming'],
-  wie: ['wiederholung', 'false-balance', 'respekt', 'korrekturen']
-};
-page('wissen/', 'Forschung und Vorbild Wallonien | Debattenräume', 'Das belgische Vorbild, Forschung zu den drei Regeln und offene Fragen für TikTok-Lives.',
-  intro('Was wir aus Wallonien lernen', 'Parteien und Redaktionen im französischsprachigen Belgien haben Regeln für den Umgang mit antidemokratischen Akteuren entwickelt.') +
-  section('belgisches-modell', 'Was in Belgien vereinbart wurde', '<div class="reading">' + prose(web.get('Belgisches Modell')) + '</div>' + researchCards(['belgische-charta', 'csa', 'cdj', 'clause'])) +
-  section('wahl-2024', 'Die Regionalwahl 2024', researchCards(['wahl-wallonien-2024', 'wahl-flandern-2024'])) +
-  section('vergleich', 'Was die Forschung beobachtet hat', '<div class="reading">' + prose(web.get('Vergleichsstudie')) + '</div>' + researchCards(['wallonien', 'kommunalwahlen', 'crisp']), 'tint') +
-  section('uebertragung', 'Was wir für unsere Lives daraus machen', '<div class="reading">' + prose(web.get('Übertragung auf Lives')) + '</div>') +
-  section('toleranz', 'Karl Popper über offene Gesellschaften', researchCards(['popper']), 'tint') +
-  '<div id="quellen">' + areas.map((area) => section('schutz-' + area.id, areaTitle(area), researchCards(deepDives[area.id]))).join('') + '</div>' +
-  section('pilot', 'Wie wir aus der Praxis lernen wollen', '<div class="reading"><p>Wer teilnehmen möchte, beobachtet die eigenen Lives zunächst zwei Wochen. In den folgenden vier Wochen probiert ihr die Regeln aus. Notiert pro Live nur Zeiten und Anzahlen. Wie lange ging es um das Thema oder um Lösungen? Wie viele Aussagen wurden geklärt oder berichtigt? Wie oft kam es zu persönlichen Angriffen? Wer möchte, kann anonym sagen, wie fair und verständlich das Gespräch war.</p><p>Wir schauen, was sich verändert hat. Thema, Größe des Lives und Moderation können dabei eine Rolle spielen. Kleine Gruppen fassen wir so zusammen, dass niemand erkennbar ist. Für die Auswertung erfassen wir keine Namen, Parteien, politischen Ansichten oder Daten einzelner Zuschauerinnen und Zuschauer. Ein Vergleich vor und nach dem Test zeigt allein noch nicht, warum sich etwas verändert hat.</p><p>Wir veröffentlichen auch, was sich kaum verändert oder verschlechtert hat. Danach entscheiden wir, welche Regeln wir überarbeiten.</p></div>', 'tint')
+const foundations = new Map(chapters(read('grundlagen.md')).slice(1).map(headingAndBody));
+const foundationCopy = (heading) => '<div class="reading">' + prose(foundations.get(heading)) + '</div>';
+const matrix = [
+  [['wer-1'], 'CDJ Grundsatz 3.'],
+  [['wer-2', 'wer-3'], 'CDJ Grundsatz 4 und CSA Artikel 5 und 14.'],
+  [['wer-4'], 'CDJ Grundsatz 4 und Umsetzungspunkt 5. CSA Artikel 15.'],
+  [['wer-5', 'wer-6'], 'CDJ Umsetzungspunkt 3 und CSA Artikel 14.'],
+  [['wer-7', 'wer-8'], 'CDJ Grundsatz 4 und Umsetzungspunkte 3 bis 5. Eigene Konkretisierungen.'],
+  [['was-1', 'was-5'], 'CDJ Grundsätze 1 und 2. Agenda-Setting, Issue Ownership und Framing.'],
+  [['was-6'], 'Eigenständige konstruktive Ausrichtung des Bündnisses.'],
+  [['was-7'], 'CDJ Grundsatz 2 und CSA Artikel 12 und 13.'],
+  [['wie-1', 'wie-2'], 'Journalistische Sorgfalt, Deutscher Pressekodex Ziffern 2 und 3 und Forschung zu Desinformation.'],
+  [['wie-3', 'wie-4'], 'Framing, Forschung zu Wiederholung und Desinformation.'],
+  [['wie-5'], 'Journalistische Sorgfalt und Forschung zu Desinformation und Scheinausgewogenheit.'],
+  [['wie-6'], 'Menschenrechte, CDJ-Kodex, Deutscher Pressekodex Ziffern 1, 8 und 12.'],
+  [['wie-7', 'wie-8'], 'CSA Artikel 10 bis 12 und eigene Moderationsregeln.'],
+  [['wie-9', 'wie-10'], 'Eigenständige Selbstverpflichtung des Bündnisses.']
+];
+const matrixHtml = '<table class="rule-table"><caption>Eigene Regeln und ihre Bezugspunkte</caption><thead><tr><th scope="col">Regeln</th><th scope="col">Bezugsgrundlagen</th></tr></thead><tbody>' + matrix.map(([ids, sources]) => {
+  const links = ids.map((id) => '<a href="' + base + 'regeln/#' + id + '">' + ruleNumber(id) + '</a>');
+  return '<tr><th scope="row">' + links.join(' bis ') + '</th><td>' + escape(sources) + '</td></tr>';
+}).join('') + '</tbody></table>';
+page('wissen/', 'Grundlagen und Quellen | Debattenräume', 'Originaldokumente aus Belgien, menschenrechtliche Grundlagen und Forschung zu Zugangsentscheidungen, Themenwahl und Gesprächsführung.',
+  intro('Warum wir demokratische Debattenräume so schützen', 'Unser Regelwerk greift Erfahrungen aus dem französischsprachigen Belgien auf. Hier stehen die Rechtsgrundlagen, Empfehlungen, Studien und Entscheidungen des Bündnisses.', 'Grundlagen und Quellen') +
+  '<nav class="wrap foundations-nav" aria-label="Auf dieser Seite"><ul class="rule-links"><li><a href="#belgisches-modell">Belgisches Vorbild</a></li><li><a href="#artikel-14">Artikel 14</a></li><li><a href="#pressekodex">Deutscher Pressekodex</a></li><li><a href="#quellen">Forschung</a></li><li><a href="#quellenmatrix">Quellenmatrix</a></li></ul></nav>' +
+  section('belgisches-modell', 'Das belgische Vorbild', foundationCopy('Belgisches Vorbild') + researchCards(['belgische-charta', 'cdj-empfehlung', 'cdj-einordnung', 'clause', 'cdj-referenzen', 'cdj'])) +
+  section('artikel-14', 'Vier Kategorien in Artikel 14', foundationCopy('Artikel 14 der belgischen Medienregelung') + researchCards(['csa', 'csa-uebersicht']), 'tint') +
+  section('vergleich', 'Was die Forschung in Belgien beobachtet', foundationCopy('Forschung zum belgischen Modell') + researchCards(['wallonien', 'medien-benelux', 'kommunalwahlen', 'crisp'])) +
+  section('wahl-2024', 'Die Regionalwahl 2024', researchCards(['wahl-wallonien-2024', 'wahl-flandern-2024']), 'tint') +
+  section('menschenrechte', 'Menschenrechtliche Grundlagen', foundationCopy('Menschenrechtlicher Bezugsrahmen') + researchCards(['aemr', 'emrk', 'grundgesetz'])) +
+  section('pressekodex', 'Der deutsche Pressekodex', foundationCopy('Der deutsche Pressekodex') + researchCards(['presserat']), 'tint') +
+  section('toleranz', 'Karl Popper über offene Gesellschaften', researchCards(['popper'])) +
+  '<div id="quellen">' + section('schutz-wer', 'WER? - Wer wird gehört?', researchCards(['gatekeeping', 'normalisierung', 'soziale-normen']), 'tint') +
+  section('schutz-was', 'WAS? - Welche Frage bleibt im Mittelpunkt?', researchCards(['agenda', 'issue-ownership', 'framing', 'priming'])) +
+  section('schutz-wie', 'WIE? - Welche Aussagen bleiben hängen?', researchCards(['fazio', 'wiederholung', 'false-balance', 'respekt', 'hassrede', 'ecker', 'factchecking', 'gegenbefund', 'korrekturen', 'matias']), 'tint') + '</div>' +
+  section('quellenmatrix', 'Was hat welche Grundlage?', '<p>Die Matrix zeigt, an welche Quellen unsere Regeln anknüpfen. Die Formulierungen und der Geltungsbereich stammen vom Bündnis.</p>' + matrixHtml) +
+  section('uebertragung', 'Was das Bündnis selbst festlegt', foundationCopy('Unser Regelwerk') + link(base + 'regeln/', 'Zum Regelwerk'), 'tint') +
+  section('pilot', 'Was noch zu untersuchen ist', foundationCopy('Grenzen der Forschung'))
 );
 
 const contact = 'mailto:impact@wirkungsoekonomie.org';
@@ -227,10 +296,15 @@ page('verwaltung/', 'Moderation | Debattenräume', 'Geschützter Arbeitsbereich 
   intro('Moderation', 'Teilnahmen, Beschwerden und Korrekturen bearbeiten.') + '<section class="section"><div class="wrap" data-admin><p data-admin-status role="status">Melde dich über die Teilnahme-Seite an, um den Moderationsbereich zu öffnen.</p><a href="' + base + 'mitmachen/">Zur Anmeldung</a><div data-admin-output></div></div></section>', false);
 
 const sitemapPath = 'sitemap.xml';
-let sitemap = readFileSync(sitemapPath, 'utf8').replace(/\s*<url>\s*<loc>https:\/\/wirkungsoekonomie\.de\/debattenraum\/[^<]*<\/loc>[\s\S]*?<\/url>/g, '');
-sitemap = sitemap.replace('</urlset>', sitemapUrls.map((url) => '  <url><loc>' + url + '</loc></url>\n').join('') + '</urlset>');
-writeFileSync(sitemapPath, sitemap);
+const sitemap = readFileSync(sitemapPath, 'utf8');
+const debateEntries = /^ *<url>\s*<loc>https:\/\/wirkungsoekonomie\.de\/debattenraum\/[^<]*<\/loc>[\s\S]*?<\/url>\r?\n/gm;
+const firstEntry = sitemap.search(debateEntries);
+const retained = sitemap.replace(debateEntries, '');
+const insertAt = firstEntry < 0 ? retained.indexOf('</urlset>') : firstEntry;
+const entries = sitemapUrls.map((url) => '  <url><loc>' + url + '</loc></url>\n').join('');
+writeFileSync(sitemapPath, retained.slice(0, insertAt) + entries + retained.slice(insertAt));
 writeFileSync(join(assets.slice(1), 'charta-v1.0.txt'), charter);
+writeFileSync(join(assets.slice(1), 'charta-v2.0.md'), charterV2);
 writeFileSync(join(assets.slice(1), 'live-regeln.txt'), praxis.host.concat(praxis.antworten).map(([label, text]) => label + ' ' + text).join('\n') + '\n\nHey, denk an die Igelz!\n' + site + base + '\n');
 const overlays = campaign.split('## Einblendung\n')[1].split('## Veröffentlichungsbedingung')[0].trim();
 writeFileSync(join(assets.slice(1), 'einfuehrung.txt'), 'Sprechertext für etwa 60 Sekunden\n\n' + clip + '\n\nVideobeschreibung\n\n' + caption + '\n\nEinblendungen\n\n' + overlays + '\n');

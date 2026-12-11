@@ -310,9 +310,57 @@ async function completeTikTok(callback) {
   location.replace(retry);
 }
 
+function prepareRulebook() {
+  const rules = Array.from(document.querySelectorAll('.rule-detail'));
+  if (!rules.length) return;
+
+  function openLinkedRule() {
+    const rule = rules.find(({ id }) => '#' + id === location.hash);
+    if (rule) rule.open = true;
+  }
+  openLinkedRule();
+  window.addEventListener('hashchange', openLinkedRule);
+
+  let collapsed;
+  window.addEventListener('beforeprint', () => {
+    if (collapsed) return;
+    collapsed = rules.filter(rule => !rule.open);
+    for (const rule of collapsed) rule.open = true;
+  });
+  window.addEventListener('afterprint', () => {
+    if (!collapsed) return;
+    for (const rule of collapsed) rule.open = false;
+    collapsed = undefined;
+  });
+
+  if (!navigator.clipboard) return;
+  for (const button of document.querySelectorAll('[data-copy-markdown]')) {
+    const status = select('[data-markdown-status]', button.closest('[data-rule-tools]'));
+    show(button, true);
+    bind(button, 'click', status, async () => {
+      try {
+        const markdown = fetch(button.dataset.copyMarkdown).then(response => {
+          if (!response.ok) throw new Error('unavailable');
+          return response.text();
+        });
+        if (window.ClipboardItem && navigator.clipboard.write) {
+          const blob = markdown.then(text => new Blob([text], { type: 'text/plain' }));
+          await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
+        } else {
+          await navigator.clipboard.writeText(await markdown);
+        }
+        status.textContent = 'Markdown kopiert.';
+      } catch {
+        status.textContent = 'Kopieren hat nicht geklappt. Du kannst die Markdown-Datei herunterladen.';
+      }
+    });
+  }
+}
+
 async function start() {
   const callback = select('[data-oauth-status]');
   if (callback) return await completeTikTok(callback);
+  prepareRulebook();
   const copy = select('[data-copy]');
   if (copy && navigator.clipboard) {
     show(copy, true);

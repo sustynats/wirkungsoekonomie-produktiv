@@ -1,15 +1,15 @@
 {
   "host": [
     [
-      "WER? - Personen",
+      "WER? - Die Bühne",
       "Lade Gäste ein, die fair mitreden. Begrenze bei wiederholten Störungen den Zugang."
     ],
     [
-      "WAS? - Themen",
+      "WAS? - Das Thema",
       "Bleib bei der Frage, wegen der alle da sind. Lass Einwände zum Thema zu."
     ],
     [
-      "WIE? - Regeln",
+      "WIE? - Die Regeln",
       "Frag nach Belegen, stoppe Angriffe und berichtige Fehler."
     ]
   ],
@@ -45,15 +45,15 @@
   ],
   "moderation": [
     [
-      "WER? - Personen",
+      "WER? - Die Bühne",
       "Klärt, wer Gäste aufnimmt, eingreift und bei Drohungen das Gespräch beendet."
     ],
     [
-      "WAS? - Themen",
+      "WAS? - Das Thema",
       "Gib passende Fragen aus dem Chat weiter. Heb Themenwechsel für später auf."
     ],
     [
-      "WIE? - Regeln",
+      "WIE? - Die Regeln",
       "Stoppe Beleidigungen auch im eigenen Chat. Notiere offene Fragen und ergänze Quellen und Korrekturen auch unter den Clips."
     ]
   ],
@@ -83,10 +83,11 @@
     {
       "id": "wer",
       "label": "WER?",
-      "topic": "Personen",
-      "image": "igel-pop-wer.svg",
+      "topic": "Die Bühne",
+      "character": "Der Torwächter",
+      "image": "igel-wer.svg",
       "claim": "Ich schütze den Zugang.",
-      "rule": "Ich gebe niemandem ein Mikrofon, der mein Live für Propaganda, persönliche Angriffe oder wiederholte Störungen missbraucht.",
+      "rule": "Wer nachweislich antidemokratische Ziele verfolgt, erhält keine direkte Bühne. Im Live stoppe ich Angriffe und wiederholte Störungen.",
       "why": "Eine Einladung verschafft öffentliche Aufmerksamkeit. Über die Aussagen einer Person können wir auch sprechen, ohne sie einzuladen.",
       "boundaries": [
         [
@@ -114,8 +115,9 @@
     {
       "id": "was",
       "label": "WAS?",
-      "topic": "Themen",
-      "image": "igel-pop-was.svg",
+      "topic": "Das Thema",
+      "character": "Der Kompasshüter",
+      "image": "igel-was.svg",
       "claim": "Ich schütze das Thema.",
       "rule": "Ich lasse mir keine Themen und Deutungen aufzwingen.",
       "why": "Wenn wir ständig auf Provokationen reagieren, bestimmen irgendwann andere, worüber wir sprechen.",
@@ -146,8 +148,9 @@
     {
       "id": "wie",
       "label": "WIE?",
-      "topic": "Regeln",
-      "image": "igel-pop-wie.svg",
+      "topic": "Die Regeln",
+      "character": "Der Echofänger",
+      "image": "igel-wie.svg",
       "claim": "Ich schütze das Gespräch.",
       "rule": "Ich stoppe Beleidigungen, endlose Wiederholungen und Scheinausgewogenheit. Tatsachenbehauptungen prüfe ich.",
       "why": "Auch eine richtige Antwort hilft wenig, wenn sie im Streit untergeht.",
