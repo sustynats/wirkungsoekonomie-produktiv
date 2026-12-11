@@ -2,6 +2,7 @@
 from io import BytesIO
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import argparse
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from reportlab.lib import colors
@@ -75,16 +76,21 @@ def pdf(file, size, heading, subtitle, entries, closing):
     story = [Paragraph(escape(subtitle), note), Paragraph(escape(heading), title),
              PDFImage(art, width=strip_width, height=strip_width * 110 / 348, hAlign="LEFT"),
              Spacer(1, 8 if compact else 16)]
-    for label, copy in entries:
-        area = next((area for area in areas if label.startswith(area["label"])), None)
-        badge = ""
-        if area:
-            size = 10 if compact else 16
-            file = out / ("igel-" + area["id"] + "_rund.png")
-            badge = f'<img src="{escape(str(file))}" width="{size}" height="{size}" valign="middle"/> '
-        story.append(Paragraph(badge + "<b>" + escape(label) + "</b> " + escape(copy), body))
-    story.extend([Spacer(1, 4 if compact else 12), Paragraph(escape(closing), body), Paragraph('<link href="https://' + url + '/">' + url + "</link>", note)])
-    doc.build(story)
+    with TemporaryDirectory(prefix="debattenraum-druck-") as directory:
+        for label, copy in entries:
+            area = next((area for area in areas if label.startswith(area["label"])), None)
+            badge = ""
+            if area:
+                badge_size = 10 if compact else 16
+                badge_file = out / ("igel-" + area["id"] + "_rund.png")
+                raster_file = Path(directory) / badge_file.name
+                with Image.open(badge_file) as original:
+                    raster = ImageOps.contain(original.convert("RGBA"), (128, 128), Image.Resampling.LANCZOS)
+                    raster.save(raster_file, format="PNG")
+                badge = f'<img src="{escape(str(raster_file))}" width="{badge_size}" height="{badge_size}" valign="middle"/> '
+            story.append(Paragraph(badge + "<b>" + escape(label) + "</b> " + escape(copy), body))
+        story.extend([Spacer(1, 4 if compact else 12), Paragraph(escape(closing), body), Paragraph('<link href="https://' + url + '/">' + url + "</link>", note)])
+        doc.build(story)
 
 
 host_copy = data["host"] + data["antworten"]

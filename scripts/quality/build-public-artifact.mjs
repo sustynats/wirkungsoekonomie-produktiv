@@ -907,6 +907,9 @@ function validatePublicArtifactSafety() {
 
 function prunePublicArtifact() {
   const references = collectArtifactReferences();
+  // The purple raster variants are inputs for print and video rendering.
+  // Deliver them on Pages only if they are used online or offered as downloads.
+  const debateRenderVariants = /^debattenraum\/assets\/igel-(wer|was|wie|trio)(_(rund|figur|schild|sticker))?\.png$/;
   const prunableAssetPrefixes = [
     "assets/audio/",
     "assets/downloads/",
@@ -977,7 +980,7 @@ function prunePublicArtifact() {
 
     if (
       prunableAssetExtensions.has(ext) &&
-      prunableAssetPrefixes.some((prefix) => relative.startsWith(prefix)) &&
+      (prunableAssetPrefixes.some((prefix) => relative.startsWith(prefix)) || debateRenderVariants.test(relative)) &&
       !references.has(relative)
     ) {
       removeFile(file, "unreferenced public asset");
