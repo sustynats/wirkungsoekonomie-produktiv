@@ -667,6 +667,9 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          # Synchronizing the full public site can exceed the action's ten-minute default.
+          timeout: 1500000
 
   notify-ticker:
     needs: [build, deploy]
