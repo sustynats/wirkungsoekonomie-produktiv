@@ -132,7 +132,7 @@ const rulebookAreas = rulebook.map((part, index) => {
   const area = areas[index];
   if (areaHeading !== areaTitle(area)) throw new Error('Das Regelwerk passt nicht zur Reihenfolge der Igel.');
   const [introduction, ...rules] = chapters(areaBody, 3);
-  const filename = 'regelwerk-' + area.id + '-v1.0.md';
+  const filename = 'regelwerk-' + area.id + '-v1.0.txt';
   const rulesHtml = rules.map((rule, ruleIndex) => {
     const [heading, body] = headingAndBody(rule);
     const id = area.id + '-' + (ruleIndex + 1);
@@ -142,12 +142,12 @@ const rulebookAreas = rulebook.map((part, index) => {
   }).join('');
   const markdown = '# ' + areaHeading + '\n\n' + areaBody.replace(/^#### (.+)$/gm, '**$1**') + '\n\n' + site + base + 'regeln/#' + area.id + '\n';
   writeFileSync(join(assets.slice(1), filename), markdown);
-  return section(area.id, areaHeading, '<div class="reading rule-intro">' + badge(area, 48) + '<p class="character">' + escape(area.character) + '</p>' + prose(introduction) + '</div><div class="rule-stack">' + rulesHtml + '</div><div class="rule-tools" data-rule-tools><div class="actions"><button class="button primary" hidden data-copy-markdown="' + assets + filename + '" aria-label="Markdown kopieren für ' + escape(areaHeading) + '">Markdown kopieren</button>' + download(filename, 'Als Markdown herunterladen') + '</div><p role="status" data-markdown-status></p></div>', index === 1 ? 'tint' : '');
+  return section(area.id, areaHeading, '<div class="reading rule-intro">' + badge(area, 48) + '<p class="character">' + escape(area.character) + '</p>' + prose(introduction) + '</div><div class="rule-stack">' + rulesHtml + '</div><div class="rule-tools" data-rule-tools><div class="actions"><button class="button primary" hidden data-copy-rules="' + assets + filename + '" aria-label="Für Discord kopieren - ' + escape(areaHeading) + '">Für Discord kopieren</button>' + download(filename, 'Regeltext herunterladen') + '</div><p role="status" data-rules-copy-status></p></div>', index === 1 ? 'tint' : '');
 }).join('');
 
 page('regeln/', 'Regelwerk | Bündnis für demokratische Debattenräume', '25 Regeln für Hosts, Creator und Moderation. WER schützt den Zugang, WAS das Thema und WIE das Gespräch.',
   intro('Unser Regelwerk', 'Für deine nächste Debatte reichen die drei Fragen als Einstieg. Klapp eine Regel auf, wenn du genauer wissen willst, wann und wie sie gilt.', 'Version 1.0 · 11. Dezember 2026') +
-  section('ueberblick', 'Drei Fragen für dein Live', '<ul class="area-links" aria-label="Zu den Regelbereichen">' + areas.map((area) => '<li><a href="#' + area.id + '">' + badge(area) + escape(areaTitle(area)) + '</a></li>').join('') + '</ul><p>Wer bekommt das Mikrofon? Was ist gerade das Thema? Wie bleiben wir fair?</p><div class="actions">' + link(base + '#praxis', 'Beispiele und Antworten für Hosts', 'button secondary') + '<button class="button secondary" hidden data-print>Regelwerk drucken</button></div><p class="note">Längere Regeltexte kannst du als Markdown-Datei in Discord teilen.</p>') +
+  section('ueberblick', 'Drei Fragen für dein Live', '<ul class="area-links" aria-label="Zu den Regelbereichen">' + areas.map((area) => '<li><a href="#' + area.id + '">' + badge(area) + escape(areaTitle(area)) + '</a></li>').join('') + '</ul><p>Wer bekommt das Mikrofon? Was ist gerade das Thema? Wie bleiben wir fair?</p><div class="actions">' + link(base + '#praxis', 'Beispiele und Antworten für Hosts', 'button secondary') + '<button class="button secondary" hidden data-print>Regelwerk drucken</button></div><p class="note">Längere Regeltexte kannst du als Textdatei in Discord teilen.</p>') +
   rulebookAreas +
   section('zusammen', 'Alle drei Brandmauern gehören zusammen', '<div class="reading"><p>Wer eine Provokation nicht ins Live holt, kann ihr trotzdem Aufmerksamkeit geben, indem er das Thema übernimmt oder die Behauptung ständig wiederholt. Deshalb prüfen wir alle drei Fragen.</p><table class="rule-table"><caption>Was die drei Brandmauern schützen</caption><thead><tr><th scope="col">Regelbereich</th><th scope="col">Wir schützen</th><th scope="col">Wir stoppen</th></tr></thead><tbody><tr><th scope="row">WER?</th><td>Den Zugang</td><td>Unkontrollierte Bühnen für antidemokratische Agitation</td></tr><tr><th scope="row">WAS?</th><td>Unsere Themenwahl</td><td>Aufgezwungene Themen und Problemdefinitionen</td></tr><tr><th scope="row">WIE?</th><td>Die Gesprächsführung</td><td>Desinformation, menschenfeindliche Deutungen und Einschüchterung</td></tr></tbody></table><p>' + link(base + 'wissen/', 'Grundlagen und Quellen') + '</p></div>', 'tint')
 );
@@ -185,7 +185,7 @@ const memberUI = `<div id="tiktok-test" data-membership data-charter-hash="${cha
 </div>`;
 page('mitmachen/', (registrationConfigured ? 'Mitmachen und Charta' : 'Charta des Bündnisses') + ' | Debattenräume', 'Die freiwillige Selbstverpflichtung des Bündnisses und der Stand der privaten Anmeldung.',
   intro('Drei Igel. Gemeinsame Regeln.', 'Wir können unterschiedliche politische Meinungen haben und uns trotzdem auf faire Regeln für unsere Lives verständigen.') +
-  section('selbstverpflichtung', 'Ich schütze demokratische Debattenräume.', '<div class="reading"><p class="eyebrow">Selbstverpflichtung · Version 2.0</p>' + prose(charterV2) + '<p class="note">Diese Fassung ist für künftige Beitritte vorgesehen. Bereits erteilte Zustimmungen gelten für ihre jeweilige Charta-Version.</p><div class="actions">' + (registrationConfigured ? link(charterPath + '#teilnahme', 'Dem Bündnis beitreten', 'button primary') : '') + download('charta-v2.0.md', 'Selbstverpflichtung herunterladen') + '</div></div>') +
+  section('selbstverpflichtung', 'Ich schütze demokratische Debattenräume.', '<div class="reading"><p class="eyebrow">Selbstverpflichtung · Version 2.0</p>' + prose(charterV2) + '<p class="note">Diese Fassung ist für künftige Beitritte vorgesehen. Bereits erteilte Zustimmungen gelten für ihre jeweilige Charta-Version.</p><div class="actions">' + (registrationConfigured ? link(charterPath + '#teilnahme', 'Dem Bündnis beitreten', 'button primary') : '') + download('charta-v2.0.txt', 'Selbstverpflichtung herunterladen') + '</div></div>') +
   section('charta', 'Bisherige Charta', '<p class="eyebrow">Version 1.0</p><p>Ich verpflichte mich freiwillig:</p><ol class="charter reading">' + charterList + '</ol>' + download('charta-v1.0.txt', 'Charta als Textdatei')) +
   section('teilnahme', registrationConfigured ? 'Deine Teilnahme' : 'Stand der Anmeldung', (registrationConfigured ? '<p>Um mitzumachen, bestätigst du zuerst dein Creator-Konto bei TikTok. Danach kannst du der Charta zustimmen. Deine Teilnahme bleibt privat.</p>' : '') + memberUI +
   (registrationConfigured ? '' : '<p>Wenn die Anmeldung öffnet, bleibt jede Teilnahme privat.</p>') +
@@ -308,7 +308,7 @@ const insertAt = firstEntry < 0 ? retained.indexOf('</urlset>') : firstEntry;
 const entries = sitemapUrls.map((url) => '  <url><loc>' + url + '</loc></url>\n').join('');
 writeFileSync(sitemapPath, retained.slice(0, insertAt) + entries + retained.slice(insertAt));
 writeFileSync(join(assets.slice(1), 'charta-v1.0.txt'), charter);
-writeFileSync(join(assets.slice(1), 'charta-v2.0.md'), charterV2);
+writeFileSync(join(assets.slice(1), 'charta-v2.0.txt'), charterV2);
 writeFileSync(join(assets.slice(1), 'live-regeln.txt'), praxis.host.concat(praxis.antworten).map(([label, text]) => label + ' ' + text).join('\n') + '\n\nHey, denk an die Igelz!\n' + site + base + '\n');
 const overlays = campaign.split('## Einblendung\n')[1].split('## Veröffentlichungsbedingung')[0].trim();
 writeFileSync(join(assets.slice(1), 'einfuehrung.txt'), 'Sprechertext für etwa 60 Sekunden\n\n' + clip + '\n\nVideobeschreibung\n\n' + caption + '\n\nEinblendungen\n\n' + overlays + '\n');

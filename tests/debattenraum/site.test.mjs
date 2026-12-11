@@ -99,7 +99,7 @@ test('All compass situations and the charter render directly into HTML', () => {
   assert.match(membership, /Selbstverpflichtung · Version 2\.0/);
   assert.equal(membership.match(/data-charter-hash=/g)?.length, 1);
   assert.match(membership, /Ich stimme der Charta \(Version 1\.0\)/);
-  assert.equal(read('debattenraum/assets/charta-v2.0.md'), read('content/debattenraum/selbstverpflichtung-v2.0.md'));
+  assert.equal(read('debattenraum/assets/charta-v2.0.txt'), read('content/debattenraum/selbstverpflichtung-v2.0.md'));
   const clauses = charter.trim().split('\n').slice(2);
   assert.equal(groups.flatMap(group => group.charter).sort((a, b) => a - b).join(), '1,2,3,4,5,6,7');
   for (const [index, clause] of clauses.entries()) {
@@ -114,7 +114,7 @@ test('Rulebook has 25 stable, collapsed rules, printable examples and matching M
   const ids = [...html.matchAll(/<details class="rule-detail" id="((?:wer|was|wie)-\d+)">/g)].map(([, id]) => id);
   const expected = Object.entries({wer:8, was:7, wie:10}).flatMap(([area, count]) => Array.from({length:count}, (_, index) => {
     const id = area + '-' + (index + 1);
-    assert.ok(read('debattenraum/assets/regelwerk-' + area + '-v1.0.md').includes('### ' + area.toUpperCase() + '.' + (index + 1) + ' - '));
+    assert.ok(read('debattenraum/assets/regelwerk-' + area + '-v1.0.txt').includes('### ' + area.toUpperCase() + '.' + (index + 1) + ' - '));
     return id;
   }));
   assert.deepEqual(ids, expected);
@@ -150,6 +150,7 @@ test('Production shell normalizers preserve the Debattenraum pages and update re
       execFileSync(process.execPath, [resolve('scripts/site/normalize-site-' + normalizer + '.mjs')], { cwd: temp });
     }
     for (const path of paths) assert.equal(read(join(temp, path, 'index.html')), read(path + 'index.html'), path);
+    execFileSync(process.execPath, [resolve('scripts/quality/sanitize-public-library-formats.mjs'), '--check'], { cwd: temp });
     const regular = read(join(temp, 'index.html'));
     assert.match(regular, /class="site-header"/);
     assert.ok(regular.includes('<footer class="footer"'));
