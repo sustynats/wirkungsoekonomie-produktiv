@@ -16,9 +16,22 @@
     "delivery-redaktionsworker.yml": {
       "firstSeen": "2026-11-22T21:21:00.804Z",
       "active": true
+    },
+    "sdg-delivery": {
+      "firstSeen": "2026-12-11T12:06:03.992Z",
+      "active": false
+    },
+    "delivery-deploy.yml": {
+      "firstSeen": "2026-12-11T12:06:03.992Z",
+      "active": true
     }
   },
-  "outbox": [],
+  "outbox": [
+    {
+      "id": "26af6a7dc59ebb11b8732a26",
+      "content": "⚠ WÖk-Betriebsstörung\nWebsite-Auslieferung: Der letzte Lauf ist fehlgeschlagen. Fertige Ergebnisse sind damit nicht als ausgeliefert bestätigt.\nSeit: 2026-12-11T12:06:03.992Z\nhttps://github.com/sustynats/wirkungsoekonomie-produktiv/actions/workflows/ops-discord-monitor.yml"
+    }
+  ],
   "dailyDate": "2026-12-11",
   "public_delivery": {
     "started_at": "2026-09-14T05:06:00.782Z",
@@ -4169,7 +4182,7 @@
       }
     },
     "last_new_at": "2026-11-22T23:20:51.984Z",
-    "checked_at": "2026-12-11T11:50:58.817Z",
+    "checked_at": "2026-12-11T12:06:03.992Z",
     "last_current_new_at": "2026-11-22T22:20:51.616Z"
   },
   "recovery_attempts": [
