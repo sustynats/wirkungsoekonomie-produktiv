@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { personalContentHash } from '../news/personal-editorial.mjs';
 import { maskReviewedEpisodeReferences } from './reviewed-episode-references.mjs';
+import { DSV_PUBLIC_PAGE } from './public-dsv-downloads.mjs';
 
 // Public subject/source names in one already approved manuscript. This is not
 // an article-wide exemption: only these exact, reviewed occurrences are masked
@@ -19,6 +20,11 @@ const reviewed = {
 };
 
 export function textForProductionNameCheck(root, relative, text) {
+  // The public installer explicitly documents these products. This applies only
+  // to the product-name heuristic. Other privacy checks still read the original.
+  if (relative === `_site/${DSV_PUBLIC_PAGE}`) {
+    return text.replace(/\b(?:ChatGPT|Claude)\b/gi, 'reviewed-public-product');
+  }
   if (relative !== `_site/wirkungsticker/analyse/${reviewed.slug}/index.html`
     || !text.includes(`data-editorial-content-hash="${reviewed.content_hash}"`)) {
     return maskReviewedEpisodeReferences(root, relative, text);

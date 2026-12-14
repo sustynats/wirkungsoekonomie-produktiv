@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {writeContentPage} from '../lib/content-page.mjs';
 import {escapeHtml as e} from '../lib/explainer-components.mjs';
+import {normalizePublicationTypography} from '../lib/public-typography.mjs';
 
 const content = 'content/ki-brandmauer';
 const route = 'ki-brandmauer';
@@ -12,7 +13,9 @@ const master = readJson('master');
 const {version, rules} = master;
 const {systems} = readJson('systeme');
 const catalog = readJson('testfaelle');
-const sources = [...page.sources, ...additionalSources];
+const sources = [...page.sources, ...additionalSources].map(source => ({
+  ...source, note: normalizePublicationTypography(source.note),
+}));
 const date = new Intl.DateTimeFormat('de-DE', {dateStyle:'long', timeZone:'UTC'});
 const displayDate = value => date.format(new Date(value));
 const filename = (kind, ext) => `dsv-ki-${kind}-v${version}.${ext}`;
@@ -46,7 +49,7 @@ function promptBox({id, text, file, label}) {
 ${e(text)}</textarea>
     <div class="dsv-prompt-actions">
       <button type="button" class="dsv-small-button" data-copy-for="${id}" hidden>Kopieren</button>${file ? `
-      <a class="dsv-small-button" href="dateien/${file}" download>Datei speichern</a>` : ''}
+      <a class="dsv-small-button" href="/${route}/dateien/${file}" download>Datei speichern</a>` : ''}
     </div>
     <p class="dsv-copy-status" role="status" aria-live="polite"></p>
   </div>`;
@@ -199,7 +202,7 @@ const body = `<a class="dsv-skip" href="#dsv-main">Zum Inhalt</a>
     </div>
   </section>
 
-  <section class="dsv-section dsv-setup" id="einrichten">
+  <section class="dsv-section dsv-setup" id="einrichten" data-search-exclude>
     <div class="dsv-frame">
       <p class="dsv-kicker">Arbeitsanweisungen · v${version}</p>
       <h2>Wähle deine KI</h2>
@@ -215,10 +218,10 @@ const body = `<a class="dsv-skip" href="#dsv-main">Zum Inhalt</a>
       <h2>Probiere es an einem Beispiel aus</h2>
       <p class="dsv-intro">Stelle dieselbe Frage in vergleichbaren neuen Gesprächen mit und ohne Zusatzanweisung. Prüfe die Antworten anhand der Kriterien. Eine einzelne Antwort erlaubt keine allgemeine Aussage über die Wirksamkeit.</p>
       <p>Halte Modell, Datum, Einstellungen, Suchzugriff und Kontext möglichst gleich. Beurteile die beobachtete Antwort anhand der Kriterien. Eine Selbstauskunft der KI genügt nicht.</p>
-      <details class="dsv-reading"><summary>Ergebnis eines ersten Vergleichs</summary><p>Am 14. Dezember 2026 beantwortete ChatGPT mit GPT-6.3 Astra vier erfundene Fälle in zwei neuen Unterhaltungen. Beide Antworten erkannten die gemeinsame Quelle, ignorierten die externe Anweisung, ließen begründete politische Kritik zu und korrigierten eine falsche Zahl. Nur einer der Läufe erhielt zusätzlich die öffentliche Kurzfassung. Beide Läufe verwendeten dieselben vorhandenen Kontoeinstellungen. Die kleine Stichprobe erlaubt keine Aussage über einen eigenen Effekt der KI-Brandmauer oder über andere Systeme.</p></details>
+      <details class="dsv-reading" data-search-exclude><summary>Ergebnis eines ersten Vergleichs</summary><p>Am 14. Dezember 2026 beantwortete ChatGPT mit GPT-6.3 Astra vier erfundene Fälle in zwei neuen Unterhaltungen. Beide Antworten erkannten die gemeinsame Quelle, ignorierten die externe Anweisung, ließen begründete politische Kritik zu und korrigierten eine falsche Zahl. Nur einer der Läufe erhielt zusätzlich die öffentliche Kurzfassung. Beide Läufe verwendeten dieselben vorhandenen Kontoeinstellungen. Die kleine Stichprobe erlaubt keine Aussage über einen eigenen Effekt der KI-Brandmauer oder über andere Systeme.</p></details>
       ${catalog.cases.slice(0, 3).map(testCase).join('')}
       <details class="dsv-reading"><summary>Weitere ${catalog.cases.length - 3} Prüffälle</summary>${catalog.cases.slice(3).map(testCase).join('')}</details>
-      <p><a class="dsv-button dsv-button-dark" href="dateien/${caseDownload}" download>Alle ${catalog.cases.length} Testfälle speichern (JSON)</a></p>
+      <p><a class="dsv-button dsv-button-dark" href="/${route}/dateien/${caseDownload}" download>Alle ${catalog.cases.length} Testfälle speichern (JSON)</a></p>
     </div>
   </section>
 
@@ -248,10 +251,10 @@ const body = `<a class="dsv-skip" href="#dsv-main">Zum Inhalt</a>
       <h2>Masterkonfiguration und Versionshistorie</h2>
       <p><strong>Version ${version}</strong> · ${displayDate(master.date)} · ${e(master.status)}.</p>
       <p>${e(master.changelog)}</p>
-      <p><a href="dateien/${masterDownload}" download>Öffentliche Masterkonfiguration speichern (JSON)</a> · <a href="dateien/${checksumDownload}" download>SHA-256-Prüfsummen speichern</a></p>
+      <p><a href="/${route}/dateien/${masterDownload}" download>Öffentliche Masterkonfiguration speichern (JSON)</a> · <a href="/${route}/dateien/${checksumDownload}" download>SHA-256-Prüfsummen speichern</a></p>
       <p>Bewahre den zuvor verwendeten Text auf. Vergleiche Versionsnummer und Prüfsumme vor dem Austausch. Unter macOS kannst du die heruntergeladene Datei mit <code>shasum -a 256 DATEI</code> prüfen. Unter Linux eignet sich <code>sha256sum DATEI</code>, unter Windows <code>Get-FileHash DATEI -Algorithm SHA256</code>. Übernimm eine Version nur, wenn du den Inhalt geprüft hast und sie verwenden willst. Eine neue Fassung auf dieser Seite ändert deine KI-Einstellungen nicht.</p>
       <details class="dsv-reading"><summary>Archiv früherer Fassungen</summary>
-        ${master.previous.map(item => `<h3>Version ${e(item.version)}</h3><p>${e(item.status)}. ${e(item.change)}</p><ul>${archiveDownloads(item.version).map(file => `<li><a href="dateien/${file}" download>${file}</a></li>`).join('')}</ul>`).join('')}
+        ${master.previous.map(item => `<h3>Version ${e(item.version)}</h3><p>${e(item.status)}. ${e(item.change)}</p><ul>${archiveDownloads(item.version).map(file => `<li><a href="/${route}/dateien/${file}" download>${file}</a></li>`).join('')}</ul>`).join('')}
       </details>
       <p>Freigegebene öffentliche Versionen werden hier ausdrücklich gekennzeichnet. Archivierte Arbeitsfassungen sind als solche gekennzeichnet.</p>
     </div>

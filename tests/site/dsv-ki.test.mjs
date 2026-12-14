@@ -2,13 +2,20 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {test} from 'node:test';
+import {execFileSync, spawnSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {copyPrompt} from '../../assets/js/dsv-ki.js';
+import {normalizePublicationTypography} from '../../scripts/lib/public-typography.mjs';
 
 const read = file => fs.readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
 const packageData = JSON.parse(read('content/ki-brandmauer/systeme.json'));
 const master = JSON.parse(read('content/ki-brandmauer/master.json'));
 const {version} = master;
-const html = read('ki-brandmauer/index.html');
+const publicRoot = process.env.DSV_KI_ARTIFACT === '1' ? '_site/' : '';
+const readPublic = file => read(`${publicRoot}ki-brandmauer/${file}`);
+const html = readPublic('index.html');
 const decode = value => value.replace(/&(?:amp|lt|gt|quot|#39);/g, match => ({
   '&amp;':'&', '&lt;':'<', '&gt;':'>', '&quot;':'"', '&#39;':"'",
 })[match]);
@@ -35,18 +42,18 @@ test('DSV-KI renders all six systems and Rückbau without requiring JavaScript',
 });
 
 test('each displayed prompt exactly matches its download and versions stay aligned', () => {
-  const pattern = /<textarea[^>]*>\n([\s\S]*?)<\/textarea>[\s\S]*?<a[^>]*href="dateien\/([^"]+)" download>Datei speichern/g;
+  const pattern = /<textarea[^>]*>\n([\s\S]*?)<\/textarea>[\s\S]*?<a[^>]*href="\/ki-brandmauer\/dateien\/([^"]+)" download>Datei speichern/g;
   const pairs = [...html.matchAll(pattern)];
   assert.equal(pairs.length, packageData.systems.reduce((sum, system) => sum + system.promptFiles.length, 0));
   for (const [,text, file] of pairs) {
     assert.ok(file.includes(`v${version}`));
-    assert.equal(decode(text), read(`ki-brandmauer/dateien/${file}`), file);
+    assert.equal(decode(text), readPublic(`dateien/${file}`), file);
     if (file.endsWith('.txt')) assert.ok(decode(text).length <= 1500);
   }
   const sources = [...html.matchAll(/class="dsv-cite" href="#([a-z]+\d+)"/g)];
   assert.ok(sources.length >= 11);
   for (const [,id] of sources) assert.ok(html.includes(`<li id="${id}">`));
-  const tests = JSON.parse(read(`ki-brandmauer/dateien/dsv-ki-testfaelle-v${version}.json`));
+  const tests = JSON.parse(readPublic(`dateien/dsv-ki-testfaelle-v${version}.json`));
   assert.deepEqual(tests, JSON.parse(read('content/ki-brandmauer/testfaelle.json')));
   for (let number = 1; number <= 10; number++) assert.ok(tests.cases.some(item => item.id === `T${String(number).padStart(2,'0')}`));
 });
@@ -70,7 +77,7 @@ test('missing or blocked clipboard support selects the text without claiming suc
 });
 
 test('the public master generates versioned downloads with verifiable SHA-256 and a distinct archive', () => {
-  const files = root => read(`ki-brandmauer/dateien/${root}`);
+  const files = root => readPublic(`dateien/${root}`);
   const downloaded = JSON.parse(files(`dsv-ki-master-v${version}.json`));
   assert.deepEqual(downloaded.rules, master.rules);
   assert.equal(downloaded.status, 'Zur Veröffentlichung freigegeben');
@@ -88,7 +95,10 @@ test('the public master generates versioned downloads with verifiable SHA-256 an
     assert.ok(hashes.length >= 4);
     for (const row of hashes) {
       const [expected, file] = row.split('  ');
-      assert.equal(createHash('sha256').update(files(file)).digest('hex'), expected, file);
+      const bytes = files(file);
+      assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, file);
+      assert.equal(normalizePublicationTypography(bytes), bytes, file);
+      assert.ok(html.includes(`href="/ki-brandmauer/dateien/${file}"`), file);
     }
   }
 });
@@ -99,7 +109,32 @@ test('the revised page puts the Belgian basis before setup and explains distinct
   assert.ok(positions.every((value, i) => value > (positions[i - 1] ?? -1)));
   assert.match(html, /22,66 %/);
   assert.match(html, /2,83 %/);
-  const tests = JSON.parse(read(`ki-brandmauer/dateien/dsv-ki-testfaelle-v${version}.json`));
+  const tests = JSON.parse(readPublic(`dateien/dsv-ki-testfaelle-v${version}.json`));
   assert.equal(tests.cases.length, 20);
   assert.ok(tests.cases.every(item => item.criteria.length && item.failures.length));
+});
+
+
+test('approved downloads pass publication gates without allowing other Markdown or private content', () => {
+  const dir = fs.mkdtempSync(path.join(tmpdir(), 'dsv-ki-release-'));
+  const gate = name => fileURLToPath(new URL(`../../scripts/quality/${name}.mjs`, import.meta.url));
+  const page = path.join(dir, '_site/ki-brandmauer/index.html');
+  const run = name => execFileSync(process.execPath, [gate(name)], {cwd: dir});
+  try {
+    fs.mkdirSync(path.dirname(page), {recursive: true});
+    fs.writeFileSync(page, html);
+    run('sanitize-public-library-formats');
+    run('check-public-library-formats');
+    run('check-public-artifact-privacy');
+    assert.equal(fs.readFileSync(page, 'utf8'), html);
+    fs.writeFileSync(page, `${html}<a href="/ki-brandmauer/dateien/private-draft.md">Entwurf</a>`);
+    for (const name of ['sanitize-public-library-formats', 'check-public-library-formats']) {
+      assert.equal(spawnSync(process.execPath, [gate(name)], {cwd: dir}).status, 1, name);
+    }
+    const fixturePath = ['', 'home', 'local-user', 'private', ''].join('/');
+    fs.writeFileSync(page, `${html}<p>${fixturePath}</p>`);
+    assert.equal(spawnSync(process.execPath, [gate('check-public-artifact-privacy')], {cwd: dir}).status, 1);
+  } finally {
+    fs.rmSync(dir, {recursive: true, force: true});
+  }
 });

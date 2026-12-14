@@ -4,6 +4,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { refreshNatalieProjection } from "./refresh-natalie-projection.mjs";
 import { loadSdgPlus } from "../portal/sdgplus-publication.mjs";
+import { DSV_PUBLIC_PAGE, isPublicDsvPackageFile, isPublicDsvPrompt, isPublicDsvPromptLink } from "./public-dsv-downloads.mjs";
 import {
   normalizeHistoricalMethodRobots,
   synchronizeSitemapIndexability,
@@ -621,12 +622,13 @@ function sanitizePublicJsonValue(value) {
   return value;
 }
 
-function stripPrivateDocumentLinks(content) {
+function stripPrivateDocumentLinks(content, relative) {
   // An extension prefix is not a workfile: .mdr hosts and .documents paths
   // are ordinary sources. Keep actual document links blocked as before.
   return content.replace(
-    /<a\b([^>]*?)\shref=(["'])[^"']*\.(?:md|docx?|rtf)(?![a-z0-9_-])(?:[^"']*)?\2([^>]*)>([\s\S]*?)<\/a>/gi,
-    (match, before, quote, after, label) => `<span${before}${after}>${label}</span>`,
+    /<a\b([^>]*?)\shref=(["'])([^"']*\.(?:md|docx?|rtf)(?![a-z0-9_-])[^"']*)\2([^>]*)>([\s\S]*?)<\/a>/gi,
+    (match, before, quote, href, after, label) => isPublicDsvPromptLink(relative, href)
+      ? match : `<span${before}${after}>${label}</span>`,
   );
 }
 
@@ -651,8 +653,9 @@ function normalizePublicArtifactLinksAndText() {
     let content = fs.readFileSync(file, "utf8");
     const before = content;
     const relative = toPosixRelative(file);
+    if (isPublicDsvPackageFile(relative)) continue;
 
-    content = stripAiTrackingParameters(stripEditorialHtmlNotes(stripPrivateDocumentLinks(rewritePublicReleaseAssetReferences(content))))
+    content = stripAiTrackingParameters(stripEditorialHtmlNotes(stripPrivateDocumentLinks(rewritePublicReleaseAssetReferences(content), relative)))
       // Repair one legacy source-link typo that must never reach the public
       // artifact; the canonical bibliographic URL is word-history.
       .replaceAll("PDF-history-witch-hunt", "word-history-witch-hunt")
@@ -729,7 +732,7 @@ function normalizePublicArtifactLinksAndText() {
 
     // Inline application code must not be treated as prose: the generic
     // workfile scrubber would misread document.documentElement as a .doc filename.
-    if (ext !== ".js" && relative !== "werkzeuge/wirkungswahl-kompass/index.html") {
+    if (ext !== ".js" && relative !== "werkzeuge/wirkungswahl-kompass/index.html" && relative !== DSV_PUBLIC_PAGE) {
       content = content.replace(/(?:^|[\s"'>(])[\p{L}\p{N}_ .+()/-]+\.(?:md|docx?|rtf)(?![a-z0-9_-])/giu, (match) => {
         const prefix = /^[\s"'>(]/u.test(match) ? match[0] : "";
         return `${prefix}Arbeitsdatei entfernt`;
@@ -1009,7 +1012,7 @@ function prunePublicArtifact() {
     }
 
     // The DSV-KI assistant intentionally offers these text-only prompt downloads.
-    const dsvPromptDownload = /^ki-brandmauer\/dateien\/dsv-ki-(?:lang|agents)-v\d+\.\d+\.\d+\.md$/.test(relative) && references.has(relative);
+    const dsvPromptDownload = isPublicDsvPrompt(relative) && references.has(relative);
     if ([".md", ".doc", ".docx", ".rtf"].includes(ext) && !dsvPromptDownload) {
       removeFile(file, "editorial/source file is not public");
       pruned += 1;
