@@ -1614,7 +1614,7 @@ const publicToolEntrypoints = [
     actionLabel: "Wirkungswahl-Kompass öffnen",
   },
   {
-    title: "Demokratische Schutzverantwortung KI",
+    title: "KI-Brandmauer",
     question: "Wie kann meine KI Quellen sorgfältiger prüfen?",
     text: "Freiwillige Arbeitsanweisungen für sechs KI-Umgebungen mit Testfragen und Rückbau.",
     href: "ki-brandmauer/",

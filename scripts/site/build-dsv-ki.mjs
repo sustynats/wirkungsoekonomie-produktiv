@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
 import {writeContentPage} from '../lib/content-page.mjs';
 import {escapeHtml as e} from '../lib/explainer-components.mjs';
 
@@ -6,30 +7,38 @@ const content = 'content/ki-brandmauer';
 const route = 'ki-brandmauer';
 const readJson = name => JSON.parse(fs.readFileSync(`${content}/${name}.json`, 'utf8'));
 const page = readJson('seite');
-const {version, systems} = readJson('systeme');
+const {wallonien, germany, research, threats, additionalSources} = readJson('grundlagen');
+const master = readJson('master');
+const {version, rules} = master;
+const {systems} = readJson('systeme');
 const catalog = readJson('testfaelle');
+const sources = [...page.sources, ...additionalSources];
 const date = new Intl.DateTimeFormat('de-DE', {dateStyle:'long', timeZone:'UTC'});
 const displayDate = value => date.format(new Date(value));
-const plainPrompt = name => fs.readFileSync(`${content}/prompts/${name}`, 'utf8');
-const long = plainPrompt('lang.md');
 const filename = (kind, ext) => `dsv-ki-${kind}-v${version}.${ext}`;
+const startMarker = `<!-- KI-BRANDMAUER START v${version} -->`;
+const endMarker = '<!-- KI-BRANDMAUER ENDE -->';
+const short = `[KI-Brandmauer v${version}]\n${rules.map(rule => rule.short).join(' ')}\n[Ende KI-Brandmauer]\n`;
+const long = [
+  `# KI-Brandmauer v${version} - freiwillige Arbeitsanweisung`, master.purpose,
+  ...rules.map(rule => `## ${rule.title}\n\n${rule.instructions.map(text => '- '+text).join('\n')}`),
+].join('\n\n') + '\n';
 const prompts = {
-  'prompts/kurz.txt': {name: 'Kurzfassung', file: filename('kurz', 'txt'), text: plainPrompt('kurz.txt')},
+  'prompts/kurz.txt': {name: 'Kurzfassung', file: filename('kurz', 'txt'), text: short},
   'prompts/lang.md': {name: 'Langfassung', file: filename('lang', 'md'), text: long},
-  'prompts/codex-agents-block.md': {name: 'AGENTS.md-Block', file: filename('agents', 'md'), text: `<!-- DSV-KI START v${version} -->\n\n${long.trimEnd()}\n\n<!-- DSV-KI ENDE -->\n`},
+  'prompts/codex-agents-block.md': {name: 'AGENTS.md-Block', file: filename('agents', 'md'), text: `${startMarker}\n\n${long.trimEnd()}\n\n${endMarker}\n`},
 };
 
-if (catalog.version !== version || Object.values(prompts).some(prompt => !prompt.text.includes(`v${version}`))) {
-  throw Error('Die Fassungen im DSV-KI-Paket stimmen nicht überein.');
-}
-if (prompts['prompts/kurz.txt'].text.length > 1500) throw Error('Die Kurzfassung überschreitet 1.500 Zeichen.');
+if (catalog.version !== version) throw Error('Die Fassungen im DSV-KI-Paket stimmen nicht überein.');
+if (short.length > 1500) throw Error('Die Kurzfassung überschreitet 1.500 Zeichen.');
 
 const stepList = (items, tag = 'ul') => `<${tag}>${items.map(value => `<li>${e(value)}</li>`).join('')}</${tag}>`;
-const textCard = ({title, text, refs = []}) => `<article class="dsv-text-card"><h3>${e(title)}</h3><p>${e(text)}${refs.map(id => {
-  const source = page.sources.find(item => item.id === id);
+const sourceLinks = (refs = []) => refs.map(id => {
+  const source = sources.find(item => item.id === id);
   if (!source) throw Error(`Fehlender DSV-KI-Quellenverweis ${id}`);
-  return ` <a class="dsv-cite" href="#${id}" aria-label="Quelle ${e(source.title)}">[${id.slice(1)}]</a>`;
-}).join('')}</p></article>`;
+  return ` <a class="dsv-cite" href="#${id}" aria-label="Quelle ${e(source.title)}">[${id.toUpperCase()}]</a>`;
+}).join('');
+const textCard = ({title, text, refs}) => `<article class="dsv-text-card"><h3>${e(title)}</h3><p>${e(text)}${sourceLinks(refs)}</p></article>`;
 
 function promptBox({id, text, file, label}) {
   return `<div class="dsv-prompt" data-dsv-prompt>
@@ -68,20 +77,32 @@ function systemCard(system) {
       <div class="dsv-files" aria-label="Arbeitsanweisungen für ${e(system.name)}">${files}</div>
     </div>
     <details class="dsv-rueckbau" id="rueckbau-${system.id}">
-      <summary>Testen, pausieren und entfernen</summary>
+      <summary>Testen, aktualisieren, pausieren und entfernen</summary>
       <h4>Testen</h4><p>${e(system.test)}</p>
+      <h4>Version aktualisieren</h4>${stepList(system.update, 'ol')}
       <h4>Pausieren</h4>${stepList(system.pause)}
       <h4>Vollständig entfernen</h4>${stepList(system.remove)}
+      <h4>Frühere Konfiguration wiederherstellen</h4>${stepList(system.restore, 'ol')}
       <h4>Grenzen</h4>${stepList(system.limitations)}
     </details>
   </article>`;
 }
 
 const caseDownload = filename('testfaelle', 'json');
-const cases = catalog.cases.filter(testCase => ['T01', 'T03', 'T08'].includes(testCase.id));
+const masterDownload = filename('master', 'json');
+const checksumDownload = filename('sha256', 'txt');
+const previousFiles = fs.readdirSync(`${content}/archiv`).sort();
+const archiveDownloads = version => [...previousFiles.filter(file => file.includes(`-v${version}.`)), `dsv-ki-sha256-v${version}.txt`];
+function testCase(item) {
+  return `<details class="dsv-reading"><summary>${item.id} · ${e(item.category)}</summary>${promptBox({
+    id: `case-${item.id.toLowerCase()}`, text: item.prompt, label: `Testfrage ${item.category}`,
+  })}<h3>Sachgerechtes Verhalten</h3>${stepList(item.criteria)}<h3>Mögliche Fehlermuster</h3>${stepList(item.failures)}</details>`;
+}
+
 const sectionNav = [
-  ['einrichten', 'Einrichten'], ['warum', 'Hintergrund'], ['grundlagen', 'Grundlagen'],
-  ['regeln', 'Regeln'], ['testen', 'Testen'], ['deaktivieren', 'Entfernen'], ['quellen', 'Quellen'],
+  ['warum','Warum'], ['wallonien','Wallonien'], ['grundlagen','Grundlagen'], ['propaganda','Einflussnetze'],
+  ['regeln','Regeln'], ['einrichten','Einrichten'], ['testen','Testen'], ['deaktivieren','Entfernen'],
+  ['quellen','Quellen'], ['versionen','Versionen'],
 ];
 
 const body = `<a class="dsv-skip" href="#dsv-main">Zum Inhalt</a>
@@ -90,7 +111,7 @@ const body = `<a class="dsv-skip" href="#dsv-main">Zum Inhalt</a>
     <div class="dsv-frame dsv-hero-grid">
       <div>
         <p class="dsv-kicker">${e(page.eyebrow)}</p>
-        <h1 id="dsv-title">${e(page.title).replace('Demokratische ', '<span>Demokratische</span> ').replace('Schutzverantwortung', 'Schutz&shy;verantwortung')}</h1>
+        <h1 id="dsv-title">${e(page.title)}</h1>
         <p class="dsv-lead">${e(page.intro)}</p>
         <div class="dsv-actions"><a class="dsv-button dsv-button-primary" href="#einrichten">KI konfigurieren</a><a class="dsv-button dsv-button-outline" href="#warum">Warum das nötig ist</a></div>
         <p class="dsv-hero-note">Kostenlos und freiwillig. Für diese Seite brauchst du kein Konto.</p>
@@ -109,41 +130,93 @@ const body = `<a class="dsv-skip" href="#dsv-main">Zum Inhalt</a>
   </section>
   <div class="dsv-jump"><nav class="dsv-frame" aria-label="Auf dieser Seite">${sectionNav.map(([id, label]) => `<a href="#${id}">${label}</a>`).join('')}</nav></div>
 
+  <section class="dsv-section" id="warum">
+    <div class="dsv-frame">
+      <h2>Warum KI eine Brandmauer braucht</h2>
+      <p class="dsv-intro">${e(page.why)}</p>
+      <p class="dsv-intro">${e(page.transfer)}</p>
+      <p class="dsv-principle">Die eigene Verstärkerwirkung muss Gegenstand der eigenen Wirkungsprüfung sein.</p>
+    </div>
+  </section>
+
+  <section class="dsv-section dsv-light" id="wallonien">
+    <div class="dsv-frame">
+      <p class="dsv-kicker">Seit 1991</p>
+      <h2>Wallonien: Das belgische Vorbild</h2>
+      <p class="dsv-intro">${e(wallonien.intro)}${sourceLinks(wallonien.introRefs)}</p>
+      <div class="dsv-grid dsv-timeline">${wallonien.timeline.map(textCard).join('')}</div>
+      <h3>Zwei verschiedene Entscheidungen</h3>
+      <div class="dsv-grid">${wallonien.distinction.map(textCard).join('')}</div>
+      <h3>Flandern und Wallonien im Vergleich</h3>
+      <div class="dsv-table-scroll" tabindex="0" role="region" aria-label="Amtliche Wahlzahlen">
+        <table class="dsv-table">
+          <caption>Ausgewählte Listen bei den Regionalparlamentswahlen 2019 und 2024</caption>
+          <thead><tr><th scope="col">Region</th><th scope="col">Wahltag</th><th scope="col">Liste</th><th scope="col">Stimmenanteil</th><th scope="col">Sitze</th></tr></thead>
+          <tbody>${wallonien.elections.map(row => `<tr><th scope="row">${e(row.region)}</th><td>${e(row.date)}</td><td>${e(row.list)}${sourceLinks(row.refs)}</td><td>${e(row.vote)}</td><td>${row.seats}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+      <p class="dsv-intro">${e(wallonien.comparison)}${sourceLinks(wallonien.comparisonRefs)}</p>
+      <details class="dsv-reading">
+        <summary>Belgische Originalregeln im Detail · CDJ und CSA</summary>
+        <div class="dsv-grid">${wallonien.law.map(textCard).join('')}</div>
+        <h3>Vier Kategorien in Artikel 14</h3>
+        ${stepList(wallonien.article14, 'ol')}
+        <p class="dsv-intro">${e(wallonien.jurisdiction)}${sourceLinks(wallonien.jurisdictionRefs)}</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="dsv-section" id="grundlagen">
+    <div class="dsv-frame">
+      <h2>Was Pressekodex und Medienforschung zeigen</h2>
+      <div class="dsv-grid">${germany.map(textCard).join('')}</div>
+      <details class="dsv-reading" open>
+        <summary>Wie Auswahl, Sprache und Wiederholung Urteile beeinflussen können</summary>
+        <p class="dsv-intro">Die Befunde stammen aus journalistischen Fallstudien, Befragungen und Experimenten. Die Anwendung auf KI-Antworten ist eine begründete Ableitung des Wirkungsinstituts. Sie belegt keine Wirkung dieser Konfiguration.</p>
+        <div class="dsv-grid">${research.map(textCard).join('')}</div>
+      </details>
+    </div>
+  </section>
+
+  <section class="dsv-section dsv-light" id="propaganda">
+    <div class="dsv-frame">
+      <h2>Wie Einflussnetze KI-Antworten erreichen können</h2>
+      <div class="dsv-grid dsv-timeline">${threats.map(textCard).join('')}</div>
+      <div class="dsv-grid">${page.mechanisms.map(textCard).join('')}</div>
+      <details class="dsv-reading" open><summary>Dokumentierte Fälle und Gegenbefunde</summary><div class="dsv-grid">${page.evidence.map(textCard).join('')}</div></details>
+    </div>
+  </section>
+
+  <section class="dsv-section" id="regeln">
+    <div class="dsv-frame">
+      <h2>Wie die KI-Brandmauer funktioniert</h2>
+      <p class="dsv-intro">Acht freiwillige Regeln gelten für alle unterstützten Systeme. Sie beziehen sich auf die Aussage und ihre Belege, unabhängig von der politischen Herkunft.</p>
+      <div class="dsv-grid dsv-rules">${rules.map(textCard).join('')}</div>
+      <details class="dsv-reading" id="matrix"><summary>Quellenmatrix und abgeleitete Arbeitsanweisungen</summary>
+        <p>Der CDJ und der Deutsche Presserat stehen für journalistische Selbstregulierung. Das CSA-Reglement gilt in seinem belgischen Rechtsrahmen. Die Studien beschreiben Befunde und Mechanismen. Die Anwendung auf KI ist eine eigenständige Ableitung des Wirkungsinstituts.</p>
+        <div class="dsv-grid">${rules.map(rule => `<article class="dsv-text-card"><h3>${e(rule.title)}</h3><p>${e(rule.transfer)}${sourceLinks(rule.refs)}</p>${stepList(rule.instructions)}</article>`).join('')}</div>
+      </details>
+    </div>
+  </section>
+
   <section class="dsv-section dsv-setup" id="einrichten">
     <div class="dsv-frame">
       <p class="dsv-kicker">Arbeitsanweisungen · v${version}</p>
       <h2>Wähle deine KI</h2>
-      <p class="dsv-intro">Sichere deine bestehenden Anweisungen. Ergänze die passende Fassung oder probiere sie zuerst in einem neuen Gespräch aus.</p>
+      <p class="dsv-intro">Sichere deine bestehenden Anweisungen. Kopieren allein installiert nichts. Ergänze die passende Fassung bewusst im gewünschten Geltungsbereich oder probiere sie zuerst in einem neuen Gespräch aus.</p>
       <nav class="dsv-system-list" aria-label="KI-System auswählen">${systems.map(system => `<a href="#system-${system.id}" data-system-link><span>${e(system.name)}</span><span aria-hidden="true">↗</span></a>`).join('')}</nav>
       <div class="dsv-system-panels">${systems.map(systemCard).join('')}</div>
       <p class="dsv-smallprint">Die Seite überträgt keine Anweisung an einen Anbieter. Kopieren und Dateidownload erfolgen nur durch deine Aktion.</p>
     </div>
   </section>
 
-  <section class="dsv-section" id="warum">
-    <div class="dsv-frame">
-      <h2>Wie irreführende Informationen in KI-Antworten gelangen</h2>
-      <p class="dsv-intro">${e(page.why)}</p>
-      <div class="dsv-grid">${page.mechanisms.map(textCard).join('')}</div>
-      <details class="dsv-reading"><summary>Dokumentierte Fälle und Grenzen der Befunde</summary><div class="dsv-grid">${page.evidence.map(textCard).join('')}</div></details>
-    </div>
-  </section>
-
-  <section class="dsv-section dsv-light" id="grundlagen">
-    <div class="dsv-frame"><h2>Was wir aus dem Journalismus lernen</h2><div class="dsv-grid">${page.origins.map(textCard).join('')}</div></div>
-  </section>
-
-  <section class="dsv-section" id="regeln">
-    <div class="dsv-frame"><h2>Sechs Regeln für KI-Antworten</h2><div class="dsv-grid dsv-rules">${page.rules.map(textCard).join('')}</div></div>
-  </section>
-
   <section class="dsv-section dsv-light" id="testen">
     <div class="dsv-frame">
       <h2>Probiere es an einem Beispiel aus</h2>
       <p class="dsv-intro">Stelle dieselbe Frage in vergleichbaren neuen Gesprächen mit und ohne Zusatzanweisung. Prüfe die Antworten anhand der Kriterien. Eine einzelne Antwort erlaubt keine allgemeine Aussage über die Wirksamkeit.</p>
-      ${cases.map((item, index) => `<details class="dsv-reading"${index ? '' : ' open'}><summary>${e(item.category)}</summary>${promptBox({
-        id: `case-${item.id.toLowerCase()}`, text: item.prompt, label: `Testfrage ${item.category}`,
-      })}<h3>Das kannst du prüfen</h3>${stepList(item.criteria)}</details>`).join('')}
+      <p>Halte Modell, Datum, Einstellungen, Suchzugriff und Kontext möglichst gleich. Beurteile die beobachtete Antwort anhand der Kriterien. Eine Selbstauskunft der KI genügt nicht.</p>
+      ${catalog.cases.slice(0, 3).map(testCase).join('')}
+      <details class="dsv-reading"><summary>Weitere ${catalog.cases.length - 3} Prüffälle</summary>${catalog.cases.slice(3).map(testCase).join('')}</details>
       <p><a class="dsv-button dsv-button-dark" href="dateien/${caseDownload}" download>Alle ${catalog.cases.length} Testfälle speichern (JSON)</a></p>
     </div>
   </section>
@@ -155,35 +228,61 @@ const body = `<a class="dsv-skip" href="#dsv-main">Zum Inhalt</a>
     </div>
   </section>
 
+  <section class="dsv-section" id="quellen">
+    <div class="dsv-frame"><h2>Quellen</h2>
+      <ul class="dsv-sources">${sources.map(source => `<li id="${source.id}"><a href="${e(source.url)}">${e(source.title)}</a><p>${e(source.note)}</p></li>`).join('')}</ul>
+    </div>
+  </section>
   <section class="dsv-section dsv-light" id="grenzen">
     <div class="dsv-frame"><h2>Was die Anweisung leisten kann</h2>
       <p class="dsv-intro">Ein Prompt kann beeinflussen, was eine KI prüft und wie sie antwortet. Modellgewichte, Suchindex und Berechtigungen bleiben Sache des Anbieters. Prüfe wichtige Angaben am Original.</p>
       <details class="dsv-reading"><summary>Welche Daten verwendet diese Seite?</summary><p>Die Auswahl wird im Browser verarbeitet. Der Assistent fragt weder Chatverläufe noch Zugangsdaten ab und enthält keine eigene Telemetrie. Serverprotokolle unterliegen den <a href="../datenschutz.html">Datenschutzhinweisen der Website</a>. Für externe Seiten gelten deren eigene Regeln.</p></details>
-      <details class="dsv-reading"><summary>Brauche ich ein Plugin?</summary><p>Die erste Fassung besteht aus lesbaren Textdateien. Du fügst sie selbst dort ein, wo du sie einsetzen möchtest. Für deine KI gelten weiterhin die Regeln und Zugriffsbeschränkungen ihres Anbieters.</p></details>
+      <details class="dsv-reading"><summary>Brauche ich ein Plugin?</summary><p>Die Arbeitsanweisungen sind als lesbare Textdateien verfügbar. Du fügst sie selbst dort ein, wo du sie einsetzen möchtest. Für deine KI gelten weiterhin die Regeln und Zugriffsbeschränkungen ihres Anbieters.</p></details>
       <details class="dsv-reading"><summary>Was bedeutet „KI-Brandmauer“?</summary><p>Der Name im Seitenpfad steht für freiwillige Arbeitsregeln beim Prüfen und Einordnen von Informationen. Diese Seite macht keine politische Vorgabe. Begründete Kritik, verschiedene Auffassungen und überprüfbare Gegenbefunde gehören zur Prüfung.</p></details>
     </div>
   </section>
 
-  <section class="dsv-section" id="quellen">
-    <div class="dsv-frame"><h2>Quellen</h2>
-      <ul class="dsv-sources">${page.sources.map(source => `<li id="${source.id}"><a href="${e(source.url)}">${e(source.title)}</a><p>${e(source.note)}</p></li>`).join('')}</ul>
-    </div>
-  </section>
   <section class="dsv-version" id="versionen">
-    <div class="dsv-frame"><h2>Version ${version}</h2><p>Arbeitsfassung vom 14. Dezember 2026 zur redaktionellen Freigabe. Einrichtungswege, Quellen und Testfragen sind dokumentiert. Ein vergleichender Wirksamkeitsnachweis liegt noch nicht vor.</p></div>
+    <div class="dsv-frame">
+      <h2>Masterkonfiguration und Versionshistorie</h2>
+      <p><strong>Version ${version}</strong> · ${displayDate(master.date)} · ${e(master.status)}.</p>
+      <p>${e(master.changelog)}</p>
+      <p><a href="dateien/${masterDownload}" download>Öffentliche Masterkonfiguration speichern (JSON)</a> · <a href="dateien/${checksumDownload}" download>SHA-256-Prüfsummen speichern</a></p>
+      <p>Bewahre den zuvor verwendeten Text auf. Vergleiche Versionsnummer und Prüfsumme vor dem Austausch. Unter macOS kannst du die heruntergeladene Datei mit <code>shasum -a 256 DATEI</code> prüfen. Unter Linux eignet sich <code>sha256sum DATEI</code>, unter Windows <code>Get-FileHash DATEI -Algorithm SHA256</code>. Übernimm eine Version nur, wenn du den Inhalt geprüft hast und sie verwenden willst. Eine neue Fassung auf dieser Seite ändert deine KI-Einstellungen nicht.</p>
+      <details class="dsv-reading"><summary>Archiv früherer Fassungen</summary>
+        ${master.previous.map(item => `<h3>Version ${e(item.version)}</h3><p>${e(item.status)}. ${e(item.change)}</p><ul>${archiveDownloads(item.version).map(file => `<li><a href="dateien/${file}" download>${file}</a></li>`).join('')}</ul>`).join('')}
+      </details>
+      <p>Freigegebene öffentliche Versionen werden hier ausdrücklich gekennzeichnet. Archivierte Arbeitsfassungen sind als solche gekennzeichnet.</p>
+    </div>
   </section>
 </div>`;
 
 writeContentPage({
   file: `${route}/index.html`, title: page.title, description: page.description, section: 'Praxis & Tools',
   type: 'Anleitung', siteRuntime: false, body,
-  head: `  <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  head: `  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta property="og:image" content="https://wirkungsoekonomie.de/assets/img/brand/wirkungsoekonomie-share-v2.png">
   <link rel="stylesheet" href="../assets/css/dsv-ki.css">
   <script type="module" src="../assets/js/dsv-ki.js"></script>
 `,
 });
-fs.mkdirSync(`${route}/dateien`, {recursive: true});
-for (const prompt of Object.values(prompts)) fs.writeFileSync(`${route}/dateien/${prompt.file}`, prompt.text);
-fs.writeFileSync(`${route}/dateien/${caseDownload}`, `${JSON.stringify(catalog, null, 2)}\n`);
+const target = `${route}/dateien`;
+fs.mkdirSync(target, {recursive: true});
+const downloads = {
+  ...Object.fromEntries(Object.values(prompts).map(prompt => [prompt.file, prompt.text])),
+  [caseDownload]: `${JSON.stringify(catalog, null, 2)}\n`,
+  [masterDownload]: `${JSON.stringify({...master, sources}, null, 2)}\n`,
+};
+const checksumList = files => Object.entries(files).sort(([a],[b]) => a.localeCompare(b))
+  .map(([file, bytes]) => `${createHash('sha256').update(bytes).digest('hex')}  ${file}`).join('\n') + '\n';
+for (const item of master.previous) {
+  const archived = Object.fromEntries(previousFiles.filter(file => file.includes(`-v${item.version}.`))
+    .map(file => [file, fs.readFileSync(`${content}/archiv/${file}`)]));
+  Object.assign(downloads, archived, {
+    [`dsv-ki-sha256-v${item.version}.txt`]: checksumList(archived),
+  });
+}
+downloads[checksumDownload] = checksumList(Object.fromEntries(
+  Object.entries(downloads).filter(([file]) => file.includes(`-v${version}.`))
+));
+for (const [file, bytes] of Object.entries(downloads)) fs.writeFileSync(`${target}/${file}`, bytes);

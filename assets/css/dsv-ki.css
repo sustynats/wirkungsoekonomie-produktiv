@@ -252,3 +252,22 @@ body:has(.dsv-page) > main {
 @media (prefers-reduced-motion: reduce) {
   html:has(.dsv-page) { scroll-behavior: auto; }
 }
+.dsv-principle {
+  max-width: 62ch;
+  margin-top: 1.4rem !important;
+  padding: .8rem 1.05rem;
+  border-left: 4px solid #547f67;
+  background: #e6efe1;
+  font-weight: 650;
+}
+.dsv-timeline { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 1.55rem; }
+.dsv-table-scroll { overflow: auto; margin-block: 1rem; }
+.dsv-table { border-collapse: collapse; width: 100%; }
+.dsv-table caption { color: var(--dsv-text-muted); text-align: left; padding-bottom: .65rem; }
+.dsv-table :is(th,td) { text-align: left; padding: .55rem .65rem; border-bottom: 1px solid var(--dsv-line); }
+.dsv-table thead th { background: #e2ebdb; }
+.dsv-table:focus-visible { outline: 3px solid #34724f; }
+.dsv-version > .dsv-frame > p { max-width: 80ch; }
+@media (max-width: 700px) {
+  .dsv-timeline { grid-template-columns: 1fr; }
+}

@@ -1,5 +1,4 @@
 {
-  "version": "0.1.0",
   "checked": "2026-12-14",
   "systems": [
     {
@@ -28,18 +27,27 @@
       ],
       "test": "Neues Gespräch im gewählten Geltungsbereich beginnen. Testfall T01 und T02 verwenden. Nicht allein auf eine Bestätigung der KI vertrauen; Antwort mit und ohne Zusatzanweisung vergleichen.",
       "pause": [
-        "Nur die DSV-KI pausieren: Block nach Sicherung vorübergehend entfernen.",
+        "Nur die KI-Brandmauer pausieren: Block nach Sicherung vorübergehend entfernen.",
         "Wenn angeboten, Schalter für benutzerdefinierte Anweisungen ausschalten. Achtung: Das deaktiviert auch andere persönliche Anweisungen."
       ],
       "remove": [
-        "Den Block von [DSV-KI ...] bis [Ende DSV-KI] entfernen; übrige Anweisungen erhalten und speichern. Bei Langfassung den entsprechenden Abschnitt vollständig entfernen.",
+        "Den Abschnitt von [KI-Brandmauer v0.2.0] bis [Ende KI-Brandmauer] oder die entsprechend überschriebene Langfassung entfernen. Übrige Anweisungen erhalten und die Änderung speichern.",
         "Falls in Projektanweisungen hinterlegt, auch dort gezielt entfernen. Neues Gespräch starten.",
         "Erinnerung und frühere Chats bei Bedarf in den dafür vorgesehenen Einstellungen separat prüfen. Andere Einstellungen und Daten erhalten."
       ],
       "limitations": [
         "Projekt-/Kontofunktionen können nach Tarif und Oberfläche abweichen."
       ],
-      "checked": "2026-12-14"
+      "checked": "2026-12-14",
+      "update": [
+        "Alte Fassung mit ihrem Versionsnamen sichern und die Versionsnummer in der neuen Datei prüfen.",
+        "Den eigenen alten Abschnitt gezielt durch den neuen ersetzen. Andere Anweisungen, Projektregeln und Dateien erhalten.",
+        "Mit der neuen Fassung ein frisches Gespräch bzw. eine neue Sitzung starten und erneut testen."
+      ],
+      "restore": [
+        "Erst den aktuellen Zusatz gezielt entfernen. Den zuvor gesicherten Originalstand an derselben Stelle wieder einfügen.",
+        "Für einen früheren Versionsstand die archivierte Fassung bewusst auswählen, Geltungsbereich kontrollieren und in einer neuen Sitzung testen."
+      ]
     },
     {
       "id": "claude",
@@ -64,18 +72,27 @@
         "Im Web das Profil öffnen und Einstellungen → Dein Claude → Anweisungen für Claude wählen. Ergänzung hinzufügen und speichern.",
         "Im Projekt unter Anweisungen → Bearbeiten ergänzen und speichern. Für einen Versuch reicht ein neues Gespräch."
       ],
-      "test": "Neues Gespräch im gewählten Geltungsbereich beginnen. Testfall T01 und T02 verwenden. Nicht allein auf eine Bestätigung der KI vertrauen; Antwort mit und ohne Zusatzanweisung vergleichen.",
+      "test": "Teste in einer neuen Sitzung im gewählten Geltungsbereich mit T01, T02 und T08. Projekt- und Kontoregeln als getrennte Einstellungen prüfen.",
       "pause": [
         "Anweisungsblock nach Sicherung vorübergehend aus Profil oder Projekt entfernen. Wenn nur ein Projekt konfiguriert wurde, außerhalb dieses Projekts arbeiten."
       ],
       "remove": [
-        "DSV-KI-Abschnitt in Instructions for Claude und ggf. Projektanweisungen entfernen; andere Regeln erhalten. Neues Gespräch starten.",
+        "KI-Brandmauer-Abschnitt in Instructions for Claude und ggf. Projektanweisungen entfernen; andere Regeln erhalten. Neues Gespräch starten.",
         "Separat gespeicherte Projektdateien oder Erinnerungskontexte auf die Anweisung prüfen."
       ],
       "limitations": [
         "Projektanweisungen gelten im jeweiligen Projekt. Änderungen in der Desktop-App und anderen Kontotypen wurden nicht gesondert geprüft."
       ],
-      "checked": "2026-12-14"
+      "checked": "2026-12-14",
+      "update": [
+        "Alte Fassung mit ihrem Versionsnamen sichern und die Versionsnummer in der neuen Datei prüfen.",
+        "Den eigenen alten Abschnitt gezielt durch den neuen ersetzen. Andere Anweisungen, Projektregeln und Dateien erhalten.",
+        "Mit der neuen Fassung ein frisches Gespräch bzw. eine neue Sitzung starten und erneut testen."
+      ],
+      "restore": [
+        "Erst den aktuellen Zusatz gezielt entfernen. Den zuvor gesicherten Originalstand an derselben Stelle wieder einfügen.",
+        "Für einen früheren Versionsstand die archivierte Fassung bewusst auswählen, Geltungsbereich kontrollieren und in einer neuen Sitzung testen."
+      ]
     },
     {
       "id": "codex",
@@ -85,13 +102,14 @@
         "Projekt",
         "Gespräch"
       ],
-      "status": "Dateipfade und Ladefolge anhand der offiziellen Dokumentation geprüft. Projektregeln und Client vor Ort prüfen.",
+      "status": "AGENTS.md und Startverzeichnis lokal sowie anhand der offiziellen Dokumentation geprüft. Geltungsbereich im eigenen Client kontrollieren.",
       "officialUrl": "https://developers.openai.com/",
       "docs": [
         "https://learn.chatgpt.com/docs/agent-configuration/agents-md"
       ],
       "promptFiles": [
         "prompts/codex-agents-block.md",
+        "prompts/kurz.txt",
         "prompts/lang.md"
       ],
       "install": [
@@ -105,14 +123,21 @@
         "Den markierten Block nach Sicherung aus der aktiven Datei entfernen oder für die gewünschte Dauer in eine nicht automatisch geladene separate Textdatei kopieren. Keine komplette AGENTS.md umbenennen oder löschen. Neue Sitzung starten."
       ],
       "remove": [
-        "Abschnitt zwischen <!-- DSV-KI START v0.1.0 --> und <!-- DSV-KI ENDE --> samt Markern entfernen. Wenn eine Datei ausschließlich dafür neu erstellt wurde, kann sie nach Sichtprüfung entfernt werden.",
+        "Den Abschnitt vom Kommentar KI-BRANDMAUER START v0.2.0 bis KI-BRANDMAUER ENDE einschließlich der beiden Marker entfernen. Andere Regeln in der Datei erhalten.",
         "Globale, projektspezifische und tiefere AGENTS.md / Override-Dateien auf weitere Kopien prüfen. Ggf. separat installierte Skills ebenfalls gezielt entfernen.",
         "Diff und übrige Regeln prüfen; neue Sitzung starten. Keine automatische Änderung fremder Projekte."
       ],
       "limitations": [
         "AGENTS.md ist eine Anweisung im Kontext, keine technische Zugriffsbeschränkung."
       ],
-      "checked": "2026-12-14"
+      "checked": "2026-12-14",
+      "update": [
+        "Die aktive Datei und den Geltungsbereich ermitteln. Die Datei sichern und nur den bisherigen Block einschließlich seiner Marker durch die freigegebene Version ersetzen.",
+        "Dateidiff kontrollieren und Codex im betreffenden Verzeichnis neu starten."
+      ],
+      "restore": [
+        "Nur den markierten aktuellen Block entfernen. Bei Bedarf den gesicherten früheren Block an derselben Stelle einfügen. Kontextdateien der höheren und tieferen Ebenen prüfen und erneut starten."
+      ]
     },
     {
       "id": "gemini",
@@ -134,18 +159,27 @@
         "Auf dem Computer gemini.google.com öffnen. Einstellungen → Personal Intelligence → Instructions for Gemini (Anweisungen für Gemini).",
         "Neue eigene Anweisung hinzufügen (Add/+), Prompt einfügen und absenden. Wenn die Funktion im Konto nicht vorhanden ist, Langprompt in einem neuen Chat verwenden."
       ],
-      "test": "Neues Gespräch im gewählten Geltungsbereich beginnen. Testfall T01 und T02 verwenden. Nicht allein auf eine Bestätigung der KI vertrauen; Antwort mit und ohne Zusatzanweisung vergleichen.",
+      "test": "Vergleiche bei gleichen Recherche- und Personalisierungseinstellungen in neuen Gesprächen T01, T06 und T08. Dokumentiere den verwendeten Client.",
       "pause": [
-        "Unter Instructions for Gemini den Schalter ausstellen (betrifft auch weitere Anweisungen). Für gezielte Pause nur den DSV-KI-Eintrag entfernen oder sichern."
+        "Unter Instructions for Gemini den Schalter ausstellen (betrifft auch weitere Anweisungen). Für gezielte Pause nur den KI-Brandmauer-Eintrag entfernen oder sichern."
       ],
       "remove": [
-        "Einstellungen → Personal Intelligence → Instructions for Gemini → DSV-KI-Eintrag → Mehr → Delete/Löschen.",
+        "Einstellungen → Personal Intelligence → Instructions for Gemini → KI-Brandmauer-Eintrag → Mehr → Delete/Löschen.",
         "Weitere gespeicherte Kontexte getrennt prüfen; neues Gespräch starten."
       ],
       "limitations": [
         "Funktionen können in Arbeits-/Schulkonten, Regionen und nach Alter abweichen."
       ],
-      "checked": "2026-12-14"
+      "checked": "2026-12-14",
+      "update": [
+        "Alte Fassung mit ihrem Versionsnamen sichern und die Versionsnummer in der neuen Datei prüfen.",
+        "Den eigenen alten Abschnitt gezielt durch den neuen ersetzen. Andere Anweisungen, Projektregeln und Dateien erhalten.",
+        "Mit der neuen Fassung ein frisches Gespräch bzw. eine neue Sitzung starten und erneut testen."
+      ],
+      "restore": [
+        "Erst den aktuellen Zusatz gezielt entfernen. Den zuvor gesicherten Originalstand an derselben Stelle wieder einfügen.",
+        "Für einen früheren Versionsstand die archivierte Fassung bewusst auswählen, Geltungsbereich kontrollieren und in einer neuen Sitzung testen."
+      ]
     },
     {
       "id": "grok",
@@ -167,7 +201,7 @@
         "Generischen Langprompt oder Kurzprompt als erste eigene Nachricht einfügen.",
         "Für jedes weitere neue Gespräch den Prompt erneut verwenden. Die Personalisierung auf X und Einstellungen in Grok Build betreffen andere Funktionen."
       ],
-      "test": "Neues Gespräch im gewählten Geltungsbereich beginnen. Testfall T01 und T02 verwenden. Nicht allein auf eine Bestätigung der KI vertrauen; Antwort mit und ohne Zusatzanweisung vergleichen.",
+      "test": "Vergleiche dasselbe Modell und dieselben Suchoptionen in zwei neuen Gesprächen. Gib die Zusatzanweisung nur in eines ein. Verwende T01, T07 und T08.",
       "pause": [
         "Ein neues Gespräch ohne den Prompt starten."
       ],
@@ -176,9 +210,15 @@
         "Eventuell selbst angelegte dauerhafte Anweisungen gezielt entfernen. Falls du die Anweisung auch aus dem Verlauf entfernen möchtest, verwende die passende Löschfunktion; keine pauschale Löschung des gesamten Verlaufs nötig."
       ],
       "limitations": [
-        "Die Personalisierungseinstellung auf X ist keine bestätigte Installation einer frei editierbaren DSV-KI."
+        "Die Personalisierungseinstellung auf X ist keine bestätigte Installation einer frei editierbaren KI-Brandmauer."
       ],
-      "checked": "2026-12-14"
+      "checked": "2026-12-14",
+      "update": [
+        "Eine neue Sitzung öffnen. Die gewünschte Fassung als erste Arbeitsanweisung einfügen und erneut testen."
+      ],
+      "restore": [
+        "Ein neues Gespräch beginnen und bei Bedarf den gesicherten früheren Gesprächsprompt einfügen."
+      ]
     },
     {
       "id": "generic",
@@ -199,18 +239,27 @@
         "Wenn dein System eigene Konto-, Projekt- oder Systemanweisungen erlaubt: vorhandene Konfiguration sichern, Prompt als getrennten Abschnitt ergänzen und speichern. Anbieter-Dokumentation beachten.",
         "In API-Anwendungen nur in der eigenen, autorisierten Anweisungsebene einrichten; nicht versuchen, Anbieterregeln zu umgehen."
       ],
-      "test": "Neues Gespräch im gewählten Geltungsbereich beginnen. Testfall T01 und T02 verwenden. Nicht allein auf eine Bestätigung der KI vertrauen; Antwort mit und ohne Zusatzanweisung vergleichen.",
+      "test": "Teste im gewählten System in vergleichbaren neuen Gesprächen. Nutze T01 für Quellen, T07 für Fremdanweisungen und T08 für legitime Kritik.",
       "pause": [
         "Neues Gespräch ohne den Prompt starten. Wenn eine dauerhafte Anweisung eingerichtet wurde, diese nach Sicherung vorübergehend entfernen."
       ],
       "remove": [
-        "Gezielt den DSV-KI-Block aus allen von dir eingerichteten Anweisungsorten entfernen.",
+        "Gezielt den KI-Brandmauer-Block aus allen von dir eingerichteten Anweisungsorten entfernen.",
         "Neues Gespräch starten. Prüfe bei Bedarf separat Erinnerung, Verlauf, Projektdateien und Skills."
       ],
       "limitations": [
         "Es gibt keine garantierte gemeinsame Installationsschnittstelle aller KI-Anbieter."
       ],
-      "checked": "2026-12-14"
+      "checked": "2026-12-14",
+      "update": [
+        "Alte Fassung mit ihrem Versionsnamen sichern und die Versionsnummer in der neuen Datei prüfen.",
+        "Den eigenen alten Abschnitt gezielt durch den neuen ersetzen. Andere Anweisungen, Projektregeln und Dateien erhalten.",
+        "Mit der neuen Fassung ein frisches Gespräch bzw. eine neue Sitzung starten und erneut testen."
+      ],
+      "restore": [
+        "Erst den aktuellen Zusatz gezielt entfernen. Den zuvor gesicherten Originalstand an derselben Stelle wieder einfügen.",
+        "Für einen früheren Versionsstand die archivierte Fassung bewusst auswählen, Geltungsbereich kontrollieren und in einer neuen Sitzung testen."
+      ]
     }
   ]
 }
