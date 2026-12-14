@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isPublicMediaBundle } from './public-media-bundles.mjs';
+import { DSV_PUBLIC_PAGE, isPublicDsvPromptLink } from './public-dsv-downloads.mjs';
 
 /**
  * Public-library boundary
@@ -219,8 +220,9 @@ if (process.argv.includes('--self-test')) {
 function sanitizeFile(file) {
   const before = fs.readFileSync(file, "utf8");
   const unresolved = [];
+  const relative = toPosix(path.relative(sourceRootFor(file), file));
   const linked = before.replace(/<a\b([^>]*?)\bhref=(['"])([^'"]+)\2([^>]*)>([\s\S]*?)<\/a>/gi, (match, beforeHref, quote, rawHref, afterHref, innerHtml) => {
-    if (!isBlockedHref(rawHref)) return match;
+    if (!isBlockedHref(rawHref) || isPublicDsvPromptLink(relative, rawHref)) return match;
     const publicTarget = publicPdfHref(file, rawHref);
     if (publicTarget.error) {
       unresolved.push(`${path.relative(ROOT, file)}: ${publicTarget.error}`);
@@ -231,7 +233,8 @@ function sanitizeFile(file) {
   });
 
   if (unresolved.length) return { before, after: before, unresolved };
-  const after = normalizePublicFormatLanguage(linked);
+  // The assistant uses literal file names such as AGENTS.md as user-facing setup instructions.
+  const after = relative === DSV_PUBLIC_PAGE ? linked : normalizePublicFormatLanguage(linked);
   return { before, after, unresolved: [] };
 }
 

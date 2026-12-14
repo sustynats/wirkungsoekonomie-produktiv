@@ -1618,7 +1618,7 @@ const publicToolEntrypoints = [
     question: "Wie kann meine KI Quellen sorgfältiger prüfen?",
     text: "Freiwillige Arbeitsanweisungen für sechs KI-Umgebungen mit Testfragen und Rückbau.",
     href: "ki-brandmauer/",
-    status: "Arbeitsfassung",
+    status: "Live",
     type: "Anleitung",
     notice: "Die Wirksamkeit der Zusatzanweisung lässt sich mit vergleichenden Fragen untersuchen.",
     actionLabel: "KI konfigurieren",

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isPublicMediaBundle } from './public-media-bundles.mjs';
+import { isPublicDsvPromptLink } from './public-dsv-downloads.mjs';
 
 const ROOT = process.cwd();
 const BLOCKED_EXTENSIONS = new Set([".doc", ".docx", ".md", ".zip"]);
@@ -70,8 +71,10 @@ function collectHtmlFindings() {
   for (const file of walkHtml(ROOT)) {
     if (!fs.existsSync(file)) continue;
     const html = fs.readFileSync(file, "utf8");
+    const relative = path.relative(ROOT, file).split(path.sep).join("/").replace(/^_site\//, "");
     for (const match of html.matchAll(hrefPattern)) {
-      if (!isPublicMediaBundle(match[1])) findings.push(`${file}: blocked public link ${match[1]}`);
+      const href = match[1];
+      if (!isPublicMediaBundle(href) && !isPublicDsvPromptLink(relative, href)) findings.push(`${file}: blocked public link ${href}`);
     }
     if (visibleFormatPattern.test(html)) {
       findings.push(`${file}: visible public library format label includes DOCX, MD or ZIP`);
