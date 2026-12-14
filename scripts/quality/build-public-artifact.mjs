@@ -1008,7 +1008,9 @@ function prunePublicArtifact() {
       continue;
     }
 
-    if ([".md", ".doc", ".docx", ".rtf"].includes(ext)) {
+    // The DSV-KI assistant intentionally offers these text-only prompt downloads.
+    const dsvPromptDownload = /^ki-brandmauer\/dateien\/dsv-ki-(?:lang|agents)-v\d+\.\d+\.\d+\.md$/.test(relative) && references.has(relative);
+    if ([".md", ".doc", ".docx", ".rtf"].includes(ext) && !dsvPromptDownload) {
       removeFile(file, "editorial/source file is not public");
       pruned += 1;
       continue;

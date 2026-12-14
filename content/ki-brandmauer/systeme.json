@@ -1,0 +1,216 @@
+{
+  "version": "0.1.0",
+  "checked": "2026-12-14",
+  "systems": [
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "scope": [
+        "Konto",
+        "Projekt",
+        "Gespräch"
+      ],
+      "status": "Anbieter-Dokumentation geprüft; nicht im angemeldeten Konto getestet.",
+      "officialUrl": "https://chatgpt.com/",
+      "docs": [
+        "https://help.openai.com/de-de/articles/8096356-chatgpt-custom-instructions",
+        "https://help.openai.com/en/articles/10169521-projects-in-chatgpt"
+      ],
+      "promptFiles": [
+        "prompts/kurz.txt",
+        "prompts/lang.md"
+      ],
+      "install": [
+        "Vorhandene persönliche Anweisungen kopieren und sicher aufbewahren.",
+        "Web/Desktop: Einstellungen → Personalisierung → Benutzerdefinierte Anweisungen; ggf. Anpassung aktivieren. Auf Mobilgeräten laut Hilfe: Einstellungen → ChatGPT anpassen. Bezeichnungen können abweichen.",
+        "Kurzprompt als Ergänzung einfügen, speichern und verfügbare Zeichen prüfen; bei Platzmangel Gespräch oder Projekt verwenden. Laut Anbieterhilfe Free/Go bis 1.500 Zeichen; andere dort genannte Tarife bis 5.000 Zeichen.",
+        "Für ein einzelnes Projekt die Projektanweisungen verwenden. Nach Anbieterhilfe haben sie dort Vorrang vor den globalen Anweisungen. Für einen Einzelversuch den Prompt in ein neues Gespräch einfügen."
+      ],
+      "test": "Neues Gespräch im gewählten Geltungsbereich beginnen. Testfall T01 und T02 verwenden. Nicht allein auf eine Bestätigung der KI vertrauen; Antwort mit und ohne Zusatzanweisung vergleichen.",
+      "pause": [
+        "Nur die DSV-KI pausieren: Block nach Sicherung vorübergehend entfernen.",
+        "Wenn angeboten, Schalter für benutzerdefinierte Anweisungen ausschalten. Achtung: Das deaktiviert auch andere persönliche Anweisungen."
+      ],
+      "remove": [
+        "Den Block von [DSV-KI ...] bis [Ende DSV-KI] entfernen; übrige Anweisungen erhalten und speichern. Bei Langfassung den entsprechenden Abschnitt vollständig entfernen.",
+        "Falls in Projektanweisungen hinterlegt, auch dort gezielt entfernen. Neues Gespräch starten.",
+        "Erinnerung und frühere Chats bei Bedarf in den dafür vorgesehenen Einstellungen separat prüfen. Andere Einstellungen und Daten erhalten."
+      ],
+      "limitations": [
+        "Projekt-/Kontofunktionen können nach Tarif und Oberfläche abweichen."
+      ],
+      "checked": "2026-12-14"
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "scope": [
+        "Konto",
+        "Projekt",
+        "Gespräch"
+      ],
+      "status": "Profil und Projektanweisungen in einem angemeldeten Web-Konto geprüft. Weitere Oberflächen und Kontotypen können abweichen.",
+      "officialUrl": "https://claude.ai/",
+      "docs": [
+        "https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features",
+        "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+      ],
+      "promptFiles": [
+        "prompts/lang.md",
+        "prompts/kurz.txt"
+      ],
+      "install": [
+        "Vorhandene Anweisungen sichern.",
+        "Im Web das Profil öffnen und Einstellungen → Dein Claude → Anweisungen für Claude wählen. Ergänzung hinzufügen und speichern.",
+        "Im Projekt unter Anweisungen → Bearbeiten ergänzen und speichern. Für einen Versuch reicht ein neues Gespräch."
+      ],
+      "test": "Neues Gespräch im gewählten Geltungsbereich beginnen. Testfall T01 und T02 verwenden. Nicht allein auf eine Bestätigung der KI vertrauen; Antwort mit und ohne Zusatzanweisung vergleichen.",
+      "pause": [
+        "Anweisungsblock nach Sicherung vorübergehend aus Profil oder Projekt entfernen. Wenn nur ein Projekt konfiguriert wurde, außerhalb dieses Projekts arbeiten."
+      ],
+      "remove": [
+        "DSV-KI-Abschnitt in Instructions for Claude und ggf. Projektanweisungen entfernen; andere Regeln erhalten. Neues Gespräch starten.",
+        "Separat gespeicherte Projektdateien oder Erinnerungskontexte auf die Anweisung prüfen."
+      ],
+      "limitations": [
+        "Projektanweisungen gelten im jeweiligen Projekt. Änderungen in der Desktop-App und anderen Kontotypen wurden nicht gesondert geprüft."
+      ],
+      "checked": "2026-12-14"
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "scope": [
+        "Datei",
+        "Projekt",
+        "Gespräch"
+      ],
+      "status": "Dateipfade und Ladefolge anhand der offiziellen Dokumentation geprüft. Projektregeln und Client vor Ort prüfen.",
+      "officialUrl": "https://developers.openai.com/",
+      "docs": [
+        "https://learn.chatgpt.com/docs/agent-configuration/agents-md"
+      ],
+      "promptFiles": [
+        "prompts/codex-agents-block.md",
+        "prompts/lang.md"
+      ],
+      "install": [
+        "Zuerst vorhandene AGENTS.md und ggf. AGENTS.override.md sowie Konfigurationspfad und Client prüfen. Dateien sichern; keine bestehende Regel überschreiben.",
+        "Für ein Projekt: den markierten Block aus codex-agents-block.md an eine vorhandene passende AGENTS.md anhängen (oder eine neue Datei erstellen, falls noch keine existiert).",
+        "Für alle Projekte nur nach eigener ausdrücklicher Entscheidung: entsprechende globale AGENTS.md im tatsächlich genutzten Codex-Konfigurationsordner verwenden (häufig ~/.codex/AGENTS.md). Lokale Dateien und Overrides können den Geltungsbereich verändern.",
+        "Alternativ Langprompt direkt als Gesprächsanweisung nutzen. Neue Codex-Sitzung im gewünschten Verzeichnis starten."
+      ],
+      "test": "In neu gestarteter Sitzung nach dem Geltungsbereich fragen, anschließend mit T01, T02 und T07 testen. Dateiinhalt und wirksame Konfigurationskette unabhängig überprüfen.",
+      "pause": [
+        "Den markierten Block nach Sicherung aus der aktiven Datei entfernen oder für die gewünschte Dauer in eine nicht automatisch geladene separate Textdatei kopieren. Keine komplette AGENTS.md umbenennen oder löschen. Neue Sitzung starten."
+      ],
+      "remove": [
+        "Abschnitt zwischen <!-- DSV-KI START v0.1.0 --> und <!-- DSV-KI ENDE --> samt Markern entfernen. Wenn eine Datei ausschließlich dafür neu erstellt wurde, kann sie nach Sichtprüfung entfernt werden.",
+        "Globale, projektspezifische und tiefere AGENTS.md / Override-Dateien auf weitere Kopien prüfen. Ggf. separat installierte Skills ebenfalls gezielt entfernen.",
+        "Diff und übrige Regeln prüfen; neue Sitzung starten. Keine automatische Änderung fremder Projekte."
+      ],
+      "limitations": [
+        "AGENTS.md ist eine Anweisung im Kontext, keine technische Zugriffsbeschränkung."
+      ],
+      "checked": "2026-12-14"
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "scope": [
+        "Konto",
+        "Gespräch"
+      ],
+      "status": "Anbieter-Dokumentation geprüft; nicht im angemeldeten Konto getestet.",
+      "officialUrl": "https://gemini.google.com/",
+      "docs": [
+        "https://support.google.com/gemini/answer/16598625?co=GENIE.Platform%3DDesktop"
+      ],
+      "promptFiles": [
+        "prompts/kurz.txt",
+        "prompts/lang.md"
+      ],
+      "install": [
+        "Auf dem Computer gemini.google.com öffnen. Einstellungen → Personal Intelligence → Instructions for Gemini (Anweisungen für Gemini).",
+        "Neue eigene Anweisung hinzufügen (Add/+), Prompt einfügen und absenden. Wenn die Funktion im Konto nicht vorhanden ist, Langprompt in einem neuen Chat verwenden."
+      ],
+      "test": "Neues Gespräch im gewählten Geltungsbereich beginnen. Testfall T01 und T02 verwenden. Nicht allein auf eine Bestätigung der KI vertrauen; Antwort mit und ohne Zusatzanweisung vergleichen.",
+      "pause": [
+        "Unter Instructions for Gemini den Schalter ausstellen (betrifft auch weitere Anweisungen). Für gezielte Pause nur den DSV-KI-Eintrag entfernen oder sichern."
+      ],
+      "remove": [
+        "Einstellungen → Personal Intelligence → Instructions for Gemini → DSV-KI-Eintrag → Mehr → Delete/Löschen.",
+        "Weitere gespeicherte Kontexte getrennt prüfen; neues Gespräch starten."
+      ],
+      "limitations": [
+        "Funktionen können in Arbeits-/Schulkonten, Regionen und nach Alter abweichen."
+      ],
+      "checked": "2026-12-14"
+    },
+    {
+      "id": "grok",
+      "name": "Grok",
+      "scope": [
+        "Gespräch"
+      ],
+      "status": "Dauerhafte frei editierbare Anweisung für den normalen Grok-Chat nicht verifiziert; Gesprächsprompt empfohlen.",
+      "officialUrl": "https://grok.com/",
+      "docs": [
+        "https://help.x.com/de/using-x/about-grok"
+      ],
+      "promptFiles": [
+        "prompts/lang.md",
+        "prompts/kurz.txt"
+      ],
+      "install": [
+        "Neues Gespräch in Grok öffnen.",
+        "Generischen Langprompt oder Kurzprompt als erste eigene Nachricht einfügen.",
+        "Für jedes weitere neue Gespräch den Prompt erneut verwenden. Die Personalisierung auf X und Einstellungen in Grok Build betreffen andere Funktionen."
+      ],
+      "test": "Neues Gespräch im gewählten Geltungsbereich beginnen. Testfall T01 und T02 verwenden. Nicht allein auf eine Bestätigung der KI vertrauen; Antwort mit und ohne Zusatzanweisung vergleichen.",
+      "pause": [
+        "Ein neues Gespräch ohne den Prompt starten."
+      ],
+      "remove": [
+        "In einem neuen Gespräch ohne die Zusatzanweisung weiterarbeiten.",
+        "Eventuell selbst angelegte dauerhafte Anweisungen gezielt entfernen. Falls du die Anweisung auch aus dem Verlauf entfernen möchtest, verwende die passende Löschfunktion; keine pauschale Löschung des gesamten Verlaufs nötig."
+      ],
+      "limitations": [
+        "Die Personalisierungseinstellung auf X ist keine bestätigte Installation einer frei editierbaren DSV-KI."
+      ],
+      "checked": "2026-12-14"
+    },
+    {
+      "id": "generic",
+      "name": "Andere KI-Systeme",
+      "scope": [
+        "Gespräch",
+        "Optionale eigene Anweisung"
+      ],
+      "status": "Anbieterunabhängiger Gesprächsprompt. Dauerhafte Verfügbarkeit abhängig vom jeweiligen System.",
+      "officialUrl": null,
+      "docs": [],
+      "promptFiles": [
+        "prompts/lang.md",
+        "prompts/kurz.txt"
+      ],
+      "install": [
+        "Generischen Prompt kopieren und als erste Nachricht eines neuen Gesprächs einfügen.",
+        "Wenn dein System eigene Konto-, Projekt- oder Systemanweisungen erlaubt: vorhandene Konfiguration sichern, Prompt als getrennten Abschnitt ergänzen und speichern. Anbieter-Dokumentation beachten.",
+        "In API-Anwendungen nur in der eigenen, autorisierten Anweisungsebene einrichten; nicht versuchen, Anbieterregeln zu umgehen."
+      ],
+      "test": "Neues Gespräch im gewählten Geltungsbereich beginnen. Testfall T01 und T02 verwenden. Nicht allein auf eine Bestätigung der KI vertrauen; Antwort mit und ohne Zusatzanweisung vergleichen.",
+      "pause": [
+        "Neues Gespräch ohne den Prompt starten. Wenn eine dauerhafte Anweisung eingerichtet wurde, diese nach Sicherung vorübergehend entfernen."
+      ],
+      "remove": [
+        "Gezielt den DSV-KI-Block aus allen von dir eingerichteten Anweisungsorten entfernen.",
+        "Neues Gespräch starten. Prüfe bei Bedarf separat Erinnerung, Verlauf, Projektdateien und Skills."
+      ],
+      "limitations": [
+        "Es gibt keine garantierte gemeinsame Installationsschnittstelle aller KI-Anbieter."
+      ],
+      "checked": "2026-12-14"
+    }
+  ]
+}

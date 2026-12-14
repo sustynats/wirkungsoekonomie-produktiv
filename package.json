@@ -54,6 +54,8 @@
     "import:mainwork": "python3 scripts/import/build-mainwork-reference.py",
     "import:workpapers": "python3 scripts/publications/archive-historical-person-scoring-pdfs.py && python3 scripts/import/import-workpapers.py && node scripts/publications/archive-historical-person-scoring-pages.mjs",
     "export:pdf": "node scripts/export/export-glossary.mjs && node scripts/export/export-mainwork.mjs && node scripts/export/export-document.mjs && node scripts/export/export-bundle.mjs",
+    "build:dsv-ki": "node scripts/site/build-dsv-ki.mjs",
+    "test:dsv-ki": "node --test tests/site/dsv-ki.test.mjs",
     "build:search": "node scripts/search/build-woek-search-index.mjs && npm run build:browser-search",
     "taxonomy:build": "node scripts/site/build-site-taxonomy.mjs",
     "build:api": "node scripts/api/build-core-api-manifest.mjs",
