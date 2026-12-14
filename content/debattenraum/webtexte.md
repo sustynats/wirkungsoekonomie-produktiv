@@ -47,3 +47,13 @@ Wir wollen eine Gesellschaft, in der Menschen respektvoll miteinander streiten, 
 **Gelten die Regeln auch außerhalb von Wahlkämpfen?** Ja. Das Bündnis schützt demokratische Debattenräume dauerhaft.
 
 **Was passiert, wenn sich das Bündnis selbst irrt?** Wir überprüfen und korrigieren Fehler. Für unsere eigenen Aussagen und Entscheidungen gelten dieselben Anforderungen an Sachlichkeit und Nachvollziehbarkeit.
+
+## Warum wir drei Brandmauern brauchen
+
+Ein Host eröffnet ein Live über bezahlbares Wohnen. Ein Gast nutzt das Mikrofon für eine politische Botschaft, wechselt das Thema und wiederholt unbelegte Behauptungen. Der Host versucht, sie zu widerlegen. Am Ende reden alle über die Behauptungen des Gastes. Für die Mieten bleibt kaum Zeit.
+
+## Was wir von Wallonien lernen können
+
+Seit den frühen 1990er-Jahren haben Redaktionen im französischsprachigen Belgien Regeln für den direkten Zugang zu ihren Sendungen entwickelt. Sie entscheiden, wen sie einladen, wie viel Kontrolle das Format erlaubt und wie sie Aussagen prüfen und einordnen. Über antidemokratische Akteure können sie berichten, ohne ihnen ein unkontrolliertes Mikrofon zu geben. Diese Praxis heißt medialer Cordon sanitaire. Der politische Cordon betrifft die Zusammenarbeit zwischen Parteien.
+
+Wallonien liegt im Süden Belgiens, Flandern im Norden. Bei der Regionalwahl 2024 erhielt Chez Nous in Wallonien 2,83 Prozent und keinen Sitz. Vlaams Belang kam in Flandern auf 22,66 Prozent und 31 Sitze. Studien untersuchen, wie Medien, etablierte Parteien und die Entwicklung der Parteien selbst zu solchen Unterschieden beigetragen haben könnten. Die Zahlen allein zeigen nicht, wie viel davon auf die Medienpraxis zurückgeht.
