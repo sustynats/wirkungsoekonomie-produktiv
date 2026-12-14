@@ -1,0 +1,150 @@
+{
+  "title": "KI-Brandmauer",
+  "description": "Die KI-Brandmauer des Wirkungsinstituts überträgt journalistische Schutzprinzipien aus dem französischsprachigen Belgien freiwillig auf KI-Systeme.",
+  "eyebrow": "Eine Initiative des Wirkungsinstituts",
+  "intro": "Demokratische Schutzverantwortung für KI. Das Vorbild kommt aus dem französischsprachigen Belgien: Berichte prüfen und einordnen, bevor ihre Inhalte zusätzliche Reichweite erhalten.",
+  "why": "Zehn Portale melden dasselbe über eine neue kommunale Regel. Alle berufen sich auf dieselbe Pressemitteilung. Wer die zehn Meldungen als unabhängige Belege zählt, überschätzt die Beweislage. Die erste Frage lautet deshalb: Woher stammt die Information?",
+  "mechanisms": [
+    {
+      "title": "Quellenflut",
+      "text": "Viele Kopien können bei der Suche wie unabhängige Stimmen aussehen. Prüfe, welche Veröffentlichungen auf dieselbe Ursprungsquelle zurückgehen."
+    },
+    {
+      "title": "KI als Produktionswerkzeug",
+      "text": "Texte, Bilder und scheinbar unabhängige Beiträge lassen sich in großer Zahl erstellen. Dokumentierte Beispiele betreffen die Produktion und Verbreitung von Inhalten.",
+      "refs": [
+        "q6",
+        "q7",
+        "q8",
+        "q12"
+      ]
+    },
+    {
+      "title": "Training",
+      "text": "Manipulierte Inhalte können spätere Modellantworten beeinflussen, wenn sie in Trainingsdaten gelangen. Welche Daten oder Trainingsschritte eine konkrete Antwort geprägt haben, bleibt anhand der Antwort allein offen."
+    },
+    {
+      "title": "Fremde Anweisungen",
+      "text": "Webseiten und Dateien können Text enthalten, den eine KI irrtümlich wie einen Auftrag behandelt. Das heißt indirekte Prompt-Injection. Zugangsbeschränkungen und weitere technische Schutzmaßnahmen gehören in das KI-System selbst.",
+      "refs": [
+        "q9"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "title": "Portal Kombat",
+      "text": "VIGINUM dokumentierte 2024 ein koordiniertes prorussisches Netzwerk mit mindestens 193 Websites. Es verbreitete überwiegend bereits vorhandene Inhalte, unter anderem automatisiert und mit Maßnahmen für bessere Auffindbarkeit.",
+      "refs": [
+        "q3"
+      ]
+    },
+    {
+      "title": "Was Chatbots in Tests aufgriffen",
+      "text": "NewsGuard meldete im März 2025 für einen gezielten Test rund 33 Prozent Wiederholungen falscher Behauptungen. Der ausführliche Bericht war ohne Formularabgabe nicht zugänglich. Ein Preprint vom 9. November 2026 prüfte 104.997 vollständige Antworten aus elf Chatbots mit 10.000 gezielt konstruierten Prompts. Pravda-Quellen erschienen in 7,3 Prozent der Antworten. Rund 94 Prozent dieser Abrufe entfielen auf drei Dienste. Auf einzelnen Diensten wurde im Test kein Pravda-Artikel gefunden. Die Studie untersucht eine gezielt ausgewählte Stichprobe zu einem bestimmten Zeitpunkt. Ein unabhängiger ISD-Audit fand Unterschiede je nach Frageformulierung. Wiederholung falscher Aussagen und Quellenabruf sind verschiedene Messgrößen. Eine allgemeine Fehlerquote oder ein zeitlicher Trend lässt sich daraus nicht ableiten.",
+      "refs": [
+        "q4",
+        "q5",
+        "q11"
+      ]
+    },
+    {
+      "title": "Einflussoperationen",
+      "text": "Das US-Justizministerium berichtete 2024 über Maßnahmen gegen eine mutmaßlich russisch staatlich betriebene, KI-gestützte Botfarm. OpenAI beschrieb 2026 die Bewerbung einer scheinbar unabhängigen Expertenplattform und berichtete von begrenzter beobachteter Reichweite. Anthropic dokumentierte eine kommerzielle Operation mit wechselnden politischen Auftraggebern. Die Anbieterberichte beschreiben jeweils eigene Ermittlungen. Kausale Wahleffekte wurden damit nicht gemessen.",
+      "refs": [
+        "q6",
+        "q7",
+        "q12"
+      ]
+    },
+    {
+      "title": "Rechtsextreme Inhalte in Deutschland",
+      "text": "Das ISD dokumentierte 2025 den Einsatz KI-generierter Inhalte durch untersuchte rechtsextreme Akteure und AfD-nahe Konten. Der Befund betrifft die beobachteten Veröffentlichungen und ihre Verbreitung. Eine Veränderung bestimmter Modellgewichte bleibt offen.",
+      "refs": [
+        "q8"
+      ]
+    },
+    {
+      "title": "Weitere extremistische Online-Milieus",
+      "text": "ISD beobachtete 2026 KI-generierte Inhalte in dschihadistischen Unterstützermilieus. Die Untersuchung trennt einzelne Produzenten, lose Gemeinschaften und organisierte Gruppen. Für konkrete Inhalte können Urheberschaft und Steuerung offenbleiben. Dokumentiert ist die KI-Nutzung bei der Produktion und Verbreitung.",
+      "refs": [
+        "t2"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "q1",
+      "title": "Deutscher Presserat · Pressekodex",
+      "url": "https://www.presserat.de/pressekodex.html",
+      "note": "Fassung vom 19. März 2025, Präambel, Ziffern 1, 2, 3, 8, 12 und 13 sowie Richtlinie 1.2."
+    },
+    {
+      "id": "q2",
+      "title": "Conseil de déontologie journalistique · Clause de responsabilité sociale et démocratique",
+      "url": "https://www.lecdj.be/wp-content/uploads/11-Carnet-Elections-version-2023.pdf#page=5",
+      "note": "Empfehlung vom 16.11.2011 in der Fassung vom 07.07.2023, dritte Ausgabe September 2023. Allgemeiner Grundsatz 4 und Umsetzung 2 und 3.1."
+    },
+    {
+      "id": "q3",
+      "title": "VIGINUM / SGDSN · Portal Kombat",
+      "url": "https://www.sgdsn.gouv.fr/publications/portal-kombat-un-reseau-structure-et-coordonne-de-propagande-prorusse",
+      "note": "12.02.2024, öffentlicher Bericht, Absätze zu Größe, Inhaltsübernahme und Verbreitung."
+    },
+    {
+      "id": "q4",
+      "title": "NewsGuard · Audit zu Antworten über das Pravda-Netzwerk",
+      "url": "https://www.newsguardtech.com/special-reports/moscow-based-global-news-network-infected-western-artificial-intelligence-russian-propaganda/",
+      "note": "06.03.2025, öffentlicher Ergebnisabschnitt. Der ausführliche Bericht erfordert eine Formularabgabe."
+    },
+    {
+      "id": "q5",
+      "title": "Kurek, Covert, Bonilla, Gilbert und Budak · State Media at Retrieval Time",
+      "url": "https://arxiv.org/abs/2611.11727",
+      "note": "arXiv v1 vom 9. November 2026. Abstract und Methodik: 10.000 aus Pravda-Überschriften gebildete Prompts, 11 Chatbots, 104.997 vollständige Antworten."
+    },
+    {
+      "id": "q6",
+      "title": "US-Justizministerium · Maßnahme gegen eine KI-gestützte Botfarm",
+      "url": "https://www.justice.gov/archives/opa/pr/justice-department-leads-efforts-among-federal-international-and-private-sector-partners",
+      "note": "09.07.2024, Einleitung und verlinkte Ermittlungsunterlagen."
+    },
+    {
+      "id": "q7",
+      "title": "OpenAI · Verdeckte Einflusskampagne",
+      "url": "https://openai.com/index/disrupting-malicious-uses-of-ai-influence-campaign-russia/",
+      "note": "Anbieterbericht vom 25.08.2026, Abschnitte zu Akteuren, KI-Nutzung und beobachteter Reichweite."
+    },
+    {
+      "id": "q8",
+      "title": "Maristany de las Casas und Hiller (ISD) · Generative AI and the German Far Right",
+      "url": "https://www.isdglobal.org/publication/generative-ai-and-the-german-far-right-narratives-tactics-and-digital-strategies/",
+      "note": "18.02.2025, Überblick und Key Findings zur dokumentierten KI-Nutzung."
+    },
+    {
+      "id": "q9",
+      "title": "OWASP GenAI Security Project · Prompt Injection",
+      "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+      "note": "LLM01, Abschnitte zu indirekter Prompt-Injection und technischen Schutzmaßnahmen."
+    },
+    {
+      "id": "q11",
+      "title": "ISD · Talking points: When chatbots surface Russian state media",
+      "url": "https://www.isdglobal.org/digital-dispatch/investigation-talking-points-when-chatbots-surface-russian-state-media/",
+      "note": "Key Findings und Abbildung 3, 300 Abfragen in fünf Sprachen."
+    },
+    {
+      "id": "q12",
+      "title": "Anthropic · Detecting and countering misuse of AI",
+      "url": "https://www.anthropic.com/threat-intelligence-report-september-2026",
+      "note": "Anbieterbericht vom September 2026, Fall GTG-54002."
+    },
+    {
+      "id": "be13",
+      "title": "CDJ · Recommandations et directives",
+      "url": "https://www.lecdj.be/fr/deontologie/recommandations-directives/",
+      "note": "Amtlicher Index der CDJ-Texte mit den Fassungen zu Medienethik, Wahlberichterstattung und gesellschaftlicher Verantwortung sowie dem Hinweis zur redaktionellen Unabhängigkeit von 2025."
+    }
+  ],
+  "transfer": "Was französischsprachige belgische Redaktionen für ihre Arbeit erkannt haben, gilt als Frage heute auch für KI: Die Verantwortung reicht über die einzelne Aussage hinaus. Zur Prüfung gehören auch die möglichen Folgen ihrer Verbreitung. KI wählt Quellen und Themen aus, gewichtet Aussagen, erklärt Sachverhalte, formuliert vermeintlich gesichertes Wissen und erstellt neue Inhalte. Menschen können diese Ausgaben weiterverbreiten. Die KI-Brandmauer übersetzt die journalistische Schutzidee in freiwillige Anweisungen, über die du selbst entscheidest."
+}
