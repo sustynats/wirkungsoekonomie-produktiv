@@ -1690,7 +1690,7 @@ function updateBibliothek() {
 function updateArchitectureRegistry() {
   writeJson("assets/data/website-architecture-v21.json", {
     version: "2.1",
-    guidingPrinciple: "Wirkung statt Kapital: Wirkung auf Mensch, Planet und Demokratie sichtbar machen, bewerten und in Entscheidungen zurückkoppeln.",
+    guidingPrinciple: "Wirkung lenkt Kapital. Wirkung auf Mensch, Planet und Demokratie sichtbar machen, bewerten und in Entscheidungen zurückkoppeln.",
     navigation: {
       main: header.map((item) => item.label),
       utilities: utilities.map((item) => item.label),

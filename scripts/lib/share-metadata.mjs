@@ -1,7 +1,7 @@
 // One final-build policy for old templates and newly generated pages alike.
 // Only sharing metadata changes; editorial illustrations and custom covers stay.
 export const BRAND_SHARE_IMAGE='https://wirkungsoekonomie.de/assets/img/brand/wirkungsoekonomie-share-v2.png';
-export const BRAND_SHARE_ALT='Wirkungsökonomie - Mensch, Planet und Demokratie';
+export const BRAND_SHARE_ALT='Wirkungsökonomie. Wirkung lenkt Kapital. Mensch, Planet und Demokratie.';
 const site='https://wirkungsoekonomie.de';
 const decode=s=>s.replaceAll('&amp;','&').replaceAll('&quot;','"').replaceAll('&#39;',"'");
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');

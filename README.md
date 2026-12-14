@@ -8,7 +8,7 @@ Die Website ist das digitale Portal der Wirkungsökonomie. Sie erklärt das Mode
 
 ## Was ist Wirkungsökonomie?
 
-Die Wirkungsökonomie ist ein eigenständiges Gesellschafts- und Wirtschaftsmodell. Sie macht Wirkung auf Mensch, Planet und Demokratie zur zentralen Steuerungsgröße. Die zentrale Formel lautet: Wirkung statt Kapital - für Mensch, Planet und Demokratie.
+Die Wirkungsökonomie ist ein eigenständiges Gesellschafts- und Wirtschaftsmodell. Sie macht Wirkung auf Mensch, Planet und Demokratie zur zentralen Steuerungsgröße. Der Claim lautet „Wirkung lenkt Kapital.“
 
 ## Wer ist Natalie Weber?
 

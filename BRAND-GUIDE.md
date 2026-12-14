@@ -2,7 +2,7 @@
 
 Arbeitsgrundlage für Corporate Identity und Corporate Design
 
-Stand: 2026-05-17
+Stand: 2026-12-14
 
 ## 1. Markenpositionierung
 
@@ -21,7 +21,7 @@ Der Anspruch ist größer und institutioneller: Die Wirkungsökonomie positionie
 
 ## 2. Markenkern
 
-- Wirkung statt Kapital.
+- Wirkung lenkt Kapital.
 - Mensch, Planet und Demokratie.
 - Kapital bleibt Werkzeug, Wirkung wird Kompass.
 - Wohlstand entsteht durch positive Zustandsveränderung.
@@ -126,7 +126,7 @@ Die Marke verschiebt den gesellschaftlichen Kompass von Kapital zu Wirkung.
 Vorteile:
 
 - sofort verständliche Metapher
-- stark anschlussfähig an den Claim „Wirkung statt Kapital“
+- stark anschlussfähig an den Claim „Wirkung lenkt Kapital.“
 - gut für Header, Favicon und Social Media
 - institutionell und ruhig umsetzbar
 

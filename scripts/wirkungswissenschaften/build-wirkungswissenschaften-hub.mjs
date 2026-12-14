@@ -319,9 +319,9 @@ function buildSubPages() {
     bodySections: (base) => [
       section({ kicker: "Kerndefinition", heading: "Ein eigenständiges Wirtschafts-, Gesellschafts- und Steuerungsmodell",
         inner: prose(["Die Wirkungsökonomie ist ein von Natalie Weber entwickeltes eigenständiges Wirtschafts-, Gesellschafts- und Steuerungsmodell mit Anschluss an BWL, VWL, Systemwissenschaft und Wirkungsforschung. Sie untersucht nicht nur, welche Wirkungen wirtschaftliche Aktivitäten erzeugen, sondern wie Märkte, Preise, Steuern, Kapital, Unternehmen und öffentliche Entscheidungen so gestaltet werden können, dass positive Netto-Wirkung für Mensch, Planet und Demokratie entscheidungsrelevant wird. Bei staatlichen Entscheidungen schließt sie ausdrücklich an bestehende Folgen-, Nachhaltigkeits- und Evaluationsarchitekturen an."]) }),
-      section({ soft: true, kicker: "Vom Prinzip zum Werkzeug", heading: "Wirkung statt Kapital",
+      section({ soft: true, kicker: "Vom Prinzip zum Werkzeug", heading: "Wirkung lenkt Kapital.",
         inner: cardGrid("three", [
-          { kicker: "Prinzip", title: "Wirkung statt Kapital", text: "Kapital bleibt Werkzeug, Wirkung wird Kompass. Wirtschaft wird als Wirkungssystem verstanden.", href: `${base}verstehen/`, link: "Modell verstehen" },
+          { kicker: "Prinzip", title: "Wie Investitionen gelenkt werden", text: "Kapital soll dorthin fließen, wo Investitionen voraussichtlich zu positiver Netto-Wirkung beitragen. Schutzgrenzen sind verbindlich. Nach der Umsetzung wird geprüft, was sich tatsächlich verändert hat und ob nachgesteuert werden muss.", href: `${base}verstehen/`, link: "Modell verstehen" },
           { kicker: "Werkzeuge", title: "Von Daten zu Preisen", text: "WÖk-IDs, Scorecards, Netto-Wirkungs-Index und T-SROI übersetzen Wirkungsdaten in Preise, Steuern und Kapitalzugang.", href: `${base}wirkungssteuerung/`, link: "Wirkungssteuerung" },
           { kicker: "Abgrenzung", title: "Über ESG, SROI, Donut hinaus", text: "Die Wirkungsökonomie bleibt nicht bei Berichtspflichten oder Einzelkennzahlen stehen, sondern koppelt Wirkung in Entscheidungen zurück." },
         ]) }),
