@@ -2,9 +2,6 @@ import fs from 'node:fs';
 import {escapeHtml as e} from '../lib/explainer-components.mjs';
 const file='index.html';
 const d=JSON.parse(fs.readFileSync('content/site/home-explainer.json','utf8'));
-const claim='Wirkung lenkt Kapital.';
-const claimSubtitle='Eine neue Ordnung des Wohlstands.';
-const claimIntro='Die Wirkungsökonomie ist ein umfassendes Wirtschafts-, Gesellschafts- und Steuerungsmodell. Im Modell sollen sich Investitionen und andere Entscheidungen an ihren Folgen für Mensch, Planet und Demokratie orientieren. Vorab werden mögliche Folgen geprüft. Was sich tatsächlich verändert, zeigt sich nach der Umsetzung.';
 let html=fs.readFileSync(file,'utf8');
 const main=html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
 if(!main)throw new Error('Homepage main missing');
@@ -13,7 +10,7 @@ if(!updates)throw new Error('Keep generated homepage updates');
 const stateBlocks=[...main.matchAll(/<!-- state-sustainability-[^>]+ -->\s*<section\b[\s\S]*?<\/section>/g)].map(m=>m[0]);
 const parliament=main.match(/<!-- parlament-info:start -->[\s\S]*?<!-- parlament-info:end -->/)?.[0]||'';
 const video=(id,title,source,text)=>`<details class="home-details" id="${id}"><summary>${title}</summary><p>${text}</p><video class="home-explainer-video" controls preload="none" playsinline aria-label="${title}"><source src="${source}" type="video/mp4">Dein Browser unterstützt das Video nicht. <a href="${source}">Video öffnen</a>.</video></details>`;
-const body=`<section class="hero home-journey-hero" data-no-glossary><div class="hero-copy"><p class="hero-kicker">Wirkungsökonomie</p><h1 class="hero-title">${e(claim)}</h1><p class="hero-subtitle">${e(claimSubtitle)}</p><p>${e(claimIntro)}</p><div class="hero-actions"><a class="btn btn-primary" href="#in-5-minuten">An einem Beispiel verstehen</a><a class="btn btn-secondary" href="werkzeuge/impact-controlling/">Wirkung Schritt für Schritt prüfen</a></div></div></section>
+const body=`<section class="hero home-journey-hero" data-no-glossary><div class="hero-copy"><p class="hero-kicker">Was ist Wirkungsökonomie?</p><h1 class="hero-title">${e(d.title)}</h1><p class="hero-subtitle">${e(d.intro)}</p><div class="hero-actions"><a class="btn btn-primary" href="#in-5-minuten">An einem Beispiel verstehen</a><a class="btn btn-secondary" href="werkzeuge/impact-controlling/">Wirkung Schritt für Schritt prüfen</a></div></div></section>
 <section class="section section-soft home-simple-example" id="in-5-minuten" aria-labelledby="in-5-minuten-title"><p class="hero-kicker">Die Grundidee in drei Schritten</p><h2 id="in-5-minuten-title">${e(d.exampleTitle)}</h2><p class="hero-subtitle">${e(d.example)}</p><p class="meta-line">Gedankenexperiment, keine reale Fallstudie.</p><div class="card-grid three home-simple-example-steps">${d.steps.map(([step,title,text],i)=>`<article class="card home-simple-example-step"><p class="card-kicker">${i+1} · ${e(step)}</p><h3 class="card-title">${e(title)}</h3><p>${e(text)}</p></article>`).join('')}</div><p class="home-example-conclusion">${e(d.exampleConclusion)}</p><p><a class="text-link" href="werkzeuge/impact-controlling/">Am vollständigen Beispiel weiterlernen</a></p></section>
 <section class="section" id="wirtschaft-und-gesellschaft"><h2>${e(d.scopeTitle)}</h2><p>${e(d.scope)}</p><details class="home-details"><summary>Drei Beispiele aus Wirtschaft, Staat und Gesellschaft</summary><div class="card-grid three">${d.scopeExamples.map(([title,text])=>`<article class="card"><h3>${e(title)}</h3><p>${e(text)}</p></article>`).join('')}</div></details></section>
 <section class="section" id="ausgangslage" aria-labelledby="ausgangslage-title"><h2 id="ausgangslage-title">Erfolg soll an realen Verbesserungen erkennbar sein.</h2><p>Ein günstiger Preis oder ein hoher Gewinn zeigt für sich genommen nicht, welche Folgen andere tragen. Die WÖk will solche Folgen nachvollziehbar in Entscheidungen einbeziehen. Dazu gehört auch, wirksame bestehende Verfahren anzuerkennen und offen zu prüfen, wo eine zusätzliche Verbindung fehlt.</p><p>${e(d.principle)}</p><p><a href="verstehen/ausgangslage/">Die Ausgangslage ausführlicher lesen</a></p></section>
@@ -24,15 +21,11 @@ ${updates}
 <section class="section" aria-labelledby="vertrauen-title"><h2 id="vertrauen-title">Offen entwickelt und überprüfbar</h2><p>${e(d.status)}</p><p class="home-quiet-links"><a href="natalie-weber.html">Über Natalie Weber</a><a href="methodik/">Methoden und Belege</a><a href="referenz/aktualisierung/">Publikationsstände und Korrekturen</a></p><p>Den Einstieg als PDF lesen: <a href="https://github.com/sustynats/wirkungsoekonomie.de/releases/download/woek-gesamtmodell-2026-09-06-v1-2/woek-einfach-erklaert-2026-09-06-v1-2.pdf">Wirkungsökonomie einfach erklärt</a>.</p></section>`;
 html=html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/,`<main data-search-content data-learning-page data-no-glossary class="home-clear">\n${body}\n</main>`);
 const title='Was ist Wirkungsökonomie? Einfach erklärt';
-const shareTitle=`${claim} | Wirkungsökonomie`;
-html=html.replace(/<title>[\s\S]*?<\/title>/,`<title>${title} | Wirkungsökonomie</title>`).replace(/(<meta (?:name="(?:description|search_description)"|property="og:description"|name="twitter:description") content=")[^"]*(")/g,`$1${e(d.intro)}$2`).replace(/(<meta (?:name="search_title"|property="og:title"|name="twitter:title") content=")[^"]*(")/g,(tag,start,end)=>start+(tag.includes('search_title')?title:shareTitle)+end);
+html=html.replace(/<title>[\s\S]*?<\/title>/,`<title>${title} | Wirkungsökonomie</title>`).replace(/(<meta (?:name="(?:description|search_description)"|property="og:description"|name="twitter:description") content=")[^"]*(")/g,`$1${e(d.intro)}$2`).replace(/(<meta (?:name="search_title"|property="og:title"|name="twitter:title") content=")[^"]*(")/g,`$1${title}$2`);
 // Keep structured page metadata aligned with the visible introduction.
 html=html.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,(block,json)=>{
   const graph=JSON.parse(json);
-  for(const item of graph['@graph']||[graph]) {
-    if(item['@type']==='WebPage') { item.name=title+' | Wirkungsökonomie'; item.description=d.intro; }
-    if(item['@type']==='Organization') item.slogan=claim;
-  }
+  for(const item of graph['@graph']||[graph]) if(item['@type']==='WebPage') { item.name=title+' | Wirkungsökonomie'; item.description=d.intro; }
   return '<script type="application/ld+json">'+JSON.stringify(graph,null,2).replaceAll('<','\\u003c')+'</script>';
 });
 fs.writeFileSync(file,html);
