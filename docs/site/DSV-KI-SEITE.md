@@ -15,7 +15,7 @@ Wallonien und Flandern sind anhand amtlicher Regionalwahlergebnisse 2019 und 202
 
 Bei einzelnen wissenschaftlichen Publikationen begrenzen Verlagszugänge den Zugriff auf die sichtbaren Originalfassungen, öffentlich zugängliche Autorenfassungen, Abstracts oder ursprüngliche Scans. Die vollständige NewsGuard-Untersuchung ist formulargebunden. Die Seite verwendet dafür nur die frei einsehbaren Aussagen. Der arXiv-Preprint von Kurek et al. beschreibt ein retrievalbasiertes Experiment mit definiertem Datenbestand und simulierten Recherchebedingungen. Daraus folgen keine verallgemeinerbaren Aussagen über Trainingsdaten, Modellgewichte oder Wahleffekte.
 
-Plattformpfade wurden anhand der offiziellen Hilfen und bei Claude und ChatGPT auch anhand verfügbarer Kontoeinstellungen geprüft. Das ist keine Prüfung aller Tarife, Geräte und Produkte. Die Intervention bleibt eine freiwillige Arbeitsanweisung. Die öffentliche Wirksamkeit ist bislang nicht isoliert gemessen.
+Plattformpfade wurden anhand der offiziellen Hilfen und bei Claude und ChatGPT auch anhand verfügbarer Kontoeinstellungen geprüft. Das ist keine Prüfung aller Tarife, Geräte und Produkte. Die Intervention bleibt eine freiwillige Arbeitsanweisung. Ein erster beobachteter Vergleich mit GPT-6.3 Astra beurteilte vier synthetische Fälle. Beide Läufe bestanden alle vier Fälle. Einer erhielt zusätzlich den öffentlichen Kurzprompt. Die kontoweiten Einstellungen galten in beiden Läufen. Das erlaubt keine isolierte Messung der öffentlichen Wirksamkeit.
 
 ## Freigabe und Rückbau
 

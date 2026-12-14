@@ -9,7 +9,7 @@
         "Projekt",
         "Gespräch"
       ],
-      "status": "Anbieter-Dokumentation geprüft; nicht im angemeldeten Konto getestet.",
+      "status": "Anbieter-Dokumentation und Einrichtungsweg im Web geprüft. Vergleich im Gespräch dokumentiert.",
       "officialUrl": "https://chatgpt.com/",
       "docs": [
         "https://help.openai.com/de-de/articles/8096356-chatgpt-custom-instructions",
@@ -114,7 +114,7 @@
       ],
       "install": [
         "Zuerst vorhandene AGENTS.md und ggf. AGENTS.override.md sowie Konfigurationspfad und Client prüfen. Dateien sichern; keine bestehende Regel überschreiben.",
-        "Für ein Projekt: den markierten Block aus codex-agents-block.md an eine vorhandene passende AGENTS.md anhängen (oder eine neue Datei erstellen, falls noch keine existiert).",
+        "Für ein Projekt: den Download „AGENTS.md-Block“ öffnen und den markierten Abschnitt an eine vorhandene passende AGENTS.md anhängen (oder eine neue Datei erstellen, falls noch keine existiert).",
         "Für alle Projekte nur nach eigener ausdrücklicher Entscheidung: entsprechende globale AGENTS.md im tatsächlich genutzten Codex-Konfigurationsordner verwenden (häufig ~/.codex/AGENTS.md). Lokale Dateien und Overrides können den Geltungsbereich verändern.",
         "Alternativ Langprompt direkt als Gesprächsanweisung nutzen. Neue Codex-Sitzung im gewünschten Verzeichnis starten."
       ],

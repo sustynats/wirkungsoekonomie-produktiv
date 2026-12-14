@@ -99,8 +99,7 @@ test('the revised page puts the Belgian basis before setup and explains distinct
   assert.ok(positions.every((value, i) => value > (positions[i - 1] ?? -1)));
   assert.match(html, /22,66 %/);
   assert.match(html, /2,83 %/);
-  const tests = JSON.parse(filesForTests());
+  const tests = JSON.parse(read(`ki-brandmauer/dateien/dsv-ki-testfaelle-v${version}.json`));
   assert.equal(tests.cases.length, 20);
   assert.ok(tests.cases.every(item => item.criteria.length && item.failures.length));
-  function filesForTests() { return read(`ki-brandmauer/dateien/dsv-ki-testfaelle-v${version}.json`); }
 });
