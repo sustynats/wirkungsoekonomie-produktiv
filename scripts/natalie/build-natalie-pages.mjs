@@ -295,7 +295,7 @@ ${sec({ band: "band", num: "01 · Kurzprofil", h2: "Kurzprofil",
         </div>` })}
 ${sec({ num: "02 · Ursprung", h2: "Wie die Wirkungsökonomie entstand",
     intro: "Die Wirkungsökonomie entstand aus einem Widerspruch: Unternehmen, Märkte und politische Systeme erzeugen immer mehr Daten, Berichte und Kennzahlen. Trotzdem bleibt oft offen, was sich dadurch wirklich verändert.",
-    inner: `        <p class="body">Aus Physik, Systemdenken und Nachhaltigkeit wurde bei Natalie Weber eine ökonomische und demokratische Frage: Wie muss eine Gesellschaft steuern, wenn nicht Kapital, sondern Wirkung der entscheidende Maßstab ist? Ihre Arbeit macht Wirkung zum Maßstab - als reale Zustandsveränderung für Mensch, Planet und Demokratie.</p>
+    inner: `        <p class="body">Aus Physik, Systemdenken und Nachhaltigkeit entwickelte Natalie Weber eine Frage: Wie können Investitionen und öffentliche Entscheidungen aus ihren tatsächlichen Folgen lernen? „Wirkung lenkt Kapital.“ Ihr Modell macht Veränderungen für Mensch, Planet und Demokratie zum Maßstab.</p>
         <p><a class="chip" href="${base}biografie/">Ausführliche Biografie →</a></p>` })}
 ${sec({ band: "band", num: "03 · Wirkungsräume", h2: "Welche Räume Natalie Weber aufgebaut hat", id: "wirkungsraeume",
     intro: "Natalie Webers Arbeit besteht nicht nur aus einem Begriff oder einem Buch. Sie hat einen zusammenhängenden Wirkungsraum aufgebaut: Modell, Wissenschaftsrahmen, Forschungsraum, Lernraum und öffentliche Vermittlung.",
@@ -375,7 +375,7 @@ function buildSubpages() {
     (base) => sec({ num: "Einordnung", h2: "Begründet, ohne zu überclaimen",
       intro: "Natalie Weber ist Begründerin der Wirkungsökonomie und entwickelt mit den Wirkungswissenschaften einen inter- und transdisziplinären Rahmen, in dem Wirkung als tatsächliche Veränderung von Zuständen untersucht, bewertet und in gesellschaftliche Lern- und Steuerungsprozesse rückgekoppelt wird.",
       inner: cardList([
-        { k: "Modell", title: "Wirkungsökonomie", text: "Die erste ausgearbeitete Steuerungs- und Ordnungsdisziplin: Wirkung statt Kapital als Maßstab.", href: `${base}../../wirkungswissenschaften/wirkungsoekonomie/`, go: "Mehr" },
+        { k: "Modell", title: "Wirkungsökonomie", text: "Wirkung lenkt Kapital. Das Modell macht die Folgen für Mensch, Planet und Demokratie zum Maßstab für Investitionen.", href: `${base}../../wirkungswissenschaften/wirkungsoekonomie/`, go: "Mehr" },
         { k: "Rahmen", title: "Wirkungswissenschaften", text: "Der systemische Dachrahmen, der verstreute Ansätze zusammenführt - noch kein staatlich anerkanntes Fach, sondern in Entwicklung.", href: `${base}../../wirkungswissenschaften/`, go: "Mehr" },
         { k: "Weiterentwicklung", title: "Systemische Wirkungsforschung", text: "Bestehende Wirkungsforschung wird nicht negiert, sondern von nachgelagerter Evaluation zu voraus-, begleit- und rückkoppelnder Forschung erweitert.", href: `${base}../../wirkungswissenschaften/wirkungsforschung/`, go: "Mehr" },
       ]) + sec({ num: "Abgrenzung", h2: "Anschluss an bestehende Felder",

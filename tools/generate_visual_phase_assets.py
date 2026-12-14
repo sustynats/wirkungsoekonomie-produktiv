@@ -99,7 +99,7 @@ def mobile_cards(title: str, subtitle: str, nodes: list[tuple[str, str, str]], f
 
 
 def hero_desktop() -> str:
-    inner = header("WIRKUNG STATT KAPITAL", "Der neue Kompass für Mensch, Planet und Demokratie")
+    inner = header("WIRKUNG LENKT KAPITAL.", "Der neue Kompass für Mensch, Planet und Demokratie")
     inner += """
   <g transform="translate(284 230)">
     <rect x="0" y="0" width="360" height="320" rx="28" class="softn"/>
@@ -130,7 +130,7 @@ def hero_desktop() -> str:
   <rect x="350" y="710" width="1100" height="92" rx="22" class="card"/>
   <text x="900" y="765" class="h navy" text-anchor="middle">Kapital bleibt Werkzeug. Wirkung wird Kompass.</text>
 """
-    return svg_shell(1800, 900, "Wirkung statt Kapital", "Der neue Kompass", inner)
+    return svg_shell(1800, 900, "Wirkung lenkt Kapital.", "Der neue Kompass", inner)
 
 
 def hero_mobile() -> str:
@@ -139,7 +139,7 @@ def hero_mobile() -> str:
         ("Neuer Kompass", "Wirkung wird an Mensch, Planet und Demokratie gelesen.", "green"),
         ("Zielgröße", "positive Netto-Wirkung statt blinder Kapitalbewegung.", "gold"),
     ]
-    return mobile_cards("WIRKUNG STATT KAPITAL", "Mensch · Planet · Demokratie", nodes, "Kapital bleibt Werkzeug. Wirkung wird Kompass.")
+    return mobile_cards("WIRKUNG LENKT KAPITAL.", "Mensch · Planet · Demokratie", nodes, "Kapital bleibt Werkzeug. Wirkung wird Kompass.")
 
 
 VISUALS = {
