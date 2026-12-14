@@ -7,6 +7,7 @@ import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
+import { DSV_PUBLIC_PAGE, isPublicDsvPackageFile, isPublicDsvPrompt, isPublicDsvPromptLink } from '../../scripts/quality/public-dsv-downloads.mjs';
 
 // Exercise the real artifact reference collection and pruning together using
 // only public-output fixtures; repository source files remain outside the map.
@@ -24,7 +25,7 @@ function projectPrunedArtifact(files) {
  vm.runInNewContext(source.slice(decodeStart,decodeEnd)+source.slice(refStart,refEnd)+source.slice(pruneStart,pruneEnd)+'\nprunePublicArtifact();',{
   path,artifactDir:'/artifact',walkFiles:()=>[...output.keys()],toPosixRelative:file=>file.slice('/artifact/'.length),
   fs:{readFileSync:file=>output.get(file)},addPublicDocumentDownloadReferences:()=>{},
-  removeFile:file=>output.delete(file),publicReleaseAssets:new Map(),console:{log(){}},
+  removeFile:file=>output.delete(file),publicReleaseAssets:new Map(),isPublicDsvPrompt,console:{log(){}},
  });
  return Object.fromEntries(output);
 }
@@ -63,6 +64,7 @@ function projectArtifactFiles(files) {
   fs: {readFileSync: file => projected.get(file), writeFileSync: (file, text) => projected.set(file, text)},
   toPosixRelative: file => file.slice('/artifact/'.length),
   rewritePublicReleaseAssetReferences: text => text,
+  DSV_PUBLIC_PAGE, isPublicDsvPackageFile, isPublicDsvPromptLink,
   stripEditorialHtmlNotes: clean, stripAiTrackingParameters, console: {log() {}},
  });
  return Object.fromEntries(projected);
@@ -97,6 +99,24 @@ test('artifact still blocks actual Markdown, Word and RTF links, including queri
  }
  const out = projectArtifactFiles({'/artifact/data.json': JSON.stringify({source: 'https://example.org/private/source.docx', title: 'Öffentlich', internalNote: 'privat'})});
  assert.deepEqual(JSON.parse(out['/artifact/data.json']), {source: '', title: 'Öffentlich'});
+});
+
+test('the public assistant preserves its exact reviewed downloads while pruning other workfiles', () => {
+ const page = '/artifact/ki-brandmauer/index.html';
+ const agents = '/ki-brandmauer/dateien/dsv-ki-agents-v0.2.0.md';
+ const master = '/ki-brandmauer/dateien/dsv-ki-master-v0.2.0.json';
+ const unapproved = '/ki-brandmauer/dateien/unapproved.md';
+ const packageFiles = {
+  [page]: `<a href="${agents}" download>AGENTS.md</a><a href="${master}" download>Master</a><a href="${unapproved}">Entwurf</a>`,
+  ['/artifact' + agents]: '# Arbeitskonfiguration\n',
+  ['/artifact' + master]: '{ "version": "0.2.0" }\n',
+  ['/artifact' + unapproved]: '# Entwurf\n',
+ };
+ const normalized = projectArtifactFiles(packageFiles);
+ assert.equal(normalized[page], `<a href="${agents}" download>AGENTS.md</a><a href="${master}" download>Master</a><span>Entwurf</span>`);
+ const publicArtifact = projectPrunedArtifact(normalized);
+ for (const file of [agents, master]) assert.equal(publicArtifact['/artifact' + file], packageFiles['/artifact' + file]);
+ assert.equal(publicArtifact['/artifact' + unapproved], undefined);
 });
 
 test('tracking cleanup preserves question marks followed by HTML entities in all text contexts', () => {
