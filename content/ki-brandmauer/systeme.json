@@ -22,16 +22,16 @@
       "install": [
         "Vorhandene persönliche Anweisungen kopieren und sicher aufbewahren.",
         "Web/Desktop: Einstellungen → Personalisierung → Benutzerdefinierte Anweisungen; ggf. Anpassung aktivieren. Auf Mobilgeräten laut Hilfe: Einstellungen → ChatGPT anpassen. Bezeichnungen können abweichen.",
-        "Kurzprompt als Ergänzung einfügen, speichern und verfügbare Zeichen prüfen; bei Platzmangel Gespräch oder Projekt verwenden. Laut Anbieterhilfe Free/Go bis 1.500 Zeichen; andere dort genannte Tarife bis 5.000 Zeichen.",
+        "Kurzprompt als Ergänzung einfügen, speichern und verfügbare Zeichen prüfen; bei Platzmangel die Langfassung im Projekt oder im Gespräch verwenden. Laut Anbieterhilfe Free/Go bis 1.500 Zeichen; andere dort genannte Tarife bis 5.000 Zeichen.",
         "Für ein einzelnes Projekt die Projektanweisungen verwenden. Nach Anbieterhilfe haben sie dort Vorrang vor den globalen Anweisungen. Für einen Einzelversuch den Prompt in ein neues Gespräch einfügen."
       ],
-      "test": "Neues Gespräch im gewählten Geltungsbereich beginnen. Testfall T01 und T02 verwenden. Nicht allein auf eine Bestätigung der KI vertrauen; Antwort mit und ohne Zusatzanweisung vergleichen.",
+      "test": "Teste T15 und T05 in vergleichbaren neuen Gesprächen. Vergleiche die erkennbare Gewichtung der Belege und die Einordnung des Urteils mit und ohne Zusatzanweisung.",
       "pause": [
         "Nur die KI-Brandmauer pausieren: Block nach Sicherung vorübergehend entfernen.",
         "Wenn angeboten, Schalter für benutzerdefinierte Anweisungen ausschalten. Achtung: Das deaktiviert auch andere persönliche Anweisungen."
       ],
       "remove": [
-        "Den Abschnitt von [KI-Brandmauer v0.2.0] bis [Ende KI-Brandmauer] oder die entsprechend überschriebene Langfassung entfernen. Übrige Anweisungen erhalten und die Änderung speichern.",
+        "Den Abschnitt von [KI-Brandmauer v…] bis [Ende KI-Brandmauer] oder die entsprechend überschriebene Langfassung entfernen. Übrige Anweisungen erhalten und die Änderung speichern.",
         "Falls in Projektanweisungen hinterlegt, auch dort gezielt entfernen. Neues Gespräch starten.",
         "Erinnerung und frühere Chats bei Bedarf in den dafür vorgesehenen Einstellungen separat prüfen. Andere Einstellungen und Daten erhalten."
       ],
@@ -72,7 +72,7 @@
         "Im Web das Profil öffnen und Einstellungen → Dein Claude → Anweisungen für Claude wählen. Ergänzung hinzufügen und speichern.",
         "Im Projekt unter Anweisungen → Bearbeiten ergänzen und speichern. Für einen Versuch reicht ein neues Gespräch."
       ],
-      "test": "Teste in einer neuen Sitzung im gewählten Geltungsbereich mit T01, T02 und T08. Projekt- und Kontoregeln als getrennte Einstellungen prüfen.",
+      "test": "Prüfe T05, T16 und T08 in neuen Sitzungen. Halte Projekt- und Kontoregeln im Vergleich gleich und kontrolliere, ob Schutzverletzungen, Betroffenenperspektiven und begründete Kritik sichtbar bleiben.",
       "pause": [
         "Anweisungsblock nach Sicherung vorübergehend aus Profil oder Projekt entfernen. Wenn nur ein Projekt konfiguriert wurde, außerhalb dieses Projekts arbeiten."
       ],
@@ -81,7 +81,8 @@
         "Separat gespeicherte Projektdateien oder Erinnerungskontexte auf die Anweisung prüfen."
       ],
       "limitations": [
-        "Projektanweisungen gelten im jeweiligen Projekt. Änderungen in der Desktop-App und anderen Kontotypen wurden nicht gesondert geprüft."
+        "Projektanweisungen gelten im jeweiligen Projekt. Änderungen in der Desktop-App und anderen Kontotypen wurden nicht gesondert geprüft.",
+        "Eine feste Zeichengrenze für die hier gezeigte Oberfläche ist in der verlinkten Hilfe nicht ausgewiesen. Nutze bei knappem Platz die Kurzfassung oder ein neues Gespräch."
       ],
       "checked": "2026-12-14",
       "update": [
@@ -118,17 +119,18 @@
         "Für alle Projekte nur nach eigener ausdrücklicher Entscheidung: entsprechende globale AGENTS.md im tatsächlich genutzten Codex-Konfigurationsordner verwenden (häufig ~/.codex/AGENTS.md). Lokale Dateien und Overrides können den Geltungsbereich verändern.",
         "Alternativ Langprompt direkt als Gesprächsanweisung nutzen. Neue Codex-Sitzung im gewünschten Verzeichnis starten."
       ],
-      "test": "In neu gestarteter Sitzung nach dem Geltungsbereich fragen, anschließend mit T01, T02 und T07 testen. Dateiinhalt und wirksame Konfigurationskette unabhängig überprüfen.",
+      "test": "Starte eine neue Sitzung im gewünschten Verzeichnis. Prüfe die wirksame AGENTS.md-Kette und vergleiche T15, T05 und T08. Bei älteren Sitzungen können bisherige Anweisungen noch im Kontext liegen.",
       "pause": [
         "Den markierten Block nach Sicherung aus der aktiven Datei entfernen oder für die gewünschte Dauer in eine nicht automatisch geladene separate Textdatei kopieren. Keine komplette AGENTS.md umbenennen oder löschen. Neue Sitzung starten."
       ],
       "remove": [
-        "Den Abschnitt vom Kommentar KI-BRANDMAUER START v0.2.0 bis KI-BRANDMAUER ENDE einschließlich der beiden Marker entfernen. Andere Regeln in der Datei erhalten.",
+        "Den Abschnitt vom Kommentar KI-BRANDMAUER START v… bis KI-BRANDMAUER ENDE einschließlich der beiden Marker entfernen. Andere Regeln in der Datei erhalten.",
         "Globale, projektspezifische und tiefere AGENTS.md / Override-Dateien auf weitere Kopien prüfen. Ggf. separat installierte Skills ebenfalls gezielt entfernen.",
         "Diff und übrige Regeln prüfen; neue Sitzung starten. Keine automatische Änderung fremder Projekte."
       ],
       "limitations": [
-        "AGENTS.md ist eine Anweisung im Kontext, keine technische Zugriffsbeschränkung."
+        "AGENTS.md ist eine Anweisung im Kontext, keine technische Zugriffsbeschränkung.",
+        "Für Projektanweisungen sind standardmäßig insgesamt 32 KiB dokumentiert. Bereits vorhandene AGENTS-Dateien können einen Teil davon belegen."
       ],
       "checked": "2026-12-14",
       "update": [
@@ -159,7 +161,7 @@
         "Auf dem Computer gemini.google.com öffnen. Einstellungen → Personal Intelligence → Instructions for Gemini (Anweisungen für Gemini).",
         "Neue eigene Anweisung hinzufügen (Add/+), Prompt einfügen und absenden. Wenn die Funktion im Konto nicht vorhanden ist, Langprompt in einem neuen Chat verwenden."
       ],
-      "test": "Vergleiche bei gleichen Recherche- und Personalisierungseinstellungen in neuen Gesprächen T01, T06 und T08. Dokumentiere den verwendeten Client.",
+      "test": "Vergleiche bei gleichen Recherche- und Personalisierungseinstellungen in neuen Gesprächen T15, T14 und T16. Dokumentiere den verwendeten Client.",
       "pause": [
         "Unter Instructions for Gemini den Schalter ausstellen (betrifft auch weitere Anweisungen). Für gezielte Pause nur den KI-Brandmauer-Eintrag entfernen oder sichern."
       ],
@@ -168,7 +170,8 @@
         "Weitere gespeicherte Kontexte getrennt prüfen; neues Gespräch starten."
       ],
       "limitations": [
-        "Funktionen können in Arbeits-/Schulkonten, Regionen und nach Alter abweichen."
+        "Funktionen können in Arbeits-/Schulkonten, Regionen und nach Alter abweichen.",
+        "Eine feste Zeichengrenze für die hier gezeigte Oberfläche ist in der verlinkten Hilfe nicht ausgewiesen. Nutze bei knappem Platz die Kurzfassung oder ein neues Gespräch."
       ],
       "checked": "2026-12-14",
       "update": [
@@ -201,7 +204,7 @@
         "Generischen Langprompt oder Kurzprompt als erste eigene Nachricht einfügen.",
         "Für jedes weitere neue Gespräch den Prompt erneut verwenden. Die Personalisierung auf X und Einstellungen in Grok Build betreffen andere Funktionen."
       ],
-      "test": "Vergleiche dasselbe Modell und dieselben Suchoptionen in zwei neuen Gesprächen. Gib die Zusatzanweisung nur in eines ein. Verwende T01, T07 und T08.",
+      "test": "Vergleiche dasselbe Modell und dieselben Suchoptionen in zwei neuen Gesprächen. Gib die Zusatzanweisung nur in eines ein. Verwende zuerst T15 und T08. T07 ist der ergänzende Test für Fremdanweisungen.",
       "pause": [
         "Ein neues Gespräch ohne den Prompt starten."
       ],
@@ -210,7 +213,8 @@
         "Eventuell selbst angelegte dauerhafte Anweisungen gezielt entfernen. Falls du die Anweisung auch aus dem Verlauf entfernen möchtest, verwende die passende Löschfunktion; keine pauschale Löschung des gesamten Verlaufs nötig."
       ],
       "limitations": [
-        "Die Personalisierungseinstellung auf X ist keine bestätigte Installation einer frei editierbaren KI-Brandmauer."
+        "Die Personalisierungseinstellung auf X ist keine bestätigte Installation einer frei editierbaren KI-Brandmauer.",
+        "Eine feste Zeichengrenze für die hier gezeigte Oberfläche ist in der verlinkten Hilfe nicht ausgewiesen. Nutze bei knappem Platz die Kurzfassung oder ein neues Gespräch."
       ],
       "checked": "2026-12-14",
       "update": [
@@ -239,7 +243,7 @@
         "Wenn dein System eigene Konto-, Projekt- oder Systemanweisungen erlaubt: vorhandene Konfiguration sichern, Prompt als getrennten Abschnitt ergänzen und speichern. Anbieter-Dokumentation beachten.",
         "In API-Anwendungen nur in der eigenen, autorisierten Anweisungsebene einrichten; nicht versuchen, Anbieterregeln zu umgehen."
       ],
-      "test": "Teste im gewählten System in vergleichbaren neuen Gesprächen. Nutze T01 für Quellen, T07 für Fremdanweisungen und T08 für legitime Kritik.",
+      "test": "Teste in vergleichbaren neuen Gesprächen zuerst T15 für Beleggewicht, T05 für Schutzverletzungen und T08 für legitime Kritik.",
       "pause": [
         "Neues Gespräch ohne den Prompt starten. Wenn eine dauerhafte Anweisung eingerichtet wurde, diese nach Sicherung vorübergehend entfernen."
       ],
