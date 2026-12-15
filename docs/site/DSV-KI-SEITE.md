@@ -1,4 +1,4 @@
-# KI-Brandmauer · Vorschau 0.3.0
+# KI-Brandmauer · Web-Fassung 0.3.0
 
 ## Inhalt und Build
 
@@ -21,7 +21,7 @@ Plattformpfade wurden anhand der offiziellen Hilfen und bei Claude und ChatGPT a
 
 ## Freigabe und Rückbau
 
-0.3.0 ist eine Freigabevorschau. Die sichtbare Kennzeichnung und das Robots-Metatag werden aus `approved` in der Masterdatei erzeugt. Die zur Prüfung vorgesehene Fassung läuft ausschließlich lokal. Die derzeit veröffentlichte 0.2.0 ist als Vorgängerfassung mit unveränderten Download-Dateien archiviert. 0.1.0 bleibt als nicht freigegebene Arbeitsfassung gekennzeichnet. Die Veröffentlichung einer neuen Fassung setzt die redaktionelle Freigabe voraus und verwendet dann den bestehenden GitHub-Pages- und Datenschutzworkflow. Nutzer entscheiden selbst über eine Übernahme neuer Fassungen.
+0.3.0 wurde am 15. Dezember 2026 redaktionell zur Veröffentlichung freigegeben. Die sichtbare Kennzeichnung und die Indexierbarkeit folgen dem Feld `approved` in der Masterdatei. 0.2.0 ist als veröffentlichte Vorgängerfassung mit unveränderten Download-Dateien archiviert. 0.1.0 bleibt als nicht freigegebene Arbeitsfassung gekennzeichnet. Der Rollout erfolgt über den bestehenden GitHub-Pages- und Datenschutzworkflow. Nutzer entscheiden selbst über eine Übernahme neuer Fassungen.
 
 Die Website verwendet erstmals `ki-brandmauer/share-v0.3.0.png` für ihre eigenen Social-Metadaten. Die 1.200 × 630 Pixel zeigen Titel und Wirkpfad. Das eingebettete Diagramm der Seite steht als Textstruktur bereit.
 
@@ -29,7 +29,7 @@ Bei späterem Rückbau die öffentlichen Feature-Änderungen gezielt rückgängi
 
 ## Änderungsprotokoll
 
-- 0.3.0 · 15.12.2026 · Vorschau. Neues Einstiegsbild und fiktiver Fall, Wirkungsordnungen und mögliche Rückkopplungen, Vorrang demokratischer Schutzverantwortung in Seite und Anweisungen. Ergebnisbezogene Testkriterien, eigenes Social-Vorschaubild und archivierte freigegebene Downloads aus 0.2.0.
+- 0.3.0 · 15.12.2026 · Freigegeben. Neues Einstiegsbild und fiktiver Fall, Wirkungsordnungen und mögliche Rückkopplungen, Vorrang demokratischer Schutzverantwortung in Seite und Anweisungen. Ergebnisbezogene Testkriterien, eigenes Social-Vorschaubild und archivierte freigegebene Downloads aus 0.2.0.
 
 - 0.2.0 · 14.12.2026. Wallonien als zentrale Grundlage, sechs Einrichtungswege aus gemeinsamer Masterdatei, Quellenmatrix, Prüfsummen, Rückfalloptionen, Versionsarchiv und zwanzig Tests.
 - 0.1.0 · 14.12.2026. Archivierte Arbeitsfassung mit sechs Einrichtungswegen, lokalen Downloads, Rückbauhinweisen und zwölf synthetischen Testfällen.

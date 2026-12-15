@@ -129,8 +129,8 @@ const body = `<a class="dsv-skip" href="#dsv-main">Zum Inhalt</a>
         <p class="dsv-hero-subhead">${e(page.subhead)}</p>
         ${page.intro.map(line => `<p class="dsv-lead">${e(line)}</p>`).join('')}
         <div class="dsv-actions"><a class="dsv-button dsv-button-primary" href="#einrichten">KI konfigurieren</a><a class="dsv-button dsv-button-outline" href="#warum">Ein Beispiel ansehen</a></div>
-        <p class="dsv-hero-note">Kostenlos und freiwillig. Für diese Seite brauchst du kein Konto.</p>
-        ${approved ? '' : `<p class="dsv-preview-note">Vorschau ${e(version)} zur redaktionellen Freigabe</p>`}
+        <p class="dsv-hero-note">Kostenlos und freiwillig. Für diese Seite brauchst du kein Konto.</p>${approved ? '' : `
+        <p class="dsv-preview-note">Vorschau ${e(version)} zur redaktionellen Freigabe</p>`}
       </div>
       <figure class="dsv-impact-visual">
         <figcaption>Ein möglicher Wirkpfad</figcaption>
