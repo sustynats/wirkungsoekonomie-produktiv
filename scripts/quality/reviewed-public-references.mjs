@@ -20,6 +20,13 @@ const reviewed = {
 };
 
 export function textForProductionNameCheck(root, relative, text) {
+  // Reviewed subject-matter product names in the supplied Journal manuscript.
+  // Mask this exact sentence once, on this route only. Extra tool references,
+  // duplicate paragraphs and every other privacy rule remain fully checked.
+  if (relative === '_site/blog/ki-brandmauer-demokratische-schutzverantwortung.html') {
+    const passage = 'findest du das Angebot für ChatGPT, Claude, Codex, Gemini, Grok und weitere KI-Systeme.';
+    return text.replace(passage, () => passage.replace(/\b(?:ChatGPT|Claude)\b/g, 'reviewed-public-product'));
+  }
   // The public installer explicitly documents these products. This applies only
   // to the product-name heuristic. Other privacy checks still read the original.
   if (relative === `_site/${DSV_PUBLIC_PAGE}`) {
