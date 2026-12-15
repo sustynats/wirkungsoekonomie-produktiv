@@ -83,9 +83,12 @@ function systemCard(system) {
     <p class="dsv-system-status">${e(system.status)} <time datetime="${system.checked}">${displayDate(system.checked)}</time></p>
     <div class="dsv-system-columns">
       <div>
-        <h4>Einrichten</h4>
-        ${stepList(system.install, 'ol')}${system.docs.length ? `
-        <ul class="dsv-docs">${system.docs.map((url, index) => `<li><a href="${e(url)}">${index ? 'Ergänzende Anleitung' : 'Offizielle Anleitung'}</a></li>`).join('')}</ul>` : ''}
+        <details class="dsv-reading dsv-install" id="anleitung-${system.id}">
+          <summary>Schritt-für-Schritt-Anleitung</summary>${system.install.map(({title, steps}) => `
+          <h4>${e(title)}</h4>
+          ${stepList(steps, 'ol')}`).join('')}${system.docs.length ? `
+          <ul class="dsv-docs" aria-label="Anbieter-Dokumentation">${system.docs.map(({title, url}) => `<li><a href="${e(url)}">${e(title)}</a></li>`).join('')}</ul>` : ''}
+        </details>
         <p><a href="#testen">Mit Testfragen prüfen</a> · <a href="#rueckbau-${system.id}" data-open-rueckbau>Deaktivieren und entfernen</a></p>
       </div>
       <div class="dsv-files" aria-label="Arbeitsanweisungen für ${e(system.name)}">${files}</div>
@@ -251,7 +254,7 @@ const body = `<a class="dsv-skip" href="#dsv-main">Zum Inhalt</a>
       <h3>Was du damit unterstützen kannst</h3>
       ${stepList(page.intended)}
       <p class="dsv-intro">Das sind Ziele der Konfiguration. Die Prüffälle machen Unterschiede zwischen Antworten vergleichbar. Ob sich dadurch Urteile, Entscheidungen oder der öffentliche Diskurs verändern, wäre gesondert zu untersuchen.</p>
-      <p class="dsv-intro">Sichere deine bestehenden Anweisungen. Kopieren allein installiert nichts. Ergänze die passende Fassung bewusst im gewünschten Geltungsbereich oder probiere sie zuerst in einem neuen Gespräch aus.</p>
+      <p class="dsv-intro">Wähle dein KI-System und öffne die Schritt-für-Schritt-Anleitung. Die Schritte zeigen dir, wo du den Text einfügst und wie du prüfst, ob die Einstellung gespeichert ist. Mit Kopieren legst du die Anweisung in deine Zwischenablage.</p>
       <nav class="dsv-system-list" aria-label="KI-System auswählen">${systems.map(system => `<a href="#system-${system.id}" data-system-link><span>${e(system.name)}</span><span aria-hidden="true">↗</span></a>`).join('')}</nav>
       <div class="dsv-system-panels">${systems.map(systemCard).join('')}</div>
       <p class="dsv-smallprint">Die Seite überträgt keine Anweisung an einen Anbieter. Kopieren und Dateidownload erfolgen nur durch deine Aktion.</p>

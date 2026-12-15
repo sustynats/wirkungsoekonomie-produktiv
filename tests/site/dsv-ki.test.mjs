@@ -22,7 +22,7 @@ const decode = value => value.replace(/&(?:amp|lt|gt|quot|#39);/g, match => ({
 
 test('DSV-KI renders all six systems and Rückbau without requiring JavaScript', () => {
   assert.deepEqual(packageData.systems.map(system => system.id), ['chatgpt','claude','codex','gemini','grok','generic']);
-  for (const {id, docs, checked} of packageData.systems) {
+  for (const {id, docs, checked, install} of packageData.systems) {
     const panel = html.match(new RegExp(`<article[^>]*id="system-${id}"[^>]*>[\\s\\S]*?</article>`))?.[0];
     assert.ok(panel, id);
     assert.doesNotMatch(panel.split('>')[0], /\bhidden\b/);
@@ -30,8 +30,19 @@ test('DSV-KI renders all six systems and Rückbau without requiring JavaScript',
     assert.ok(panel.includes(`href="#rueckbau-${id}"`));
     assert.ok(panel.includes(`id="rueckbau-${id}"`));
     assert.ok(panel.includes(`datetime="${checked}"`));
-    for (const label of ['Einrichten','Testen','Version aktualisieren','Pausieren','Vollständig entfernen','Frühere Konfiguration wiederherstellen']) assert.ok(panel.includes(label), id);
-    for (const url of docs) assert.ok(panel.includes(url.replaceAll('&','&amp;')), id);
+    for (const label of ['Testen','Version aktualisieren','Pausieren','Vollständig entfernen','Frühere Konfiguration wiederherstellen']) assert.ok(panel.includes(label), id);
+    const guide = panel.match(new RegExp(`<details class="dsv-reading dsv-install" id="anleitung-${id}">([\\s\\S]*?)</details>`))?.[1];
+    assert.ok(guide?.includes('<summary>Schritt-für-Schritt-Anleitung</summary>'), id);
+    const paths = [...guide.matchAll(/<h4>(.*?)<\/h4>\s*<ol>(.*?)<\/ol>/gs)];
+    assert.deepEqual(paths.map(([, title, list]) => ({
+      title: decode(title),
+      steps: [...list.matchAll(/<li>(.*?)<\/li>/gs)].map(([, step]) => decode(step)),
+    })), install, id);
+    assert.ok(install.length >= 2 && install.every(path => path.steps.length >= 2), id);
+    for (const {title, url} of docs) {
+      assert.ok(guide.includes(url.replaceAll('&','&amp;')), id);
+      assert.ok(decode(guide).includes(title), id);
+    }
   }
   assert.match(html, /rel="canonical" href="https:\/\/wirkungsoekonomie\.de\/ki-brandmauer\//);
   assert.equal(/name="robots"[^>]+noindex/.test(html), !master.approved);
