@@ -357,10 +357,23 @@ function prepareRulebook() {
   }
 }
 
+function prepareLinkedDetails() {
+  if (!select('[data-linked-detail]')) return;
+
+  function openLinkedDetails() {
+    const target = document.getElementById(location.hash.slice(1));
+    const details = target?.closest('[data-linked-detail]');
+    if (details) details.open = true;
+  }
+  openLinkedDetails();
+  window.addEventListener('hashchange', openLinkedDetails);
+}
+
 async function start() {
   const callback = select('[data-oauth-status]');
   if (callback) return await completeTikTok(callback);
   prepareRulebook();
+  prepareLinkedDetails();
   const copy = select('[data-copy]');
   if (copy && navigator.clipboard) {
     show(copy, true);

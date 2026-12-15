@@ -25,6 +25,8 @@ const research = readJson('forschung.json');
 const praxis = readJson('praxis.json');
 const areas = praxis.schutzbereiche;
 const kompass = readJson('kompass.json');
+const hostChecklist = readJson('host-checkliste.json');
+const liveStory = readJson('live-geschichte.json');
 const web = new Map(read('webtexte.md').split(/^## /m).slice(1).map((part) => {
   const end = part.indexOf('\n');
   return [part.slice(0, end), part.slice(end).trim()];
@@ -92,36 +94,85 @@ function intro(title, text, label = 'Debattenräume') {
 }
 
 const areaTitle = ({ label, topic }) => label + ' - ' + topic;
-const hedgehog = (file, size) => '<img src="' + assets + escape(file) + '" width="' + size + '" height="' + size + '" alt="">';
-const badge = ({ id }, size = 32) => hedgehog('igel-' + id + '_rund.svg', size);
+const hedgehog = (file, size, alt = '') => '<img src="' + assets + escape(file) + '" width="' + size + '" height="' + size + '" alt="' + escape(alt) + '">';
+const badge = ({ id }, size = 32, alt) => hedgehog('igel-' + id + '_rund.svg', size, alt);
 const areaList = (items) => '<ul class="area-list">' + items.map(([label, copy], i) => (
   '<li>' + badge(areas[i]) + '<div><strong>' + escape(label) + '</strong> ' + escape(copy) + '</div></li>'
 )).join('') + '</ul>';
+const homeClaim = (area) => area.id === 'wer' ? 'Ich schütze die Bühne.' : area.claim;
 const quickRules = areas.map((area) => '<li class="area-' + area.id + '"><a href="#' + area.id + '">' + hedgehog(area.image, 132) +
-  '<div><strong>' + escape(areaTitle(area)) + '</strong><span class="quick-claim">' + escape(area.claim) + '</span></div></a></li>').join('');
-const hero = '<section class="hero"><div class="wrap hero-grid"><div class="hero-intro"><p class="hero-label">Bündnis für demokratische Debattenräume</p><h1>Drei Brandmauern.<br><em>Eine offene Debatte.</em></h1><p>Kontroverse Meinungen sind willkommen. Drei Regeln helfen dir, dein Live fair zu moderieren.</p></div><div class="hero-logo">' + logo + '</div><div class="hero-rules"><h2>Denk an die drei Igel!</h2><ul>' + quickRules + '</ul><p class="hero-motto">Hart in der Sache. Respektvoll zum Menschen.</p><p class="hero-practice"><a href="#praxis">Was sage ich im Live?</a></p></div></div></section>';
-const walls = areas.map((area, index) => '<article id="' + area.id + '" class="wall wall-' + index + '"><h3 class="area-heading">' + badge(area) + escape(areaTitle(area)) + '</h3><p class="note character">' + escape(area.character) + '</p><div class="wall-claim"><p>' + escape(area.claim) + '</p></div><p>' + escape(area.rule) + '</p>' + link(base + 'regeln/#' + area.id, 'Regeln zu ' + area.label) + '</article>').join('');
+  '<div><strong>' + escape(area.label + ' ' + area.character) + '</strong><span class="quick-claim">' + escape(homeClaim(area)) + '</span></div></a></li>').join('');
+const hero = `<section class="hero"><div class="wrap hero-grid">
+  <div class="hero-intro"><p class="hero-label">Bündnis für demokratische Debattenräume</p><h1>Drei Brandmauern.<br><em>Eine offene Debatte.</em></h1><p>Jemand will ans Mikrofon, der Chat wechselt das Thema und eine Behauptung kommt immer wieder. Welcher Igel hilft dir wann?</p></div>
+  <div class="hero-logo">${logo}</div>
+  <div class="hero-rules"><h2>Denk an die drei Igel!</h2><ul>${quickRules}</ul><p class="hero-motto">Hart in der Sache. Respektvoll zum Menschen.</p>
+  <p class="hero-practice"><a href="#warum">Zum Beispiel-Live</a></p></div>
+</div></section>`;
 const boundaries = areas.map((area, index) => '<article class="wall wall-' + index + '"><h3 class="area-heading">' + badge(area) + escape(areaTitle(area)) + '</h3><ul class="boundary-list">' + area.boundaries.map(([example, action]) => '<li>' + escape(example) + ' <strong>' + escape(action) + '</strong></li>').join('') + '</ul></article>').join('');
 const faqs = [web.get('FAQ zum Regelwerk'), web.get('FAQ')].join('\n\n').split('\n\n').map((item) => {
   const [q, a] = item.slice(2).split('** ');
   return '<details><summary>' + inline(q) + '</summary><p>' + inline(a) + (q.includes('Vorfall') ? ' ' + link(base + 'kontakt/#beschwerden', 'Kontakt und Korrekturen') : '') + '</p></details>';
 }).join('');
-const compassHtml = areas.map((area, index) => '<section class="compass-group wall-' + index + '"><h3 class="area-heading">' + badge(area) + escape(areaTitle(area)) + '</h3><div class="compass">' + kompass.situations.filter(({ bereich }) => bereich === area.id).map(({ id, title, action, guidance, example }) => (
-  '<details><summary>' + escape(title) + '</summary><div class="compass-answer" id="kompass-' + escape(id) + '"><strong>' + escape(action) + '</strong><p>' + escape(guidance) + '</p><blockquote>„' + escape(example) + '“</blockquote></div></details>'
+const ruleNumber = (id) => id.toUpperCase().replace('-', '.');
+function ruleReferences(ids) {
+  return '<ul class="rule-links" aria-label="Zugehörige Regeln">' + ids.map((id) => '<li><a href="' + base + 'regeln/#' + id + '">' + ruleNumber(id) + '</a></li>').join('') + '</ul>';
+}
+const compassHtml = areas.map((area, index) => '<section class="compass-group wall-' + index + '"><h3 class="area-heading">' + badge(area) + escape(areaTitle(area)) + '</h3><div class="compass">' + kompass.situations.filter(({ bereich }) => bereich === area.id).map(({ id, title, action, guidance, example, rules }) => (
+  '<details data-linked-detail><summary>' + escape(title) + '</summary><div class="compass-answer" id="kompass-' + escape(id) + '"><strong>' + escape(action) + '</strong><p>' + escape(guidance) + '</p><blockquote>„' + escape(example) + '“</blockquote>' + (rules ? ruleReferences(rules) : '') + '</div></details>'
 )).join('') + '</div></section>').join('');
 const compassLinks = kompass.situations.map(({ id, title }) => '<a id="kompass-' + escape(id) + '" href="' + base + 'hosts/#kompass-' + escape(id) + '">Zum Beispiel „' + escape(title) + '“</a>').join('');
 
-const ruleNumber = (id) => id.toUpperCase().replace('-', '.');
 const practiceExamples = readJson('regelwerk-beispiele.json').map(([title, ids, action, example], index) => (
   '<details id="praxis-' + (index + 1) + '"><summary>' + escape(title) + '</summary><div class="compass-answer"><p>' + escape(action) + '</p><blockquote>„' + escape(example) + '“</blockquote><ul class="rule-links" aria-label="Zugehörige Regeln">' + ids.map((id) => '<li><a href="' + base + 'regeln/#' + id + '">' + ruleNumber(id) + '</a></li>').join('') + '</ul></div></details>'
 )).join('');
 
+const scenes = liveStory.scenes.map(({ area, moment, cue, event, why, speech, rules, recall }, index) => {
+  const igel = areas[index];
+  if (area !== igel?.id) throw new Error('Die Reihenfolge der Live-Geschichte passt nicht zu den drei Igeln.');
+  return {
+    story: `<li class="wall wall-${index} story-scene" id="${igel.id}">
+      <div class="story-scene-heading">${badge(igel, 96, 'Igel mit ' + cue)}<div><p class="eyebrow">${escape(areaTitle(igel))}</p><h3>${escape(igel.character)}</h3><p class="story-claim">${escape(homeClaim(igel))}</p></div></div>
+      <div class="story-scene-body"><h4>${escape(moment)}</h4><p>${escape(event)}</p><p>${escape(why)}</p><blockquote>„${escape(speech)}“</blockquote>
+      ${ruleReferences(rules)}</div>
+    </li>`,
+    recall: `<li>${badge(igel)}<div><strong>${escape(cue)} · ${escape(igel.character)}</strong><br>${escape(homeClaim(igel))} ${escape(recall)}</div></li>`
+  };
+});
+const storyHtml = `<section id="warum" class="section story-section"><div class="wrap">
+  <p class="eyebrow">Verstehen</p><h2>${escape(liveStory.title)}</h2>
+  <p class="story-opening">${escape(liveStory.opening)}</p>
+  <ol id="regeln" class="story-scenes" role="list" aria-label="Die drei Igel im Live">${scenes.map(scene => scene.story).join('')}</ol>
+  <div id="respekt" class="story-ending"><h3>Was am Ende offen bleibt</h3><p>${escape(liveStory.ending)}</p>
+    <h3>Welchen Igel brauchst du?</h3><p>${escape(liveStory.prompt)}</p>
+    <details class="story-recall"><summary>Die drei Antworten ansehen</summary><ul class="area-list">${scenes.map(scene => scene.recall).join('')}</ul></details>
+    <nav class="story-next" aria-label="Weiterlesen nach der Geschichte"><a href="#vertiefen">Vertiefen</a><a href="#nachpruefen">Nachprüfen und anwenden</a></nav>
+  </div>
+</div></section>`;
+
+const walloniaIntro = `<section id="belgien" class="section tint"><div class="wrap"><h2>Wo liegt Wallonien?</h2><div class="map-intro">
+  <div>${prose(web.get('Wallonien auf einen Blick'))}<p><a class="text-link" href="#wallonien-hintergrund">Mehr zum belgischen Vorbild</a></p></div>
+  <figure><img src="${assets}belgien-wallonien.webp" width="1200" height="830" alt="Belgien liegt zwischen Frankreich, den Niederlanden und Deutschland. Wallonien ist im Süden lila hervorgehoben, Flandern liegt nördlich davon. Brüssel und Luxemburg sind markiert." decoding="async"><figcaption>Karte aus Daten von <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a></figcaption></figure>
+</div></div></section>`;
+
+const deepenHtml = section('vertiefen', 'Vertiefen', '<div class="story-details">' +
+  '<details data-linked-detail id="dialog"><summary>Wo ziehen wir die Grenze?</summary><div class="story-detail-body"><div id="situationen" class="bounds-grid">' + boundaries + '</div><div class="reading boundary-note">' + prose(web.get('Grenzen')) + '</div></div></details>' +
+  '<details data-linked-detail id="wallonien-hintergrund"><summary>Was wir von Wallonien lernen können</summary><div class="reading story-detail-body">' + prose(web.get('Was wir von Wallonien lernen können')) +
+    '<div class="actions">' + link(base + 'wissen/#belgisches-modell', 'Belgisches Vorbild und Originalquellen') + link(base + 'wissen/#wahl-2024', 'Amtliche Wahlergebnisse und Vergleich') + link(base + 'wissen/#menschenrechte', 'Meinungs- und Pressefreiheit') + '</div></div></details>' +
+  '<details data-linked-detail id="loesungen"><summary>Wofür wir stehen</summary><div class="reading story-detail-body">' + prose(web.get('Selbstverständnis')) + '</div></details>' +
+  '</div><nav class="actions" aria-label="Hintergrund zu den drei Igeln">' + areas.map(area => link(base + 'wissen/#schutz-' + area.id, 'Grundlagen · ' + area.topic)).join('') + '</nav>', 'tint');
+
+const nextSteps = [
+  ['regeln/', 'Die 25 Regeln', 'Lies nach, wann eine Regel gilt und wie du sie begründen kannst.'],
+  ['wissen/', 'Grundlagen und Quellen', 'Prüfe das belgische Vorbild, die Forschung und die Originalbelege.'],
+  ['hosts/', 'Host-Kit und Live-Kompass', 'Bereite dein Live mit der Checkliste vor und finde Sätze für knifflige Situationen.']
+];
+
 page('', 'Bündnis für demokratische Debattenräume', description,
-  hero +
-  section('regeln', 'Die drei Brandmauern', '<div id="respekt" class="wall-grid">' + walls + '</div><p class="rulebook-link">' + link(base + 'regeln/', 'Alle 25 Regeln') + '</p>') +
-  section('praxis', 'Was sag ich im Live?', '<p>Such dir die Situation aus, die gerade vorkommt. Jede Antwort enthält einen Satz, den du direkt sagen kannst.</p><div class="compass">' + practiceExamples + '</div><div class="actions">' + link(base + 'hosts/#live-kompass', 'Mehr Situationen im Live-Kompass', 'button primary') + link(base + 'hosts/', 'Karten im Host-Kit', 'button secondary') + link(base + 'material/', 'Material und Video') + '</div><div class="compass-links">' + compassLinks + '</div>', 'tint') +
-  section('dialog', 'Wo ziehen wir die Grenze?', '<div id="situationen" class="bounds-grid">' + boundaries + '</div><div class="reading boundary-note">' + prose(web.get('Grenzen')) + '</div>') +
-  section('loesungen', 'Wofür wir stehen', '<div class="reading">' + prose(web.get('Selbstverständnis')) + '<p id="belgien">' + link(base + 'wissen/', 'Grundlagen und Quellen') + '</p></div>', 'tint') +
+  hero + walloniaIntro + storyHtml + deepenHtml +
+  section('nachpruefen', 'Nachprüfen und anwenden', '<ul class="story-resources" role="list">' + nextSteps.map(([path, label, copy]) =>
+    '<li><a href="' + base + path + '"><strong>' + escape(label) + '</strong><span>' + escape(copy) + '</span></a></li>'
+  ).join('') + '</ul><p class="story-resource-links"><a href="#praxis">Weitere Situationen auf dieser Seite</a> · ' + link(base + 'material/', 'Material und Video') + '</p>') +
+  section('praxis-faelle', 'Was sag ich im Live?', '<div class="story-details"><details data-linked-detail id="praxis"><summary>Die acht Praxisfälle ansehen</summary><div class="story-detail-body"><p>Such dir die Situation aus, die gerade vorkommt. Jede Antwort enthält einen Satz, den du direkt sagen kannst.</p><div class="compass">' + practiceExamples + '</div><div class="compass-links">' + compassLinks + '</div></div></details></div>', 'tint') +
   section('beitritt', 'Drei Igel. Gemeinsame Regeln.', '<div class="actions">' + link(charterPath, registrationConfigured ? 'Mitmachen' : 'Charta lesen', registrationConfigured ? 'button primary' : 'button secondary') + '<a id="faq" href="' + charterPath + '#faq">Häufige Fragen</a></div>')
 );
 
@@ -193,6 +244,12 @@ page('mitmachen/', (registrationConfigured ? 'Mitmachen und Charta' : 'Charta de
   section('faq', 'Häufige Fragen', '<div class="reading">' + ruleLinks + '<div class="faq">' + faqs + '</div>' + communityCue + '</div>', 'tint')
 );
 
+const checklistFile = 'host-checkliste.txt';
+const checklistTitle = 'So richtest du die drei Brandmauern für deinen Debattenraum ein';
+const checklistDownload = download(checklistFile, 'Checkliste für dein Live · TXT');
+const checklistHtml = '<div class="checklist-grid">' + hostChecklist.map(([phase, tasks]) =>
+  '<section><h3>' + escape(phase) + '</h3><ul>' + tasks.map((task) => '<li>' + escape(task) + '</li>').join('') + '</ul></section>'
+).join('') + '</div>';
 const agenda = cardList(praxis.agenda, true);
 const formatList = [
   ['Eine Frage, mehrere Wege', 'Vergleicht bei bezahlbarem Wohnen zum Beispiel Neubau, Förderung und Mietregeln. Fragt bei jedem Vorschlag, wem er hilft, was er kostet und wo es Nachteile geben könnte.'],
@@ -202,7 +259,9 @@ const formatList = [
   ['Ein ruhiges Gespräch', 'Lade wenige Gäste ein. Klärt das Thema und vereinbart vorher, wann ihr unterbrecht. Wenn es um Persönliches geht, biete ein Gespräch unter vier Augen an.']
 ];
 page('hosts/', 'Host-Kit für faire Lives | Debattenräume', 'Karten für Hosts und Moderation, Live-Regeln und ein Ablaufvorschlag für 30 Minuten.',
-  intro('Das Host-Kit', 'Hier findest du Karten zum Ausdrucken und Beispiele dafür, was du im Live sagen kannst.') +
+  intro('Das Host-Kit', 'Hier findest du einen Ablauf für dein Live, Karten zum Ausdrucken und passende Sätze für schwierige Situationen.') +
+  '<nav class="wrap foundations-nav" aria-label="Auf dieser Seite"><ul class="rule-links"><li><a href="#checkliste">Checkliste</a></li><li><a href="#host-karte">Moderationskarten</a></li><li><a href="#live-kompass">Live-Kompass</a></li></ul></nav>' +
+  section('checkliste', checklistTitle, '<p>Du kannst die Regeln in jedem eigenen Live anwenden. Alle Beispiele und Downloads sind frei zugänglich.</p>' + checklistHtml + '<div class="actions">' + checklistDownload + link(base + 'hosts/#live-kompass', 'Zu den Situationen im Live-Kompass') + '</div>') +
   section('host-karte', 'Hart in der Sache. Respektvoll zum Menschen.', '<div class="split"><div>' + areaList(praxis.host) + cardList(praxis.antworten) + '<p>Nehmt euch im nächsten Live ein konkretes Problem vor. Sammelt Vorschläge und prüft sie gemeinsam.</p></div><div class="panel downloads">' + download('host-karte-a4.pdf', 'Host-Karte · A4 PDF') + download('host-karte-kompakt.pdf', 'Host-Karte · A6 PDF') + download('host-karte-handy.png', 'Host-Karte · Handy PNG') + '</div></div>') +
   section('moderation', 'Für das Moderationsteam', areaList(praxis.moderation) + '<div class="actions">' + download('moderator-karte.pdf', 'Moderator-Karte · PDF') + download('live-regeln.txt', 'Kompakte Live-Regeln · TXT') + '</div>', 'tint') +
   section('agenda', 'Vorschlag für 30 Minuten', '<div data-copy-source>' + agenda + '</div><p>Passe die Zeiten an dein Live an.</p><div class="actions"><button hidden class="button primary" data-copy>Agenda kopieren</button><button hidden class="button secondary" data-print>Seite drucken</button>' + download('beispiel-agenda.pdf', 'Agenda · PDF') + '</div><p data-copy-status role="status"></p>') +
@@ -225,6 +284,7 @@ const materials = [
 page('material/', 'Material und Einführung | Debattenräume', 'Grafiken, Einführungsvideo und ein Text für deinen eigenen Aufruf zum Herunterladen.',
   intro('Material für dein Live', 'Hier kannst du die Grafiken, das Einführungsvideo und einen Text für deinen eigenen Aufruf herunterladen.') +
   section('logo', 'Logo des Bündnisses', '<div class="logo-download">' + logo + '<div class="actions">' + download('logo-debattenraeume.svg', 'Logo · SVG') + download('logo-debattenraeume.png', 'Logo · PNG') + '</div></div>') +
+  section('checkliste', 'Checkliste für dein Live', '<p>Ein kurzer Ablauf für die Vorbereitung, das Gespräch und die Zeit danach.</p><div class="actions">' + checklistDownload + link(base + 'hosts/#checkliste', 'Checkliste online lesen') + '</div>') +
   section('downloads', 'Grafiken zum Download', '<div class="material-grid">' + materials.map(([file, label, spec]) =>
     '<article><div class="material-image"><img src="' + assets + file + '" alt="" loading="lazy" decoding="async" width="320" height="180"></div><h3>' + escape(label) + '</h3><p>' + escape(spec) + '</p>' + download(file, label + ' herunterladen') + '</article>'
   ).join('') + '</div><div class="actions">' + areas.map((area) => download('igel-' + area.id + '_figur.svg', areaTitle(area) + ' · freigestellte Figur')).join('') + '</div>') +
@@ -235,42 +295,39 @@ const sourceCard = ([id, title, citation, explanation, url]) => '<article id="' 
 const researchCards = (ids) => '<div class="research-grid">' + ids.map((id) => sourceCard(research.find(([key]) => key === id))).join('') + '</div>';
 const foundations = new Map(chapters(read('grundlagen.md')).slice(1).map(headingAndBody));
 const foundationCopy = (heading) => '<div class="reading">' + prose(foundations.get(heading)) + '</div>';
-const matrix = [
-  [['wer-1'], 'CDJ Grundsatz 3.'],
-  [['wer-2', 'wer-3'], 'CDJ Grundsatz 4 und CSA Artikel 5 und 14.'],
-  [['wer-4'], 'CDJ Grundsatz 4 und Umsetzungspunkt 5. CSA Artikel 15.'],
-  [['wer-5', 'wer-6'], 'CDJ Umsetzungspunkt 3 und CSA Artikel 14.'],
-  [['wer-7', 'wer-8'], 'CDJ Grundsatz 4 und Umsetzungspunkte 3 bis 5. Eigene Konkretisierungen.'],
-  [['was-1', 'was-5'], 'CDJ Grundsätze 1 und 2. Agenda-Setting, Issue Ownership und Framing.'],
-  [['was-6'], 'Eigenständige konstruktive Ausrichtung des Bündnisses.'],
-  [['was-7'], 'CDJ Grundsatz 2 und CSA Artikel 12 und 13.'],
-  [['wie-1', 'wie-2'], 'Journalistische Sorgfalt, Deutscher Pressekodex Ziffern 2 und 3 und Forschung zu Desinformation.'],
-  [['wie-3', 'wie-4'], 'Framing, Forschung zu Wiederholung und Desinformation.'],
-  [['wie-5'], 'Journalistische Sorgfalt und Forschung zu Desinformation und Scheinausgewogenheit.'],
-  [['wie-6'], 'Menschenrechte, CDJ-Kodex, Deutscher Pressekodex Ziffern 1, 8 und 12.'],
-  [['wie-7', 'wie-8'], 'CSA Artikel 10 bis 12 und eigene Moderationsregeln.'],
-  [['wie-9', 'wie-10'], 'Eigenständige Selbstverpflichtung des Bündnisses.']
-];
-const matrixHtml = '<table class="rule-table"><caption>Eigene Regeln und ihre Bezugspunkte</caption><thead><tr><th scope="col">Regeln</th><th scope="col">Bezugsgrundlagen</th></tr></thead><tbody>' + matrix.map(([ids, sources]) => {
-  const links = ids.map((id) => '<a href="' + base + 'regeln/#' + id + '">' + ruleNumber(id) + '</a>');
-  return '<tr><th scope="row">' + links.join(' bis ') + '</th><td>' + escape(sources) + '</td></tr>';
-}).join('') + '</tbody></table>';
+const ndm = readJson('ndm.json');
+const matrix = readJson('quellenmatrix.json');
+const sourceNames = new Map([...research.map(([id, title]) => [id, title]), ...ndm.map(({ id, date }) => [id, 'NdM ' + date.slice(0, 4)])]);
+const matrixHtml = '<table class="rule-table"><caption>Eigene Regeln und ihre Bezugspunkte</caption><thead><tr><th scope="col">Regel</th><th scope="col">Bezugsgrundlagen</th></tr></thead><tbody>' + matrix.map(([id, sources, explanation]) => (
+  '<tr><th scope="row"><a href="' + base + 'regeln/#' + id + '">' + ruleNumber(id) + '</a></th><td>' + escape(explanation) + '<br>' +
+  sources.map((source) => '<a href="#' + escape(source) + '">' + escape(sourceNames.get(source)) + '</a>').join(' · ') + '</td></tr>'
+)).join('') + '</tbody></table>';
+const ndmDate = (date) => date.split('-').reverse().join('.');
+const ndmHtml = '<div class="reading"><p>Die Neuen deutschen Medienmacher*innen geben als journalistischer Verein Empfehlungen. Die vier Stellungnahmen beziehen sich auf die Berichterstattung in Deutschland. Hier zeigen wir, wie sich ihre Vorschläge im Live, im Podcast, auf Discord, in Kurzvideos und in Kommentaren anwenden lassen. Die Stellungnahmen setzen kein Recht und messen die Wirkung der Vorschläge nicht.</p>' +
+  ndm.map(({ id, date, title, url, items }) => (
+    '<details id="' + escape(id) + '" data-linked-detail><summary>' + escape(ndmDate(date) + ' · ' + title) + '</summary><div class="compass-answer"><ol class="plain-list source-recommendations">' +
+    items.map(([name, application, rules]) => '<li><strong>' + escape(name) + '.</strong> ' + escape(application) + ' ' + rules.map((id) => '<a href="' + base + 'regeln/#' + id + '">' + ruleNumber(id) + '</a>').join(' · ') + '</li>').join('') +
+    '</ol><p>' + link(url, 'Stellungnahme im Original') + '</p></div></details>'
+  )).join('') + '</div>';
 page('wissen/', 'Grundlagen und Quellen | Debattenräume', 'Originaldokumente aus Belgien, menschenrechtliche Grundlagen und Forschung zu Zugangsentscheidungen, Themenwahl und Gesprächsführung.',
   intro('Warum wir demokratische Debattenräume so schützen', 'Unser Regelwerk greift Erfahrungen aus dem französischsprachigen Belgien auf. Hier stehen die Rechtsgrundlagen, Empfehlungen, Studien und Entscheidungen des Bündnisses.', 'Grundlagen und Quellen') +
-  '<nav class="wrap foundations-nav" aria-label="Auf dieser Seite"><ul class="rule-links"><li><a href="#belgisches-modell">Belgisches Vorbild</a></li><li><a href="#artikel-14">Artikel 14</a></li><li><a href="#pressekodex">Deutscher Pressekodex</a></li><li><a href="#quellen">Forschung</a></li><li><a href="#quellenmatrix">Quellenmatrix</a></li></ul></nav>' +
-  section('belgisches-modell', 'Das belgische Vorbild', foundationCopy('Belgisches Vorbild') + researchCards(['belgische-charta', 'cdj-empfehlung', 'cdj-einordnung', 'clause', 'cdj-referenzen', 'cdj'])) +
-  section('artikel-14', 'Vier Kategorien in Artikel 14', foundationCopy('Artikel 14 der belgischen Medienregelung') + researchCards(['csa', 'csa-uebersicht']), 'tint') +
-  section('vergleich', 'Was die Forschung in Belgien beobachtet', foundationCopy('Forschung zum belgischen Modell') + researchCards(['wallonien', 'medien-benelux', 'kommunalwahlen', 'crisp'])) +
-  section('wahl-2024', 'Die Regionalwahl 2024', researchCards(['wahl-wallonien-2024', 'wahl-flandern-2024']), 'tint') +
-  section('menschenrechte', 'Menschenrechtliche Grundlagen', foundationCopy('Menschenrechtlicher Bezugsrahmen') + researchCards(['aemr', 'emrk', 'grundgesetz'])) +
-  section('pressekodex', 'Der deutsche Pressekodex', foundationCopy('Der deutsche Pressekodex') + researchCards(['presserat']), 'tint') +
+  '<nav class="wrap foundations-nav" aria-label="Auf dieser Seite"><ul class="rule-links"><li><a href="#belgisches-modell">Belgisches Vorbild</a></li><li><a href="#artikel-14">Artikel 14</a></li><li><a href="#vergleich">Wallonien und Flandern</a></li><li><a href="#ndm">Neue deutsche Medienmacher*innen</a></li><li><a href="#pressekodex">Deutscher Pressekodex</a></li><li><a href="#quellen">Forschung</a></li><li><a href="#quellenmatrix">Quellenmatrix</a></li></ul></nav>' +
+  section('belgisches-modell', 'Das belgische Vorbild', foundationCopy('Belgisches Vorbild') + researchCards(['belgische-charta', 'cdj-empfehlung', 'cdj-einordnung', 'cdj-referenzen', 'cdj-direktiven', 'cdj'])) +
+  section('cdj-zehn-fragen', 'Die zehn Fragen des CDJ', foundationCopy('Zehn Fragen des CDJ') + researchCards(['clause'])) +
+  section('artikel-14', 'Vier Kategorien in Artikel 14', foundationCopy('Artikel 14 der belgischen Medienregelung') + researchCards(['csa', 'csa-uebersicht', 'csa-faq']), 'tint') +
+  section('vergleich', 'Was die Forschung in Belgien beobachtet', foundationCopy('Forschung zum belgischen Modell') + researchCards(['wallonien', 'medien-benelux', 'kommunalwahlen', 'crisp', 'biard-2026'])) +
+  section('wahl-2024', 'Die Regionalwahl 2024', researchCards(['wahl-wallonien-2024', 'wahl-flandern-2024', 'chez-nous-biard']), 'tint') +
+  section('menschenrechte', 'Menschenrechtliche Grundlagen', foundationCopy('Menschenrechtlicher Bezugsrahmen') + researchCards(['aemr', 'emrk', 'grundgesetz', 'verfassung-belgien'])) +
+  section('ndm', 'Neue deutsche Medienmacher*innen', ndmHtml) +
+  section('pressekodex', 'Der deutsche Pressekodex', foundationCopy('Der deutsche Pressekodex') + researchCards(['presserat', 'presserat-online']), 'tint') +
   section('toleranz', 'Karl Popper über offene Gesellschaften', researchCards(['popper'])) +
-  '<div id="quellen">' + section('schutz-wer', 'WER? - Wer wird gehört?', researchCards(['gatekeeping', 'normalisierung', 'soziale-normen']), 'tint') +
-  section('schutz-was', 'WAS? - Welche Frage bleibt im Mittelpunkt?', researchCards(['agenda', 'issue-ownership', 'framing', 'priming'])) +
-  section('schutz-wie', 'WIE? - Welche Aussagen bleiben hängen?', researchCards(['fazio', 'wiederholung', 'false-balance', 'respekt', 'hassrede', 'ecker', 'factchecking', 'gegenbefund', 'korrekturen', 'matias']), 'tint') + '</div>' +
+  '<div id="quellen">' + section('schutz-wer', 'WER? - Wer wird gehört?', foundationCopy('Von der Medienpraxis zur Bühne') + researchCards(['gatekeeping', 'normalisierung', 'normalisierung-volltext', 'soziale-normen']), 'tint') +
+  section('schutz-was', 'WAS? - Welche Frage bleibt im Mittelpunkt?', foundationCopy('Von der redaktionellen Unabhängigkeit zum Thema') + researchCards(['agenda', 'issue-ownership', 'framing', 'priming'])) +
+  section('schutz-wie', 'WIE? - Welche Aussagen bleiben hängen?', foundationCopy('Von journalistischer Sorgfalt zur Moderation') + researchCards(['fazio', 'wiederholung', 'false-balance', 'respekt', 'hassrede', 'ecker', 'factchecking', 'gegenbefund', 'korrekturen', 'handbuch-institution', 'ecker-autor', 'matias', 'matias-original']), 'tint') + '</div>' +
   section('quellenmatrix', 'Was hat welche Grundlage?', '<p>Die Matrix zeigt, an welche Quellen unsere Regeln anknüpfen. Die Formulierungen und der Geltungsbereich stammen vom Bündnis.</p>' + matrixHtml) +
   section('uebertragung', 'Was das Bündnis selbst festlegt', foundationCopy('Unser Regelwerk') + link(base + 'regeln/', 'Zum Regelwerk'), 'tint') +
-  section('pilot', 'Was noch zu untersuchen ist', foundationCopy('Grenzen der Forschung'))
+  section('pilot', 'Was noch zu untersuchen ist', foundationCopy('Grenzen der Forschung')) +
+  section('anwendungen', 'Gemeinsame Quellen, zwei Anwendungen', foundationCopy('Gemeinsame Quellen, zwei Anwendungen'), 'tint')
 );
 
 const contact = 'mailto:impact@wirkungsoekonomie.org';
@@ -310,5 +367,9 @@ writeFileSync(sitemapPath, retained.slice(0, insertAt) + entries + retained.slic
 writeFileSync(join(assets.slice(1), 'charta-v1.0.txt'), charter);
 writeFileSync(join(assets.slice(1), 'charta-v2.0.txt'), charterV2);
 writeFileSync(join(assets.slice(1), 'live-regeln.txt'), praxis.host.concat(praxis.antworten).map(([label, text]) => label + ' ' + text).join('\n') + '\n\nHey, denk an die Igelz!\n' + site + base + '\n');
+writeFileSync(join(root, 'assets', checklistFile), 'Bündnis für demokratische Debattenräume\n' + checklistTitle + '\n\n' + hostChecklist.map(([phase, tasks]) =>
+  phase + '\n' + tasks.map((task) => '[ ] ' + task).join('\n')
+).join('\n\n') + '\n\n' + site + base + 'hosts/#checkliste\n');
+
 const overlays = campaign.split('## Einblendung\n')[1].split('## Veröffentlichungsbedingung')[0].trim();
 writeFileSync(join(assets.slice(1), 'einfuehrung.txt'), 'Sprechertext für etwa 60 Sekunden\n\n' + clip + '\n\nVideobeschreibung\n\n' + caption + '\n\nEinblendungen\n\n' + overlays + '\n');

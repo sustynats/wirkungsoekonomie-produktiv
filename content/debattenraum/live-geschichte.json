@@ -1,0 +1,38 @@
+{
+  "title": "Ein Live über das alte Busdepot",
+  "opening": "Stell dir vor, Mira geht live. Auf dem Gelände des alten Busdepots sind Wohnungen geplant. Sie will mit ihren Gästen klären, wie die Wohnungen für Menschen mit kleinem Einkommen bezahlbar werden können. Im Chat warten schon die ersten Fragen. Was hilft Mira, damit unterschiedliche Stimmen zu Wort kommen und am Ende etwas geklärt ist?",
+  "scenes": [
+    {
+      "area": "wer",
+      "moment": "Jemand will ans Mikrofon",
+      "cue": "Mikrofon",
+      "event": "Eine Zuschauerin möchte erklären, warum sie mehr Neubau für wirksamer hält als strenge Mietvorgaben. Mira lädt sie ein. Ein zweiter Zuschauer hat im letzten Live trotz mehrerer Hinweise für sein Geschäft geworben. Er kündigt an, das Mikrofon heute wieder dafür zu nutzen. Mira lässt ihn im Chat mitlesen und bei der Sache mitdiskutieren.",
+      "why": "Wer ans Mikrofon kommt, bekommt Redezeit und die Aufmerksamkeit des Publikums. Mira macht die Einladung davon abhängig, was jemand zum Gespräch beitragen will. Die andere Meinung der Zuschauerin ist willkommen.",
+      "speech": "Deinen Einwand zum Neubau hören wir gern. Für Werbung gebe ich das Mikrofon heute nicht frei.",
+      "rules": ["wer-1", "wer-7", "wie-8"],
+      "recall": "Frag, was der Gast zur Debatte beitragen will. Lade auch Menschen ein, die dir widersprechen."
+    },
+    {
+      "area": "was",
+      "moment": "Der Chat zieht das Gespräch in eine andere Richtung",
+      "cue": "Kompass",
+      "event": "Sobald das Gespräch über Mieten beginnt, wollen einige im Chat über den Busfahrplan der ganzen Stadt streiten. Eine andere Frage passt zum Vorhaben. Wer kann sich die Wohnungen leisten, wenn die Stadt keine günstigen Mieten vereinbart? Mira greift diese Frage auf.",
+      "why": "Wenn Mira jedes neue Thema verfolgt, bleibt für die Frage zum Busdepot kaum Zeit. Der Einwand zu den Mieten hilft, die ursprüngliche Frage genauer zu stellen.",
+      "speech": "Den Fahrplan nehmen wir uns ein anderes Mal vor. Gerade schauen wir, für wen die Wohnungen bezahlbar wären.",
+      "rules": ["was-1", "was-4", "was-7"],
+      "recall": "Hol das Gespräch zur Ausgangsfrage zurück. Nimm Gegenargumente auf, die sie klären helfen."
+    },
+    {
+      "area": "wie",
+      "moment": "Eine Behauptung taucht immer wieder im Chat auf",
+      "cue": "Regelbuch",
+      "event": "Jetzt geht es um geförderte Wohnungen. Im Chat wird mehrfach behauptet, die Förderung für das ganze Projekt sei schon beschlossen. Mira öffnet die Vorlage der Stadt. Sie sieht, dass dort nur für einen Teil der Wohnungen eine Förderung vorgeschlagen wird. Als ein anderer Gast die Zuschauerin persönlich angreift, unterbricht Mira ihn und gibt ihr das Wort zurück.",
+      "why": "Was oft wiederholt wird, kann vertrauter und glaubwürdiger wirken. Wenn Mira die Behauptung bei jeder Antwort vorliest, hören sie auch Menschen, die den Chat nicht gelesen haben. Mira sagt stattdessen klar, was in der Vorlage steht und was noch offen ist. Wer sachlich widerspricht, kann ausreden.",
+      "speech": "Die Vorlage schlägt geförderte Wohnungen für einen Teil des Projekts vor. Einen Beschluss sehe ich hier noch nicht. Bleiben wir beim Vorschlag. Was ist dein Einwand?",
+      "rules": ["wie-2", "wie-3", "wie-6", "wie-8"],
+      "recall": "Frag nach dem Beleg, sag, was feststeht, und unterbrich persönliche Angriffe."
+    }
+  ],
+  "ending": "Am Ende sind sich die Gäste über Mietvorgaben immer noch uneinig. Jetzt ist aber klar, worüber sie streiten und was die Stadt erst entscheiden muss. Mira verlinkt die Vorlage und hält die offene Frage für das nächste Live fest.",
+  "prompt": "Stell dir dein nächstes Live vor. Jemand will ans Mikrofon, der Chat wechselt das Thema oder eine Behauptung kommt immer wieder. Welcher Igel hilft dir jeweils, und was machst du?"
+}

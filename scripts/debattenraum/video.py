@@ -69,7 +69,7 @@ with tempfile.TemporaryDirectory(prefix="debattenraum-clip-") as directory:
             x = 360 + (j - (len(active) - 1) / 2) * (size + 16) - size / 2
             frame.paste(badge, (int(x), 674 - size // 2), badge)
         if len(active) == 1:
-            claim = active[0]["claim"]
+            claim = "Ich schütze die Bühne." if active[0]["id"] == "wer" else active[0]["claim"]
             draw.text((360, 896), claim, font=sans, anchor="mm", fill="#FAF7FC")
         draw.line((64, 1070, 656, 1070), fill="#B9A2D6", width=2)
         draw.text((64, 1128), "wirkungsoekonomie.de/debattenraum", font=sans, fill="#E4D6F3")

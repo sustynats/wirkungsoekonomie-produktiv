@@ -130,6 +130,140 @@
       "guidance": "Frag nach einem Vorschlag zum konkreten Problem. Sprecht darüber, woran ihr erkennt, ob er hilft.",
       "example": "Was würdest du vorschlagen? Woran würden wir merken, dass es hilft?",
       "bereich": "was"
+    },
+    {
+      "id": "botschaft",
+      "title": "Ein Gast nutzt das Live vor allem für seine politische Botschaft",
+      "action": "Zum vereinbarten Beitrag zurückführen",
+      "guidance": "Bitte den Gast, die vereinbarte Frage zu beantworten. Setzt er die wiederholte Themenverschiebung fort, unterbrich den Beitrag. Prüfe mögliche Ausschlussgründe anhand konkreter Belege.",
+      "example": "Du bist eingeladen, um über bezahlbare Mieten zu sprechen. Was schlägst du dazu konkret vor?",
+      "bereich": "wer",
+      "rules": [
+        "wer-1",
+        "wer-4",
+        "was-4",
+        "wie-7"
+      ]
+    },
+    {
+      "id": "gleiche-behauptung",
+      "title": "Mehrere Accounts schreiben dieselbe unbelegte Behauptung",
+      "action": "Inhalt prüfen und Wiederholungen begrenzen",
+      "guidance": "Frag einmal nach einem überprüfbaren Beleg. Moderiere weitere Wiederholungen nach den Chatregeln und kennzeichne den Stand. Ähnliche Kommentare zeigen eine Wiederholung. Für eine Absprache wären weitere Belege nötig.",
+      "example": "Die Aussage steht jetzt mehrfach im Chat. Hat jemand die Originalquelle? Bis dahin ist sie ungeprüft.",
+      "bereich": "wie",
+      "rules": [
+        "wie-2",
+        "wie-3",
+        "wie-7"
+      ]
+    },
+    {
+      "id": "eine-quelle",
+      "title": "Viele Links gehen auf dieselbe Quelle zurück",
+      "action": "Den Ursprung suchen",
+      "guidance": "Öffne die Links und prüfe, worauf sie sich stützen. Mehrere Artikel, die dieselbe Meldung zitieren, sind ein Belegweg. Suche nach unabhängigen Daten oder einer eigenen Untersuchung.",
+      "example": "Alle drei Artikel berufen sich auf dieselbe Meldung. Gibt es eine unabhängige Quelle?",
+      "bereich": "wie",
+      "rules": [
+        "wie-1",
+        "wie-2",
+        "wie-5"
+      ]
+    },
+    {
+      "id": "falsche-ausgangsfrage",
+      "title": "Ich habe eine unbelegte Problemdefinition übernommen",
+      "action": "Die Frage neu stellen",
+      "guidance": "Sag, welche Vorannahme in deiner Frage steckte. Formuliere sie offen und lass belegte Ursachen zur Sprache kommen.",
+      "example": "Meine Frage hat schon unterstellt, wer schuld ist. Ich möchte erst klären, was passiert und welche Ursachen wir belegen können.",
+      "bereich": "was",
+      "rules": [
+        "was-2",
+        "was-5",
+        "wie-4",
+        "wie-9"
+      ]
+    },
+    {
+      "id": "clip-kontext",
+      "title": "Ein Clip verbreitet eine Falschbehauptung ohne Einordnung weiter",
+      "action": "Befund und Kontext in den Clip setzen",
+      "guidance": "Schneide so, dass die gesicherte Information und ihre Quelle schon im Clip vorkommen. Ergänze bei einem veröffentlichten Clip eine sichtbare Korrektur. Prüfe auch Titel, Vorschaubild und Untertitel.",
+      "example": "In unserem Ausschnitt hat die Einordnung gefehlt. Hier seht ihr, was die Originaldaten zeigen.",
+      "bereich": "wie",
+      "rules": [
+        "wie-2",
+        "wie-3"
+      ]
+    },
+    {
+      "id": "betroffene-perspektive",
+      "title": "Jemand ist direkt betroffen und kommt kaum zu Wort",
+      "action": "Zeit zum Sprechen anbieten",
+      "guidance": "Frag die Person, ob und wie sie ihre Erfahrung einbringen möchte. Gib ihr Zeit und erwarte von ihr nur, für sich zu sprechen. Prüfe allgemeine Behauptungen zusätzlich anhand geeigneter Daten.",
+      "example": "Wir reden gerade über deinen Alltag. Falls du möchtest, erzähl uns, was sich für dich ändern würde.",
+      "bereich": "wer",
+      "rules": [
+        "wer-1",
+        "was-7",
+        "wie-1",
+        "wie-8"
+      ]
+    },
+    {
+      "id": "falsche-einstufung",
+      "title": "Sachliche politische Kritik wird als extremistisch eingeordnet",
+      "action": "Die Zuschreibung zurücknehmen, wenn die Belege fehlen",
+      "guidance": "Frag nach der konkreten Aussage oder Handlung. Prüfe Kontext und Gegenbelege. Berichtige die Einstufung und lass die Kritik zu, wenn die Gründe dafür fehlen.",
+      "example": "Die Kritik an dieser Entscheidung ist sachlich begründet. Für unsere Einstufung fehlen Belege. Ich nehme sie zurück.",
+      "bereich": "wer",
+      "rules": [
+        "wer-4",
+        "wer-7",
+        "wer-8",
+        "wie-8"
+      ]
+    },
+    {
+      "id": "falscher-ausschluss",
+      "title": "Die Moderation hat jemanden zu Unrecht ausgeschlossen",
+      "action": "Entscheidung korrigieren",
+      "guidance": "Prüfe den Ablauf und höre die Person an. Hebe den Ausschluss auf, wenn er unbegründet war. Informiere die Person und korrigiere eine öffentliche Aussage an derselben Stelle, ohne private Details zu nennen.",
+      "example": "Wir haben den Ausschluss geprüft und aufgehoben. Unsere Entscheidung war falsch.",
+      "bereich": "wer",
+      "rules": [
+        "wer-8",
+        "wie-7",
+        "wie-9"
+      ]
+    },
+    {
+      "id": "eigene-community",
+      "title": "Menschen aus der eigenen Community posten abwertende Aussagen",
+      "action": "Dieselben Regeln für alle anwenden",
+      "guidance": "Unterbrich den Beitrag oder entferne den Kommentar je nach Schwere. Benenne den Regelverstoß. Freundschaft, Zustimmung und bisherige Unterstützung spielen dabei keine Rolle.",
+      "example": "Hier wird eine Gruppe abgewertet. Ich unterbreche das. Die Regel gilt für alle im Chat.",
+      "bereich": "wie",
+      "rules": [
+        "wie-6",
+        "wie-7",
+        "wie-9"
+      ]
+    },
+    {
+      "id": "reichweite",
+      "title": "Ein aufgeregter Schlagabtausch bringt Klicks und verdrängt das Thema",
+      "action": "Nach Erkenntnis statt nach Klicks entscheiden",
+      "guidance": "Prüf, ob der Beitrag die Frage klärt oder einen relevanten Einwand liefert. Führ zum Thema zurück. Wenn du einen Ausschnitt veröffentlichst, wähle eine Stelle, die auch allein verständlich ist.",
+      "example": "Wir kommen zur Ausgangsfrage zurück. Welcher Vorschlag hilft, und woran können wir das prüfen?",
+      "bereich": "was",
+      "rules": [
+        "was-3",
+        "was-4",
+        "was-6",
+        "wie-10"
+      ]
     }
   ]
 }

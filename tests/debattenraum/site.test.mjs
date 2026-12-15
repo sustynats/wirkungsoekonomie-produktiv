@@ -78,11 +78,13 @@ test('All compass situations and the charter render directly into HTML', () => {
   const html = readPage('hosts/');
   const homepage = readPage();
   const groups = JSON.parse(read('content/debattenraum/praxis.json')).schutzbereiche;
-  assert.equal(scenarios.length, 16);
+  assert.equal(scenarios.length, 26);
+  assert.equal(new Set(scenarios.map(({ id }) => id)).size, 26);
+  assert.equal(scenarios.filter(({ rules }) => rules?.length).length, 10);
   for (const { id, label, topic, claim } of groups) {
     assert.ok(homepage.includes('href="#' + id + '"'));
     assert.ok(homepage.includes(label + ' - ' + topic));
-    assert.ok(homepage.includes(claim));
+    assert.ok(homepage.includes(id === 'wer' ? 'Ich schütze die Bühne.' : claim));
     assert.ok(readPage('wissen/').includes('id="schutz-' + id + '"'));
   }
   for (const row of scenarios) {
@@ -90,6 +92,10 @@ test('All compass situations and the charter render directly into HTML', () => {
     assert.ok(homepage.includes('href="/debattenraum/hosts/#kompass-' + row.id + '"'), row.id);
     assert.ok(section?.includes(row.example), row.id);
     assert.ok(section.includes(row.action[0].toUpperCase() + row.action.slice(1)), row.id);
+    for (const id of row.rules ?? []) {
+      assert.ok(section.includes('/debattenraum/regeln/#' + id), row.id);
+      assert.ok(readPage('regeln/').includes('id="' + id + '"'));
+    }
   }
   const charter = read('content/debattenraum/charta.txt');
   assert.equal(charter, read('debattenraum/assets/charta-v1.0.txt'));
@@ -122,7 +128,54 @@ test('Rulebook has 25 stable, collapsed rules, printable examples and matching M
   for (const criterion of ['Diskriminierung, Hass und Gewalt', 'Leugnung und Rechtfertigung von Völkermord', 'Ungleichwertigkeit von Menschen und ungleiche Grundrechte', 'Angriff auf demokratische Rechte und Freiheiten']) assert.ok(html.includes(criterion));
   assert.match(readPage('wissen/'), /gallilex\.cfwb\.be.*#page=6/);
   assert.match(readPage('wissen/'), /Deutscher Pressekodex/);
-  assert.doesNotMatch(readPage(), /gallilex|Pressekodex|Wallonien/);
+  const homepage = readPage();
+  const knowledge = readPage('wissen/');
+  assert.doesNotMatch(homepage, /gallilex|Pressekodex/);
+  assert.match(homepage, /Was wir von Wallonien lernen können/);
+  const matrix = knowledge.split('<table class="rule-table">')[1].split('</table>')[0];
+  assert.deepEqual([...matrix.matchAll(/regeln\/#((?:wer|was|wie)-\d+)/g)].map(([, id]) => id), expected);
+  for (const [, id] of matrix.matchAll(/href="#([^"]+)"/g)) assert.ok(knowledge.includes('id="' + id + '"'), id);
+  assert.equal(knowledge.match(/<details id="ndm-\d{4}" data-linked-detail>/g)?.length, 4);
+  const checklist = JSON.parse(read('content/debattenraum/host-checkliste.json'));
+  assert.deepEqual(checklist.map(([, items]) => items.length), [6, 7, 6]);
+  const download = read('debattenraum/assets/host-checkliste.txt');
+  for (const item of checklist.flatMap(([, items]) => items)) {
+    assert.ok(readPage('hosts/').includes(item), item);
+    assert.ok(download.includes('[ ] ' + item), item);
+  }
+  assert.match(readPage('material/'), /host-checkliste\.txt/);
+});
+
+test('The home story connects all three original hedgehogs to their scenes and retained references', () => {
+  const homepage = readPage();
+  const readingOrder = ['warum', 'vertiefen', 'nachpruefen'];
+  let previous = -1;
+  for (const id of readingOrder) {
+    assert.ok(homepage.includes('href="#' + id + '"'));
+    const position = homepage.indexOf('<section id="' + id + '"');
+    assert.ok(position > previous);
+    previous = position;
+  }
+  assert.ok(homepage.indexOf('<section id="belgien"') < homepage.indexOf('<section id="warum"'));
+  assert.match(homepage, /<img src="\/debattenraum\/assets\/belgien-wallonien\.webp"[^>]+alt="[^"]*Wallonien/);
+  assert.ok(homepage.includes('href="#wallonien-hintergrund"'));
+  assert.match(readPage('wissen/'), /Artikel 19 und 25/);
+  const scenes = [...homepage.matchAll(/<li class="wall wall-\d story-scene" id="(wer|was|wie)">([\s\S]*?)<\/li>\s*(?=<li class="wall|<\/ol>)/g)];
+  assert.deepEqual(scenes.map(([, id]) => id), ['wer', 'was', 'wie']);
+  const rulesPage = readPage('regeln/');
+  const cues = {wer:'Mikrofon', was:'Kompass', wie:'Regelbuch'};
+  for (const [, id, scene] of scenes) {
+    assert.ok(scene.includes('/assets/igel-' + id + '_rund.svg'));
+    assert.ok(scene.includes('alt="Igel mit ' + cues[id] + '"'));
+    assert.match(scene, /<blockquote>„.+“<\/blockquote>/);
+    const references = [...scene.matchAll(/href="\/debattenraum\/regeln\/#([^"]+)"/g)];
+    assert.ok(references.some(([, rule]) => rule.startsWith(id + '-')));
+    for (const [, rule] of references) assert.ok(rulesPage.includes('id="' + rule + '"'));
+  }
+  for (const id of ['regeln', 'respekt', 'dialog', 'situationen', 'belgien', 'loesungen', 'praxis', 'beitritt', 'faq']) {
+    assert.equal(homepage.split('id="' + id + '"').length, 2, id);
+  }
+  assert.match(homepage, /<summary>Die drei Antworten ansehen<\/summary>/);
 });
 
 test('Social artwork matches platform dimensions, including transparent overlay', () => {
