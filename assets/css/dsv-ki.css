@@ -217,10 +217,10 @@ body:has(.dsv-page) > main {
 .dsv-scopes li { color: #2f4b39; background: #edf2e8; padding: .12rem .53rem; border-radius: .3rem; font-size: .81rem; }
 .dsv-page .dsv-system-status { margin-top: .55rem; color: var(--dsv-text-muted); font-size: .9rem; }
 .dsv-system-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.4rem; }
-.dsv-system-columns ol { padding-left: 1.3rem; }
-.dsv-system-columns li + li { margin-top: .4rem; }
-.dsv-docs { display: flex; flex-wrap: wrap; gap: 0 1rem; list-style: none; padding: 0; }
-.dsv-docs li + li { margin: 0; }
+.dsv-install ol { padding-inline-start: 1.35rem; }
+.dsv-install li + li { margin-top: .45rem; }
+.dsv-install h4 { margin: 1.2rem 0 .45rem; font-size: 1.05rem; }
+.dsv-docs { list-style: none; padding: 0; font-size: .9rem; }
 .dsv-rueckbau, .dsv-prompt-detail, .dsv-reading { margin-top: .9rem; }
 .dsv-page summary {
   display: list-item;

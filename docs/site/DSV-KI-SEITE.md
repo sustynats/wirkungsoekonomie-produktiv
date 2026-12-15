@@ -29,6 +29,8 @@ Bei späterem Rückbau die öffentlichen Feature-Änderungen gezielt rückgängi
 
 ## Änderungsprotokoll
 
+- Website · 15.12.2026. Aufklappbare Schritt-für-Schritt-Anleitungen je System mit Menüpfaden, passenden Kopiervorlagen und Prüfung des gespeicherten Zustands. Eigene Wege für Mobilgeräte, Cowork, Claude Code, Gemini-Gems und Grok-Projektanweisungen. Das Kontomenü auf grok.com wurde im angemeldeten Browser eingesehen. Die Downloads behalten Version 0.3.0.
+
 - 0.3.0 · 15.12.2026 · Freigegeben. Neues Einstiegsbild und fiktiver Fall, Wirkungsordnungen und mögliche Rückkopplungen, Vorrang demokratischer Schutzverantwortung in Seite und Anweisungen. Ergebnisbezogene Testkriterien, eigenes Social-Vorschaubild und archivierte freigegebene Downloads aus 0.2.0.
 
 - 0.2.0 · 14.12.2026. Wallonien als zentrale Grundlage, sechs Einrichtungswege aus gemeinsamer Masterdatei, Quellenmatrix, Prüfsummen, Rückfalloptionen, Versionsarchiv und zwanzig Tests.
