@@ -87,7 +87,8 @@ export function renderSiteFooter(base='',navigation=loadNavigation()){
     return `<div class="footer-nav-group"><h3>${esc(group.title)}</h3><div class="footer-nav-links">${items.map(link).join('\n')}</div></div>`;
   }).filter(Boolean).join('\n');
   return fs.readFileSync(path.join(ROOT,'templates/footer-shell.html'),'utf8')
-    .replaceAll('{{BASE}}',base).replace('{{FOOTER_NAV}}',groups).replace('{{FOOTER_LEGAL_NAV}}',legal).trimEnd();
+    .replaceAll('{{BASE}}',base).replace('{{FOOTER_NAV}}',groups).replace('{{FOOTER_LEGAL_NAV}}',legal)
+    .replace(/\n[\t ]+(?=<)/g,'\n').trimEnd();
 }
 
 export function renderFooterNewsletter(base=''){
