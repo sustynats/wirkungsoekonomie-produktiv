@@ -21,17 +21,21 @@ function enhance(page) {
       if (link.hash === `#${selected?.id}`) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     }
-    if (!selected) return;
-    if (target.matches('[data-system-panel]')) selected.focus({preventScroll: true});
-    else if (target.matches('details')) {
-      target.open = true;
-      target.querySelector('summary').focus({preventScroll: true});
+    let revealed = false;
+    for (let detail = target?.closest('details'); detail; detail = detail.parentElement?.closest('details')) {
+      if (!detail.open) {
+        detail.open = true;
+        revealed = true;
+      }
     }
-    target.scrollIntoView();
+    if (target?.matches('[data-system-panel]')) selected.focus({preventScroll: true});
+    else if (target?.matches('details')) target.querySelector('summary').focus({preventScroll: true});
+    else if (revealed) target.querySelector('a')?.focus({preventScroll: true});
+    if (target && (selected || revealed || target.matches('details'))) target.scrollIntoView();
   }
 
   window.addEventListener('hashchange', showSelection);
-  for (const link of page.querySelectorAll('[data-system-link], [data-open-rueckbau]')) {
+  for (const link of page.querySelectorAll('a[href^="#"]')) {
     link.addEventListener('click', () => {
       if (link.hash === location.hash) showSelection();
     });

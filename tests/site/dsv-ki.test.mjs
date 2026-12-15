@@ -12,6 +12,8 @@ import {normalizePublicationTypography} from '../../scripts/lib/public-typograph
 const read = file => fs.readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
 const packageData = JSON.parse(read('content/ki-brandmauer/systeme.json'));
 const master = JSON.parse(read('content/ki-brandmauer/master.json'));
+const story = JSON.parse(read('content/ki-brandmauer/lesestrecke.json'));
+const foundations = JSON.parse(read('content/ki-brandmauer/grundlagen.json'));
 const {version} = master;
 const publicRoot = process.env.DSV_KI_ARTIFACT === '1' ? '_site/' : '';
 const readPublic = file => read(`${publicRoot}ki-brandmauer/${file}`);
@@ -45,7 +47,7 @@ test('DSV-KI renders all six systems and Rückbau without requiring JavaScript',
     }
   }
   assert.match(html, /rel="canonical" href="https:\/\/wirkungsoekonomie\.de\/ki-brandmauer\//);
-  assert.equal(/name="robots"[^>]+noindex/.test(html), !master.approved);
+  assert.equal(/name="robots"[^>]+noindex/.test(html), story.reviewPending || !master.approved);
   assert.match(html, /search_section" content="Praxis &amp; Tools"/);
   assert.doesNotMatch(html, /ki-brandmauer\/<\/loc>/);
   assert.doesNotMatch(html, /<script[^>]+src="(?:https?:|[^"]*main\.js)|data-woek-newsletter/);
@@ -120,23 +122,41 @@ test('the public master generates versioned downloads with verifiable SHA-256 an
   }
 });
 
-test('the page leads with democratic responsibility and preserves its sources and test priorities', () => {
-  const ordered = ['warum','wirkung','wallonien','grundlagen','propaganda','regeln','einrichten','testen','deaktivieren','quellen','versionen'];
+test('the three-point reading route keeps the evidence and test catalog in reach', () => {
+  const ordered = ['verstehen','warum','wirkung','vorbild','pruefzettel','vertiefen','wohnungsfall-details','wallonien','grundlagen','propaganda','regeln','einrichten','deaktivieren','nachpruefen','matrix','quellen','grenzen','versionen','testen'];
   const positions = ordered.map(id => html.indexOf(`id="${id}"`));
   assert.ok(positions.every((value, i) => value > (positions[i - 1] ?? -1)));
-  const opening = html.slice(0,html.indexOf('id="wallonien"'));
+  const opening = html.slice(html.indexOf('<header class="dsv-hero"'),html.indexOf('id="vertiefen"'));
   assert.match(opening, /<h1[^>]*>KI braucht demokratische Schutzverantwortung<\/h1>/);
   assert.match(opening, /Was ohne Schutzregeln auf dem Spiel steht/);
-  assert.match(opening, /Fiktiver Fall · zwei Beispielantworten/);
+  assert.match(opening, /Fiktiver Wohnungsfall/);
   assert.match(opening, /Mara nutzt einen Rollstuhl/);
-  assert.match(opening, /Die erste Antwort baut aus zwei richtigen Angaben einen falschen Ausgleich/);
-  assert.match(opening, /Der Stadtrat vertagt die Reform/);
-  assert.match(opening, /Fortsetzung der fiktiven Geschichte/);
   assert.match(opening, /4\.829 Erwachsenen in den USA/);
-  assert.doesNotMatch(opening, /Pressemitteilung|möglicher Wirkpfad/);
-  assert.match(html, /id="woe18"/);
-  assert.match(html, /id="woe69"/);
-  assert.match(html, /id="s12"/);
+  assert.match(opening, /Belgien in Europa/);
+  assert.match(opening, /Wallonien in Belgien/);
+  assert.match(opening, /Artikel 5 des Grundgesetzes/);
+  assert.match(opening, /Ein eigener Effekt auf Entscheidungen oder den öffentlichen Diskurs ist bisher nicht nachgewiesen/);
+  assert.doesNotMatch(opening, /Pressemitteilung|Weitere 14 Prüffälle/);
+  assert.equal(story.chapters.length, 3);
+  assert.equal(story.recap.length, 3);
+  for (const {icon, anchor, title} of story.chapters) {
+    assert.equal(opening.split(`data-anchor="${icon}"`).length - 1, 3, anchor);
+    assert.ok(opening.includes(title), anchor);
+  }
+  for (const group of [foundations.germany, foundations.research, foundations.threats, foundations.wallonien.law]) {
+    for (const card of group) assert.ok(decode(html).includes(normalizePublicationTypography(card.title)), card.title);
+  }
+  for (const id of ['s12', 'woe18', 'woe69', 'be14', 'de4', 'eu1', 'map1', 's13']) {
+    assert.ok(html.includes(`id="${id}"`), id);
+    assert.ok(html.includes(`href="#${id}"`), id);
+  }
+  for (const image of ['karte-europa.png', 'karte-belgien.png']) {
+    assert.ok(opening.includes(`src="./${image}"`), image);
+    assert.ok(fs.existsSync(new URL(`../../${publicRoot}ki-brandmauer/${image}`, import.meta.url)), image);
+  }
+  const preview = story.reviewPending || !master.approved;
+  assert.equal(opening.includes('Redaktionelle Vorschau zur Freigabe'), preview);
+  assert.equal(/<meta name="robots" content="[^"]*noindex/.test(html), preview);
   assert.match(html, /og:image" content="https:\/\/wirkungsoekonomie\.de\/ki-brandmauer\/share-dsv-ki\.png"/);
   const share = fs.readFileSync(new URL(`../../${publicRoot}ki-brandmauer/share-dsv-ki.png`, import.meta.url));
   assert.deepEqual([share.readUInt32BE(16),share.readUInt32BE(20)], [1200,630]);

@@ -21,13 +21,15 @@ Plattformpfade wurden anhand der offiziellen Hilfen und bei Claude und ChatGPT a
 
 ## Freigabe und Rückbau
 
-0.3.0 wurde am 15. Dezember 2026 redaktionell zur Veröffentlichung freigegeben. Die sichtbare Kennzeichnung und die Indexierbarkeit folgen dem Feld `approved` in der Masterdatei. 0.2.0 ist als veröffentlichte Vorgängerfassung mit unveränderten Download-Dateien archiviert. 0.1.0 bleibt als nicht freigegebene Arbeitsfassung gekennzeichnet. Der Rollout erfolgt über den bestehenden GitHub-Pages- und Datenschutzworkflow. Nutzer entscheiden selbst über eine Übernahme neuer Fassungen.
+0.3.0 wurde am 15. Dezember 2026 redaktionell zur Veröffentlichung freigegeben. Die sichtbare Kennzeichnung und die Indexierbarkeit berücksichtigen die Freigabe der Masterdatei (`approved`) und den Prüfstand der Webseite (`reviewPending`). 0.2.0 ist als veröffentlichte Vorgängerfassung mit unveränderten Download-Dateien archiviert. 0.1.0 bleibt als nicht freigegebene Arbeitsfassung gekennzeichnet. Der Rollout erfolgt über den bestehenden GitHub-Pages- und Datenschutzworkflow. Nutzer entscheiden selbst über eine Übernahme neuer Fassungen.
 
 Die Social-Metadaten verweisen auf `ki-brandmauer/share-dsv-ki.png` mit Titel, Schutzmaßstab und zentralen Risiken. Die frühere 1.200 × 630 Pixel große Vorschau behält ihre URL. Der neue Alttext beschreibt die Aussage der Grafik.
 
 Bei späterem Rückbau die öffentlichen Feature-Änderungen gezielt rückgängig machen, das Artefakt einschließlich Suche und Navigation neu erzeugen und die Zieladresse nach Veröffentlichung prüfen. Bereits übernommene Anweisungen werden durch einen Website-Rückbau nicht verändert. Nutzer können sie mit den Hinweisen im Assistenten pausieren, entfernen oder aus ihrer Sicherung wiederherstellen.
 
 ## Änderungsprotokoll
+
+- Website · 15.12.2026 · Freigegeben. Unter Verstehen führt eine etwa fünfminütige Lesestrecke vom fiktiven Wohnungsfall über das belgische Vorbild zur Arbeitsanweisung. Zwei Karten aus gemeinfreien [Natural-Earth-Daten](https://www.naturalearthdata.com/about/terms-of-use/) verorten Belgien in Europa und zeigen Flandern, Wallonien und Brüssel. Die Rechtsquellen zur Meinungs- und Pressefreiheit stehen mit Fundstellen unter Nachprüfen. Vertiefen enthält die vollständigen Erläuterungen und Anleitungen. Nachprüfen öffnet außerdem die Quellenmatrix, die Versionshistorie und die Prüffälle. Downloads und Masterkonfiguration bleiben auf Version 0.3.0.
 
 - Website · 15.12.2026. DSV-KI in der Hauptüberschrift und Risiken ohne Schutzregeln im Einstieg. Der fiktive Wohnungsfall führt vom einzelnen Menschen über eine KI-Zusammenfassung und eine vertagte Reform bis zur veränderten Verwaltungspraxis. Die Studie Bai et al. (2025) belegt kurzfristige Änderungen politischer Zustimmung unter ihren Versuchsbedingungen. Publikationsstand und Prüfsummen der Konfiguration bleiben versioniert.
 
