@@ -9,6 +9,36 @@ import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
 import { DSV_PUBLIC_PAGE, isPublicDsvPackageFile, isPublicDsvPrompt, isPublicDsvPromptLink } from '../../scripts/quality/public-dsv-downloads.mjs';
 
+test('Journal product names are reviewed only in their exact public explanatory paragraph', () => {
+ const route = 'blog/ki-brandmauer-demokratische-schutzverantwortung.html';
+ const html = fs.readFileSync(new URL('../../' + route, import.meta.url), 'utf8');
+ const passage = html.match(/<p>Unter <a[^>]+>wirkungsoekonomie\.de\/ki-brandmauer\/<\/a>[^<]+<\/p>/)?.[0];
+ assert.ok(passage?.includes('ChatGPT, Claude'));
+ const cli = fileURLToPath(new URL('../../scripts/quality/check-public-artifact-privacy.mjs', import.meta.url));
+ const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'journal-product-privacy-'));
+ function check(content, target = route) {
+  const artifact = path.join(temporary, '_site');
+  fs.rmSync(artifact, {recursive: true, force: true});
+  const file = path.join(artifact, target);
+  fs.mkdirSync(path.dirname(file), {recursive: true});
+  fs.writeFileSync(file, content);
+  return spawnSync(process.execPath, [cli], {cwd: temporary, encoding: 'utf8'});
+ }
+ try {
+  const approved = check(html);
+  assert.equal(approved.status, 0, approved.stderr);
+  assert.equal(check(html, 'blog/other.html').status, 1);
+  assert.equal(check(html + passage).status, 1, 'a duplicate reference is not reviewed');
+  assert.equal(check(html + '<p>Erstellt mit ChatGPT.</p>').status, 1);
+  assert.equal(check(html.replace('Angebot für ChatGPT', 'Entwurf von ChatGPT')).status, 1);
+  for (const extra of [ ['', 'home', 'example', 'private.txt'].join('/'), 'ghp_' + 'a'.repeat(30) ]) {
+   const result = check(html + `<p>${extra}</p>`);
+   assert.equal(result.status, 1);
+   assert.doesNotMatch(result.stderr, /unreviewed production name/);
+  }
+ } finally { fs.rmSync(temporary, {recursive: true, force: true}); }
+});
+
 // Exercise the real artifact reference collection and pruning together using
 // only public-output fixtures; repository source files remain outside the map.
 function projectPrunedArtifact(files) {
