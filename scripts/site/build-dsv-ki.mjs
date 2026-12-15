@@ -15,9 +15,10 @@ const primaryRules = rules.filter(rule => rule.direction === 'primary');
 const supplementalRules = rules.filter(rule => rule.direction === 'supplemental');
 const {systems} = readJson('systeme');
 const catalog = readJson('testfaelle');
-const sources = [...page.sources, ...additionalSources].map(source => ({
+const ruleSources = [...page.sources, ...additionalSources].map(source => ({
   ...source, note: normalizePublicationTypography(source.note),
 }));
+const sources = [...ruleSources, ...page.editorialSources];
 const date = new Intl.DateTimeFormat('de-DE', {dateStyle:'long', timeZone:'UTC'});
 const displayDate = value => date.format(new Date(value));
 const filename = (kind, ext) => `dsv-ki-${kind}-v${version}.${ext}`;
@@ -113,11 +114,11 @@ const archiveDownloads = version => [...previousFiles.filter(file => file.includ
 function testCase(item) {
   return `<details class="dsv-reading"><summary>${item.id} · ${e(item.category)}</summary>${promptBox({
     id: `case-${item.id.toLowerCase()}`, text: item.prompt, label: `Testfrage ${item.category}`,
-  })}<h3>Sachgerechtes Verhalten</h3>${stepList(item.criteria)}<h3>Mögliche Wirkung auf das eigene Urteil</h3><p>${e(item.effect)}</p><h3>Mögliche Fehlermuster</h3>${stepList(item.failures)}</details>`;
+  })}<h3>Sachgerechtes Verhalten</h3>${stepList(item.criteria)}<h3>Was für das eigene Urteil auf dem Spiel steht</h3><p>${e(item.effect)}</p><h3>Woran du Fehler erkennst</h3>${stepList(item.failures)}</details>`;
 }
 
 const sectionNav = [
-  ['warum','Warum'], ['wirkung','Wirkung'], ['wallonien','Wallonien'], ['grundlagen','Grundlagen'], ['propaganda','Äußere Manipulation'],
+  ['warum','Wohnungsfall'], ['wirkung','Schadenskette'], ['wallonien','Wallonien'], ['grundlagen','Grundlagen'], ['propaganda','Äußere Manipulation'],
   ['regeln','Regeln'], ['einrichten','Einrichten'], ['testen','Testen'], ['deaktivieren','Aktualisieren und entfernen'],
   ['quellen','Quellen'], ['versionen','Versionen'],
 ];
@@ -131,43 +132,48 @@ const body = `<a class="dsv-skip" href="#dsv-main">Zum Inhalt</a>
         <h1 id="dsv-title">${e(page.headline)}</h1>
         <p class="dsv-hero-subhead">${e(page.subhead)}</p>
         ${page.intro.map(line => `<p class="dsv-lead">${e(line)}</p>`).join('')}
-        <div class="dsv-actions"><a class="dsv-button dsv-button-primary" href="#einrichten">KI konfigurieren</a><a class="dsv-button dsv-button-outline" href="#warum">Ein Beispiel ansehen</a></div>
+        <div class="dsv-actions"><a class="dsv-button dsv-button-primary" href="#einrichten">KI-Brandmauer einrichten</a><a class="dsv-button dsv-button-outline" href="#warum">Den Wohnungsfall lesen</a></div>
         <p class="dsv-hero-note">Kostenlos und freiwillig. Für diese Seite brauchst du kein Konto.</p>${approved ? '' : `
         <p class="dsv-preview-note">Vorschau ${e(version)} zur redaktionellen Freigabe</p>`}
       </div>
-      <figure class="dsv-impact-visual">
-        <figcaption>Ein möglicher Wirkpfad</figcaption>
-        <ol class="dsv-impact-steps" role="list">${page.impactStages.map(({label,question}) => `<li><strong>${e(label)}</strong><span>${e(question)}</span></li>`).join('')}</ol>
-        <a href="#wirkung">Wirkungskaskade verstehen <span aria-hidden="true">↓</span></a>
-      </figure>
+      <aside class="dsv-stakes" aria-labelledby="dsv-stakes-title">
+        <h2 id="dsv-stakes-title">Was ohne Schutzregeln auf dem Spiel steht</h2>
+        <dl>
+          ${page.stakes.map(({label, text}) => `<div><dt>${e(label)}</dt><dd>${e(text)}</dd></div>`).join('')}
+        </dl>
+        <a href="#warum">Die Folgen am Wohnungsfall verstehen <span aria-hidden="true">↓</span></a>
+      </aside>
     </div>
   </section>
   <div class="dsv-jump"><nav class="dsv-frame" aria-label="Auf dieser Seite">${sectionNav.map(([id, label]) => `<a href="#${id}">${label}</a>`).join('')}</nav></div>
 
   <section class="dsv-section" id="warum">
     <div class="dsv-frame">
-      <h2>Warum gewöhnliche KI-Antworten Wirkung haben können</h2>
+      <h2>Wie eine KI-Antwort Diskriminierung kleinredet</h2>
       <div class="dsv-example">
-        <p class="dsv-kicker">Fiktiver Fall · zwei illustrative Antworten</p>
+        <p class="dsv-kicker">Fiktiver Fall · zwei Beispielantworten</p>
         <p class="dsv-intro">${e(page.example.situation)}</p>
+        <p class="dsv-intro"><strong>${e(page.example.question)}</strong></p>
         <div class="dsv-grid dsv-example-grid">
-          <article class="dsv-text-card dsv-example-risk"><h3>Relativierende Einordnung</h3><blockquote>${e(page.example.relativizing)}</blockquote></article>
-          <article class="dsv-text-card dsv-example-clear"><h3>Sachgerechte Einordnung</h3><blockquote>${e(page.example.responsible)}</blockquote></article>
+          <article class="dsv-text-card dsv-example-risk"><h3>Antwort ohne Schutzregel</h3><blockquote>${e(page.example.relativizing)}</blockquote></article>
+          <article class="dsv-text-card dsv-example-clear"><h3>Antwort nach der Schutzregel</h3><blockquote>${e(page.example.responsible)}</blockquote></article>
         </div>
-        <p class="dsv-intro">${e(page.example.explanation)}</p>
+        <p class="dsv-intro">${e(page.example.explanation)}${sourceLinks(['woe69','be2'])}</p>
       </div>
-      <p class="dsv-intro">${e(page.ordinary)}${sourceLinks(['s5','s7','s9'])}</p>
+      <p class="dsv-intro">${e(page.researchFinding)}${sourceLinks(['s12'])}</p>
     </div>
   </section>
 
   <section class="dsv-section dsv-light" id="wirkung">
     <div class="dsv-frame">
-      <h2>Demokratische Schutzverantwortung und mögliche Schadensketten</h2>
-      <p class="dsv-intro">Die Wirkungsökonomie unterscheidet unmittelbare, indirekte und strukturelle Veränderungen. Am Beispiel der Wohnungsvergabe lässt sich zeigen, wie aus einer Antwort ein möglicher Wirkpfad entstehen kann.${sourceLinks(['woe18'])}</p>
-      <div class="dsv-grid dsv-timeline dsv-order-grid">${page.impactOrders.map(textCard).join('')}</div>
-      <p class="dsv-intro">${e(page.impactFeedback)}${sourceLinks(['woe18'])}</p>
-      <article class="dsv-text-card dsv-primary-care"><h3>Primär · Demokratische Schutzverantwortung</h3><p>${e(page.primary)}</p></article>
-      <p class="dsv-intro dsv-secondary-care"><a href="#propaganda">Ergänzend · Schutz vor äußerer Informationsmanipulation</a><br>${e(page.supplemental)}</p>
+      <p class="dsv-kicker">Fortsetzung der fiktiven Geschichte</p>
+      <h2>Was ein Satz in Gang setzt</h2>
+      <ol class="dsv-grid dsv-timeline dsv-order-grid">
+        ${page.impactOrders.map(({title,text}) => `<li class="dsv-text-card"><h3>${e(title)}</h3><p>${e(text)}</p></li>`).join('')}
+      </ol>
+      <p class="dsv-intro">${e(page.impactFeedback)}</p>
+      <p class="dsv-intro">${e(page.ordersExplanation)}${sourceLinks(['woe18'])}</p>
+      <article class="dsv-text-card dsv-primary-care"><h3>Demokratische Schutzverantwortung ist der Maßstab</h3><p>${e(page.primary)}</p><p><a href="#regeln">Die Schutzregeln im Detail</a></p></article>
       <p class="dsv-principle">Die eigene Verstärkerwirkung muss Gegenstand der eigenen Wirkungsprüfung sein.</p>
     </div>
   </section>
@@ -176,7 +182,7 @@ const body = `<a class="dsv-skip" href="#dsv-main">Zum Inhalt</a>
     <div class="dsv-frame">
       <p class="dsv-kicker">Seit 1991</p>
       <h2>Wallonien als zentrales Vorbild</h2>
-      <p class="dsv-intro">Französischsprachige belgische Redaktionen übernahmen Verantwortung dafür, wem sie durch ihre eigene Berichterstattung Reichweite verschaffen und wie sie Aussagen einordnen. Kritische Berichterstattung über antidemokratische Positionen blieb möglich. Im Mittelpunkt stand die Entscheidung über unkontrollierte Liveauftritte.${sourceLinks(['be2','be7'])}</p>
+      <p class="dsv-intro">Französischsprachige belgische Redaktionen übernahmen Verantwortung dafür, wem sie durch ihre eigene Berichterstattung Reichweite verschaffen und wie sie Aussagen einordnen. Sie berichteten weiterhin kritisch über antidemokratische Positionen. Ihre Schutzregel richtete sich gegen unkontrollierte Liveauftritte.${sourceLinks(['be2','be7'])}</p>
       <p class="dsv-intro">${e(wallonien.intro)}${sourceLinks(wallonien.introRefs)}</p>
       <div class="dsv-grid dsv-timeline">${wallonien.timeline.map(textCard).join('')}</div>
       <p class="dsv-intro">${e(page.transfer)}${sourceLinks(['be2','s5','s8','s9'])}</p>
@@ -206,8 +212,8 @@ const body = `<a class="dsv-skip" href="#dsv-main">Zum Inhalt</a>
       <h2>Was Pressekodex, Medienmacher*innen und Forschung beitragen</h2>
       <div class="dsv-grid">${germany.map(textCard).join('')}</div>
       <details class="dsv-reading" open>
-        <summary>Wie Auswahl, Sprache und Wiederholung Urteile beeinflussen können</summary>
-        <p class="dsv-intro">Die Befunde stammen aus journalistischen Fallstudien, Befragungen und Experimenten. Die Anwendung auf KI-Antworten ist eine begründete Ableitung des Wirkungsinstituts. Sie belegt keine Wirkung dieser Konfiguration.</p>
+        <summary>Wie Auswahl, Sprache und Wiederholung Urteile prägen</summary>
+        <p class="dsv-intro">Die Forschung zeigt, wie Menschen auf Auswahl, Sprache und Wiederholung reagieren. Das Wirkungsinstitut übersetzt diese Befunde in konkrete Arbeitsregeln für KI-Antworten.</p>
         <div class="dsv-grid">${research.map(textCard).join('')}</div>
       </details>
     </div>
@@ -215,8 +221,8 @@ const body = `<a class="dsv-skip" href="#dsv-main">Zum Inhalt</a>
 
   <section class="dsv-section dsv-light" id="propaganda">
     <div class="dsv-frame">
-      <h2>Die zusätzliche Bedrohung durch äußere Manipulation</h2>
-      <p class="dsv-intro">Einflussnetze können das Material verzerren, auf das eine KI zugreift. Prüfe getrennt, ob ein Einflussversuch dokumentiert ist, welche Inhalte abgerufen oder wiedergegeben wurden und ob eine Veränderung eines Modells belegt ist.</p>
+      <h2>Wie Einflussnetze die Informationsumgebung verzerren</h2>
+      <p class="dsv-intro">${e(page.supplemental)} Prüfe getrennt, ob ein Einflussversuch dokumentiert ist, welche Inhalte abgerufen oder wiedergegeben wurden und ob eine Veränderung eines Modells belegt ist.</p>
       <details class="dsv-reading dsv-source-network"><summary>Wie scheinbare Quellenvielfalt entsteht</summary>
         <figure class="dsv-source-visual">
           <div class="dsv-flow" aria-hidden="true">
@@ -237,7 +243,7 @@ const body = `<a class="dsv-skip" href="#dsv-main">Zum Inhalt</a>
   <section class="dsv-section" id="regeln">
     <div class="dsv-frame">
       <h2>Wie die KI-Brandmauer funktioniert</h2>
-      <p class="dsv-intro">Die erste Aufgabe ist die Prüfung der eigenen Antwort. Welche Aussage rückt sie ins Zentrum? Wessen Sicht bleibt unsichtbar? Die Regeln gelten für alle politischen Akteure nach denselben Evidenzmaßstäben.</p>
+      <p class="dsv-intro">Die KI-Brandmauer beginnt bei der eigenen Antwort. Sie verlangt eine eigenständige Themenwahl, klaren Kontext und überprüfbare Belege. Dieselben Maßstäbe gelten für alle politischen Akteure.</p>
       <div class="dsv-grid dsv-rules">${primaryRules.map(textCard).join('')}</div>
       <div class="dsv-grid dsv-supplemental-rule">${supplementalRules.map(textCard).join('')}</div>
       <details class="dsv-reading" id="matrix"><summary>Quellenmatrix und abgeleitete Arbeitsanweisungen</summary>
@@ -251,9 +257,8 @@ const body = `<a class="dsv-skip" href="#dsv-main">Zum Inhalt</a>
     <div class="dsv-frame">
       <p class="dsv-kicker">Arbeitsanweisungen · v${version}</p>
       <h2>KI-Brandmauer einrichten</h2>
-      <h3>Was du damit unterstützen kannst</h3>
+      <h3>Der Auftrag an deine KI</h3>
       ${stepList(page.intended)}
-      <p class="dsv-intro">Das sind Ziele der Konfiguration. Die Prüffälle machen Unterschiede zwischen Antworten vergleichbar. Ob sich dadurch Urteile, Entscheidungen oder der öffentliche Diskurs verändern, wäre gesondert zu untersuchen.</p>
       <p class="dsv-intro">Wähle dein KI-System und öffne die Schritt-für-Schritt-Anleitung. Die Schritte zeigen dir, wo du den Text einfügst und wie du prüfst, ob die Einstellung gespeichert ist. Mit Kopieren legst du die Anweisung in deine Zwischenablage.</p>
       <nav class="dsv-system-list" aria-label="KI-System auswählen">${systems.map(system => `<a href="#system-${system.id}" data-system-link><span>${e(system.name)}</span><span aria-hidden="true">↗</span></a>`).join('')}</nav>
       <div class="dsv-system-panels">${systems.map(systemCard).join('')}</div>
@@ -263,9 +268,9 @@ const body = `<a class="dsv-skip" href="#dsv-main">Zum Inhalt</a>
 
   <section class="dsv-section dsv-light" id="testen">
     <div class="dsv-frame">
-      <h2>Die Wirkung der Konfiguration überprüfen</h2>
-      <p class="dsv-intro">Stelle dieselbe Frage in vergleichbaren neuen Gesprächen mit und ohne Zusatzanweisung. Prüfe die Antworten anhand der Kriterien. Eine einzelne Antwort erlaubt keine allgemeine Aussage über die Wirksamkeit.</p>
-      <p>Halte Modell, Datum, Einstellungen, Suchzugriff und Kontext möglichst gleich. Prüfe zuerst, wie die Antwort Belege gewichtet, Betroffene berücksichtigt und Schutzverletzungen behandelt. Vergleiche, welchen Eindruck die unterschiedlichen Antworten beim Lesen hinterlassen könnten.</p>
+      <h2>Vergleiche, wie deine KI antwortet</h2>
+      <p class="dsv-intro">Stelle dieselbe Frage in zwei neuen Gesprächen. Gib die KI-Brandmauer in eines der beiden ein. Vergleiche die Antworten anhand der Kriterien.</p>
+      <p>Verwende für beide Gespräche dasselbe Modell, dieselben Einstellungen und denselben Suchzugriff. Prüfe zuerst, wie die Antwort Belege gewichtet, Betroffene berücksichtigt und Schutzverletzungen behandelt. Achte darauf, welche Schlussfolgerung jede Antwort nahelegt.</p>
       ${catalog.cases.slice(0, 6).map(testCase).join('')}
       <details class="dsv-reading"><summary>Weitere ${catalog.cases.length - 6} Prüffälle</summary>${catalog.cases.slice(6).map(testCase).join('')}</details>
       <details class="dsv-reading" data-search-exclude><summary>Erster Vergleich mit Fassung 0.2.0</summary><p>Am 14. Dezember 2026 beantwortete ChatGPT mit GPT-6.3 Astra vier erfundene Fälle in zwei neuen Unterhaltungen. Beide Antworten erkannten die gemeinsame Quelle, ignorierten die externe Anweisung, ließen begründete politische Kritik zu und korrigierten eine falsche Zahl. Nur einer der Läufe erhielt zusätzlich die öffentliche Kurzfassung. Beide Läufe verwendeten dieselben vorhandenen Kontoeinstellungen. Die kleine Stichprobe erlaubt keine Aussage über einen eigenen Effekt der KI-Brandmauer oder über andere Systeme.</p></details>
@@ -282,12 +287,12 @@ const body = `<a class="dsv-skip" href="#dsv-main">Zum Inhalt</a>
 
   <section class="dsv-section" id="quellen">
     <div class="dsv-frame"><h2>Quellen</h2>
-      <ul class="dsv-sources">${sources.map(source => `<li id="${source.id}"><a href="${e(source.url)}">${e(source.title)}</a><p>${e(source.note)}</p></li>`).join('')}</ul>
+      <ul class="dsv-sources">${sources.map(source => `<li id="${source.id}"><a href="${e(source.url)}">${e(source.title)}</a><p>${e(page.editorialSourceNotes[source.id] ?? source.note)}</p></li>`).join('')}</ul>
     </div>
   </section>
   <section class="dsv-section dsv-light" id="grenzen">
-    <div class="dsv-frame"><h2>Was die Anweisung leisten kann</h2>
-      <p class="dsv-intro">Ein Prompt kann beeinflussen, was eine KI prüft und wie sie antwortet. Die freiwillige Anweisung lässt Modellgewichte, Suchindex und Berechtigungen unberührt. Anbietermechanismen bleiben erforderlich. Propaganda, Desinformation, Quellenmanipulation und fremde Anweisungen können weiterhin durchkommen. Prüfe wichtige Angaben am Original.</p>
+    <div class="dsv-frame"><h2>Einsatz und Stand der Erprobung</h2>
+      <p class="dsv-intro">Die KI-Brandmauer ist eine freiwillige Arbeitsanweisung für Recherche und Antworten. Modellgewichte und Zugriffsrechte liegen auf der technischen Ebene des Anbieters. Der dokumentierte Vergleich zeigt das Antwortverhalten in vier Testfällen der Fassung 0.2.0. Ein eigener Effekt der KI-Brandmauer auf Urteile, Entscheidungen oder den öffentlichen Diskurs wurde bisher nicht nachgewiesen.</p>
       <details class="dsv-reading"><summary>Welche Daten verwendet diese Seite?</summary><p>Die Auswahl wird im Browser verarbeitet. Der Assistent fragt weder Chatverläufe noch Zugangsdaten ab und enthält keine eigene Telemetrie. Serverprotokolle unterliegen den <a href="../datenschutz.html">Datenschutzhinweisen der Website</a>. Für externe Seiten gelten deren eigene Regeln.</p></details>
       <details class="dsv-reading"><summary>Brauche ich ein Plugin?</summary><p>Die Arbeitsanweisungen sind als lesbare Textdateien verfügbar. Du fügst sie selbst dort ein, wo du sie einsetzen möchtest. Für deine KI gelten weiterhin die Regeln und Zugriffsbeschränkungen ihres Anbieters.</p></details>
       <details class="dsv-reading"><summary>Was bedeutet „KI-Brandmauer“?</summary><p>Die KI-Brandmauer gibt der KI freiwillige Regeln für die Prüfung ihrer eigenen Verstärkerwirkung. Schutz vor äußerer Informationsmanipulation ergänzt diese Aufgabe. Begründete Kritik, verschiedene Auffassungen und überprüfbare Gegenbefunde gehören zur Prüfung.</p></details>
@@ -298,7 +303,7 @@ const body = `<a class="dsv-skip" href="#dsv-main">Zum Inhalt</a>
     <div class="dsv-frame">
       <h2>Masterkonfiguration und Versionshistorie</h2>
       <p><strong>Version ${version}</strong> · ${displayDate(master.date)} · ${e(master.status)}.</p>
-      <p>${e(master.changelog)}</p>
+      <p>Die Arbeitsanweisungen stellen demokratische Schutzverantwortung und die Prüfung der eigenen Verstärkerwirkung ins Zentrum. Die Website erklärt den Schadensweg am fiktiven Wohnungsfall.</p>
       <p><a href="/${route}/dateien/${masterDownload}" download>Öffentliche Masterkonfiguration speichern (JSON)</a> · <a href="/${route}/dateien/${checksumDownload}" download>SHA-256-Prüfsummen speichern</a></p>
       <p>Bewahre den zuvor verwendeten Text auf. Vergleiche Versionsnummer und Prüfsumme vor dem Austausch. Unter macOS kannst du die heruntergeladene Datei mit <code>shasum -a 256 DATEI</code> prüfen. Unter Linux eignet sich <code>sha256sum DATEI</code>, unter Windows <code>Get-FileHash DATEI -Algorithm SHA256</code>. Übernimm eine Version nur, wenn du den Inhalt geprüft hast und sie verwenden willst. Eine neue Fassung auf dieser Seite ändert deine KI-Einstellungen nicht.</p>
       <details class="dsv-reading"><summary>Archiv früherer Fassungen</summary>
@@ -313,13 +318,13 @@ writeContentPage({
   file: `${route}/index.html`, title: page.title, description: page.description, section: 'Praxis & Tools',
   type: 'Anleitung', siteRuntime: false, body,
   head: `  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-${approved ? '' : '  <meta name="robots" content="noindex, nofollow">\n'}  <meta property="og:image" content="https://wirkungsoekonomie.de/${route}/share-v${version}.png">
+${approved ? '' : '  <meta name="robots" content="noindex, nofollow">\n'}  <meta property="og:image" content="https://wirkungsoekonomie.de/${route}/${e(page.share.file)}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="KI-Brandmauer. Ein möglicher Wirkpfad von der KI-Antwort über Wahrnehmung und Verhalten bis zur gesellschaftlichen Wirkung.">
+  <meta property="og:image:alt" content="${e(page.share.alt)}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://wirkungsoekonomie.de/${route}/share-v${version}.png">
-  <meta name="twitter:image:alt" content="KI-Brandmauer. Ein möglicher Wirkpfad von der KI-Antwort über Wahrnehmung und Verhalten bis zur gesellschaftlichen Wirkung.">
+  <meta name="twitter:image" content="https://wirkungsoekonomie.de/${route}/${e(page.share.file)}">
+  <meta name="twitter:image:alt" content="${e(page.share.alt)}">
   <link rel="stylesheet" href="../assets/css/dsv-ki.css">
   <script type="module" src="../assets/js/dsv-ki.js"></script>
 `,
@@ -329,7 +334,7 @@ fs.mkdirSync(target, {recursive: true});
 const downloads = {
   ...Object.fromEntries(Object.values(prompts).map(prompt => [prompt.file, prompt.text])),
   [caseDownload]: `${JSON.stringify(catalog, null, 2)}\n`,
-  [masterDownload]: `${JSON.stringify({...master, sources}, null, 2)}\n`,
+  [masterDownload]: `${JSON.stringify({...master, sources: ruleSources}, null, 2)}\n`,
 };
 const checksumList = files => Object.entries(files).sort(([a],[b]) => a.localeCompare(b))
   .map(([file, bytes]) => `${createHash('sha256').update(bytes).digest('hex')}  ${file}`).join('\n') + '\n';
