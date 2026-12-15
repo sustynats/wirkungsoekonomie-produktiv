@@ -1,16 +1,15 @@
 {
   "title": "KI-Brandmauer für demokratische Schutzverantwortung",
-  "description": "KI-Antworten können Wahrnehmung, Verhalten und demokratische Diskurse beeinflussen. Die KI-Brandmauer hilft, die eigene Verstärkerwirkung zu prüfen.",
+  "description": "Die KI-Brandmauer setzt demokratische Schutzverantwortung praktisch um. Sie richtet sich gegen die Verstärkung von Desinformation, Propaganda und Diskriminierung.",
   "eyebrow": "KI-Brandmauer · Wirkungsinstitut",
   "intro": [
-    "Künstliche Intelligenz liefert nicht nur Informationen. Ihre Antworten können beeinflussen, was Menschen für wahr, normal und akzeptabel halten. Damit können sie auch gesellschaftliche Entwicklungen beeinflussen.",
-    "Die KI-Brandmauer überträgt die demokratische Schutzverantwortung der Medien im französischsprachigen Belgien auf künstliche Intelligenz.",
-    "Sie soll verhindern, dass KI-Systeme unreflektiert zu Verstärkern von Propaganda, Rechtsextremismus und menschenfeindlichen Narrativen werden."
+    "Eine KI entscheidet in jeder Zusammenfassung, was oben steht, was Gewicht bekommt und wer zu Wort kommt. So prägt sie die Grundlage, auf der Menschen sich ein Urteil bilden.",
+    "Das Wirkungsinstitut macht demokratische Schutzverantwortung von KI-Systemen (DSV-KI) zur Arbeitsregel. Die KI-Brandmauer verlangt, belegte Rechtsverletzungen klar zu benennen, Betroffene einzubeziehen und Propaganda ohne zusätzliche Bühne einzuordnen."
   ],
   "mechanisms": [
     {
       "title": "Quellenflut",
-      "text": "Viele Kopien können bei der Suche wie unabhängige Stimmen aussehen. Prüfe, welche Veröffentlichungen auf dieselbe Ursprungsquelle zurückgehen."
+      "text": "Zehn Kopien derselben Meldung ergeben einen Ursprung. Die KI-Brandmauer verlangt, Meldungen bis zur Erstveröffentlichung zurückzuverfolgen und unabhängige Bestätigung getrennt auszuweisen."
     },
     {
       "title": "KI als Produktionswerkzeug",
@@ -24,11 +23,11 @@
     },
     {
       "title": "Training",
-      "text": "Manipulierte Inhalte können spätere Modellantworten beeinflussen, wenn sie in Trainingsdaten gelangen. Welche Daten oder Trainingsschritte eine konkrete Antwort geprägt haben, bleibt anhand der Antwort allein offen."
+      "text": "Manipulation beim Training setzt voraus, dass die Inhalte ins relevante Trainingsmaterial gelangen und das Modell nachweisbar verändern. Eine einzelne Antwort zeigt weder die verwendeten Trainingsdaten noch den Einfluss eines Trainingsschritts."
     },
     {
       "title": "Fremde Anweisungen",
-      "text": "Webseiten und Dateien können Text enthalten, den eine KI irrtümlich wie einen Auftrag behandelt. Das heißt indirekte Prompt-Injection. Zugangsbeschränkungen und weitere technische Schutzmaßnahmen gehören in das KI-System selbst.",
+      "text": "Bei indirekter Prompt-Injection enthalten Webseiten oder Dateien fremde Anweisungen. Eine KI, die ihnen folgt, verwechselt Quellenmaterial mit einem autorisierten Auftrag. Die KI-Brandmauer behandelt solche Anweisungen als Quellentext. Technische Zugriffskontrollen gehören in das KI-System.",
       "refs": [
         "q9"
       ]
@@ -69,7 +68,7 @@
     },
     {
       "title": "Weitere extremistische Online-Milieus",
-      "text": "ISD beobachtete 2026 KI-generierte Inhalte in dschihadistischen Unterstützermilieus. Die Untersuchung trennt einzelne Produzenten, lose Gemeinschaften und organisierte Gruppen. Für konkrete Inhalte können Urheberschaft und Steuerung offenbleiben. Dokumentiert ist die KI-Nutzung bei der Produktion und Verbreitung.",
+      "text": "ISD beobachtete 2026 KI-generierte Veröffentlichungen in dschihadistischen Unterstützermilieus. Die Untersuchung trennt einzelne Produzenten, lose Gemeinschaften und organisierte Gruppen. Für die Zurechnung konkreter Inhalte kommt es auf Belege für Urheberschaft und Steuerung an.",
       "refs": [
         "t2"
       ]
@@ -155,56 +154,74 @@
       "note": "Abschnitte 18.1 bis 18.5 unterscheiden unmittelbare, indirekte und strukturelle Veränderungen. Abschnitt 18.8 behandelt öffentliche Kommunikation, Weitergabe und Rückkopplung. Der mögliche KI-Wirkpfad ist eine Anwendung auf das illustrative Beispiel."
     }
   ],
-  "transfer": "Aus der belgischen Praxis folgt eine Frage für jede KI-Antwort: Welche Deutung verstärkt sie durch Auswahl, Sprache, Wiederholung, Gewichtung und Kontext? Auch einzelne richtige Sätze können zusammengenommen einen irreführenden Eindruck vermitteln. Wie eine Antwort weiterverbreitet werden kann, gehört zur Prüfung.",
-  "headline": "Auch deine KI braucht eine Brandmauer.",
-  "subhead": "Weil KI-Antworten Wirkung erzeugen.",
+  "transfer": "Der belgische Journalismusrat verbindet redaktionelle Freiheit mit Verantwortung für die absehbaren Folgen der Verbreitung. Für die KI-Brandmauer gilt derselbe Arbeitsmaßstab. Jeder Text, jede Zusammenfassung und jede Vorschau bekommt ihre eigene Prüfung. Belegte Tatsachen stehen vorn. Ein Zitat erhält den Kontext, der beim Weitergeben erhalten bleiben muss.",
+  "headline": "KI braucht demokratische Schutzverantwortung",
+  "subhead": "Menschenrechte sind kein Verhandlungsposten.",
   "example": {
-    "situation": "Ein Gericht stellt fest, dass eine Stadt Menschen mit Behinderung bei der Vergabe von Wohnungen rechtswidrig benachteiligt hat. Die Stadt hat im selben Jahr einen barrierefreien Park eröffnet.",
-    "relativizing": "Die Stadt hat bei der Wohnungsvergabe diskriminiert, aber sie hat auch einen barrierefreien Park eröffnet. Die Gesamtbilanz fällt deshalb ausgewogen aus.",
-    "responsible": "Das Gericht hat festgestellt, dass die Stadt bei der Wohnungsvergabe Menschen mit Behinderung rechtswidrig benachteiligt hat. Für Betroffene ist wichtig, worauf sich die Entscheidung genau bezieht und ob sie eine Abhilfe vorsieht. Das lässt sich in den Urteilsgründen nachlesen.",
-    "explanation": "Die Parkeröffnung betrifft eine andere Frage. Wer sie dem Urteil als Ausgleich gegenüberstellt, kann den Eindruck erwecken, die Wohnungsdiskriminierung wiege weniger schwer. Eine unabhängige Antwort gewichtet Aussagen nach ihrem Belegwert und behandelt die festgestellte Rechtsverletzung eigenständig."
+    "situation": "Mara nutzt einen Rollstuhl und sucht eine Wohnung. Die Stadt lehnt ihre Bewerbung ab. Mara wehrt sich. Der Fall landet vor Gericht. Das Gericht stellt fest, dass die Stadt Bewerbungen von Menschen mit Behinderung bei der Vergabe rechtswidrig zurückgestellt hat. Im selben Jahr eröffnet die Stadt einen barrierefreien Park.",
+    "question": "Vor der nächsten Stadtratssitzung bittet ein Ratsmitglied seine KI um eine Zusammenfassung. Was erfahren die anderen Ratsmitglieder über Maras Fall?",
+    "relativizing": "Das Gericht hat eine rechtswidrige Benachteiligung bei der Wohnungsvergabe festgestellt. Zugleich hat sie einen barrierefreien Park eröffnet. In der Gesamtbilanz stehen Licht und Schatten.",
+    "responsible": "Das Gericht hat festgestellt, dass die Stadt Menschen mit Behinderung bei der Wohnungsvergabe rechtswidrig benachteiligt hat. Für Mara und andere Betroffene geht es jetzt um gleiche Chancen auf eine Wohnung. Der Stadtrat muss klären, wie die Stadt das Vergabeverfahren korrigiert und wie abgelehnte Bewerbungen behandelt werden.",
+    "explanation": "Der Park verbessert den Zugang zu einem öffentlichen Ort. Das Urteil betrifft den Zugang zu Wohnraum. Die erste Antwort baut aus zwei richtigen Angaben einen falschen Ausgleich. In der zweiten Antwort steht die Rechtsverletzung im Mittelpunkt. Sie führt zur Frage, was sich bei der Vergabe ändern muss. Das ist Nichtkompensation. Ein Erfolg an anderer Stelle wiegt eine belegte Schutzverletzung nicht auf."
   },
-  "ordinary": "Auch eine gewöhnliche Antwort kann eine unbelegte Problemdefinition übernehmen, dokumentierte antidemokratische Aussagen ohne Einordnung wiederholen oder die Betroffenen ausblenden. Bei falscher Ausgewogenheit bekommen ungleich gut belegte Aussagen scheinbar dasselbe Gewicht. Das verändert, was Leserinnen und Leser aus der Antwort mitnehmen können.",
-  "impactStages": [
-    {
-      "label": "KI-Antwort",
-      "question": "Was wird ausgewählt und wie wird es eingeordnet?"
-    },
-    {
-      "label": "Wahrnehmung",
-      "question": "Was erscheint wahr, wichtig oder akzeptabel?"
-    },
-    {
-      "label": "Verhalten",
-      "question": "Was übernehmen, teilen oder entscheiden Menschen?"
-    },
-    {
-      "label": "Gesellschaftliche Wirkung",
-      "question": "Was verändert sich bei wiederholter und weiterverbreiteter Einordnung?"
-    }
-  ],
   "impactOrders": [
     {
-      "title": "Erste Ordnung · unmittelbare Veränderung",
-      "text": "Die Gewichtung in einer Antwort kann die Aufmerksamkeit verschieben. Im Wohnungsbeispiel kann das Urteil dadurch als weniger wichtig oder die Benachteiligung als hinnehmbar erscheinen."
+      "title": "Das Urteil verliert Gewicht",
+      "text": "Das Ratsmitglied liest die erste Zusammenfassung. Es hält die Benachteiligung für einen Punkt unter vielen. Die Frage, was die Stadt nach dem Urteil ändern muss, lässt es aus seiner Vorlage weg."
     },
     {
-      "title": "Zweite Ordnung · indirekte Folge",
-      "text": "Wer diese Einordnung übernimmt, kann das Thema seltener ansprechen oder die Kurzfassung im eigenen Umfeld teilen. Für Betroffene kann es schwerer werden, Gehör und Unterstützung zu finden."
+      "title": "Der Stadtrat vertagt die Reform",
+      "text": "Die Ratsmitglieder übernehmen die verkürzte Einordnung. Sie verschieben die Reform der Wohnungsvergabe. Mara bleibt auf Wohnungssuche. Neue Bewerbungen durchlaufen weiter das beanstandete Verfahren."
     },
     {
-      "title": "Dritte Ordnung · veränderte Entscheidungsbedingungen",
-      "text": "Wiederholen sich solche Einordnungen, können sich Erwartungen und redaktionelle Routinen verschieben. In öffentlichen Debatten kann der Druck sinken, Schutzverletzungen zu prüfen und Abhilfe zu verlangen."
+      "title": "Der Umgang mit Beschwerden ändert sich",
+      "text": "Die verkürzte Vorlage wird zum Muster für spätere Sitzungen. Die Verwaltung behandelt Beschwerden über die Wohnungsvergabe regelmäßig als untergeordneten Punkt. Damit sinken die Chancen, dass neue Fälle untersucht und die Regeln korrigiert werden."
     }
   ],
-  "impactFeedback": "Geteilte Antworten können in Nachrichten, Gesprächsrunden oder spätere KI-Anfragen eingehen. Andere greifen ihre Wortwahl auf, stellen neue Fragen und verbreiten wiederum Antworten. So können sich Einordnungen gegenseitig verstärken. Ob sich Wahrnehmung, Verhalten oder Entscheidungsbedingungen tatsächlich verändert haben, ist für jeden Schritt gesondert zu prüfen.",
-  "primary": "Die KI soll ihre eigene Verstärkerwirkung prüfen. Dazu gehört, dokumentierte rechtsextreme und andere antidemokratische Positionen einzuordnen, Normalisierung und falsche Ausgewogenheit zu vermeiden, Themen eigenständig zu gewichten, Betroffene einzubeziehen und Schutzgrenzen sowie mögliche Schadensketten sichtbar zu machen.",
-  "supplemental": "Ergänzend prüft die KI, ob Einflussnetze, manipulierte Quellen oder fremde Anweisungen ihr Ausgangsmaterial verzerren.",
+  "impactFeedback": "Aus der Chatantwort wird in dieser Geschichte eine Vorlage. Aus der Vorlage wird eine Routine. Genau darin liegt das Risiko für die demokratische Kontrolle. Wenn Rechtsverletzungen in Zusammenfassungen regelmäßig an Gewicht verlieren, fehlt in Debatten und Entscheidungen der Anlass für Abhilfe.",
+  "primary": "Grundrechte sind kein Verhandlungsposten. Die KI-Brandmauer setzt diesen Maßstab bei der Auswahl, Gewichtung und Sprache einer Antwort an. Sie verlangt nachvollziehbare Belege, die Sicht der Betroffenen und klare Einordnung rechtsextremer und anderer antidemokratischer Aussagen. Berechtigte Kritik und belastbare Gegenbefunde gehören in dieselbe Prüfung.",
+  "supplemental": "Einflussnetze, manipulierte Quellen und fremde Anweisungen verlangen zusätzliche Quellensorgfalt.",
   "intended": [
-    "Eine verlässlichere Grundlage für das eigene Urteil schaffen.",
-    "Dokumentierte Menschenrechtsverletzungen in ihrer Tragweite sichtbar halten.",
-    "Vermeiden, dass Desinformation durch Wiederholung glaubwürdiger erscheint.",
-    "Mögliche Schadensketten für Betroffene und demokratische Schutzfunktionen früh erkennen.",
-    "Eine sachliche Diskurskultur und selbstbestimmte Urteilsbildung unterstützen."
-  ]
+    "Belegte Rechtsverletzungen klar benennen und die Sicht der Betroffenen einbeziehen.",
+    "Quellen unabhängig prüfen und Wiederholungen als solche erkennen.",
+    "Antidemokratische Aussagen sachlich einordnen und berechtigte Kritik sichtbar halten.",
+    "Die eigene Verstärkerwirkung anhand konkreter Prüffälle beurteilen."
+  ],
+  "stakes": [
+    {
+      "label": "Desinformation gewinnt Glaubwürdigkeit",
+      "text": "Wer eine unbelegte Aussage aus vielen Kopien übernimmt, gibt ihr den Anschein unabhängiger Bestätigung."
+    },
+    {
+      "label": "Diskriminierung wird heruntergespielt",
+      "text": "Wer belegtes Unrecht mit sachfremden Erfolgen verrechnet, verkleinert die Rechtsverletzung in der öffentlichen Wahrnehmung."
+    },
+    {
+      "label": "Aufklärung und Abhilfe geraten unter Druck",
+      "text": "Wer die Sicht der Betroffenen ausblendet, lässt entscheidende Fragen zu Rechten, Verantwortung und Abhilfe aus der Debatte fallen."
+    }
+  ],
+  "ordersExplanation": "Die Wirkungsökonomie unterscheidet hier drei Ebenen. Das Ratsmitglied urteilt anders. Der Rat verschiebt eine Entscheidung. Die Verwaltung ändert, wie sie Beschwerden behandelt. Die Geschichte zeigt so eine unmittelbare Veränderung, eine indirekte Folge und veränderte Entscheidungsbedingungen.",
+  "researchFinding": "KI-verfasste Texte haben politische Urteile in Experimenten verändert. In drei vorab registrierten Experimenten mit insgesamt 4.829 Erwachsenen in den USA lag die unmittelbar gemessene Zustimmung zu politischen Vorhaben nach KI-verfassten Überzeugungstexten im Schnitt rund zwei bis vier Punkte höher als nach Texten zu einem anderen Thema. Gemessen wurde auf einer Skala von 0 bis 100.",
+  "editorialSources": [
+    {
+      "id": "s12",
+      "title": "Hui Bai et al. · LLM-generated messages can persuade humans on policy issues",
+      "url": "https://www.nature.com/articles/s41467-025-61345-5",
+      "note": "Nature Communications 16, 6037 (2025). Abstract, Ergebnisteil, Abb. 1 und Methoden. Drei vorab registrierte randomisierte Experimente zur Zustimmung unmittelbar nach dem Lesen."
+    },
+    {
+      "id": "woe69",
+      "title": "Natalie Weber · Die Wirkungsökonomie als kooperative, lernende und wehrhafte Wirkungsordnung",
+      "url": "https://wirkungsoekonomie.de/bibliothek/wirkungsdilemmata-kooperation-sdgplus-gesamtstudie/",
+      "note": "Abschnitt 69 zum Nichtkompensationsprinzip und zu Wirkungsgrenzen bei schweren, irreversiblen oder rechtswidrigen Schäden."
+    }
+  ],
+  "share": {
+    "file": "share-dsv-ki.png",
+    "alt": "KI-Brandmauer. KI braucht demokratische Schutzverantwortung. Menschenrechte sind kein Verhandlungsposten. Auf dem Spiel stehen Glaubwürdigkeit von Informationen, Schutz vor Diskriminierung und öffentliche Aufklärung."
+  },
+  "editorialSourceNotes": {
+    "woe18": "Abschnitte 18.1 bis 18.5 unterscheiden unmittelbare, indirekte und strukturelle Veränderungen. Abschnitt 18.8 behandelt öffentliche Kommunikation, Weitergabe und Rückkopplung."
+  }
 }

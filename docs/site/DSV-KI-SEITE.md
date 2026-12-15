@@ -23,11 +23,13 @@ Plattformpfade wurden anhand der offiziellen Hilfen und bei Claude und ChatGPT a
 
 0.3.0 wurde am 15. Dezember 2026 redaktionell zur Veröffentlichung freigegeben. Die sichtbare Kennzeichnung und die Indexierbarkeit folgen dem Feld `approved` in der Masterdatei. 0.2.0 ist als veröffentlichte Vorgängerfassung mit unveränderten Download-Dateien archiviert. 0.1.0 bleibt als nicht freigegebene Arbeitsfassung gekennzeichnet. Der Rollout erfolgt über den bestehenden GitHub-Pages- und Datenschutzworkflow. Nutzer entscheiden selbst über eine Übernahme neuer Fassungen.
 
-Die Website verwendet erstmals `ki-brandmauer/share-v0.3.0.png` für ihre eigenen Social-Metadaten. Die 1.200 × 630 Pixel zeigen Titel und Wirkpfad. Das eingebettete Diagramm der Seite steht als Textstruktur bereit.
+Die Social-Metadaten verweisen auf `ki-brandmauer/share-dsv-ki.png` mit Titel, Schutzmaßstab und zentralen Risiken. Die frühere 1.200 × 630 Pixel große Vorschau behält ihre URL. Der neue Alttext beschreibt die Aussage der Grafik.
 
 Bei späterem Rückbau die öffentlichen Feature-Änderungen gezielt rückgängig machen, das Artefakt einschließlich Suche und Navigation neu erzeugen und die Zieladresse nach Veröffentlichung prüfen. Bereits übernommene Anweisungen werden durch einen Website-Rückbau nicht verändert. Nutzer können sie mit den Hinweisen im Assistenten pausieren, entfernen oder aus ihrer Sicherung wiederherstellen.
 
 ## Änderungsprotokoll
+
+- Website · 15.12.2026. DSV-KI in der Hauptüberschrift und Risiken ohne Schutzregeln im Einstieg. Der fiktive Wohnungsfall führt vom einzelnen Menschen über eine KI-Zusammenfassung und eine vertagte Reform bis zur veränderten Verwaltungspraxis. Die Studie Bai et al. (2025) belegt kurzfristige Änderungen politischer Zustimmung unter ihren Versuchsbedingungen. Publikationsstand und Prüfsummen der Konfiguration bleiben versioniert.
 
 - Website · 15.12.2026. Aufklappbare Schritt-für-Schritt-Anleitungen je System mit Menüpfaden, passenden Kopiervorlagen und Prüfung des gespeicherten Zustands. Eigene Wege für Mobilgeräte, Cowork, Claude Code, Gemini-Gems und Grok-Projektanweisungen. Das Kontomenü auf grok.com wurde im angemeldeten Browser eingesehen. Die Downloads behalten Version 0.3.0.
 
