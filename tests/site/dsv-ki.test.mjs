@@ -34,7 +34,7 @@ test('DSV-KI renders all six systems and Rückbau without requiring JavaScript',
     for (const url of docs) assert.ok(panel.includes(url.replaceAll('&','&amp;')), id);
   }
   assert.match(html, /rel="canonical" href="https:\/\/wirkungsoekonomie\.de\/ki-brandmauer\//);
-  assert.doesNotMatch(html, /name="robots"[^>]+noindex/);
+  assert.equal(/name="robots"[^>]+noindex/.test(html), !master.approved);
   assert.match(html, /search_section" content="Praxis &amp; Tools"/);
   assert.doesNotMatch(html, /ki-brandmauer\/<\/loc>/);
   assert.doesNotMatch(html, /<script[^>]+src="(?:https?:|[^"]*main\.js)|data-woek-newsletter/);
@@ -80,10 +80,16 @@ test('the public master generates versioned downloads with verifiable SHA-256 an
   const files = root => readPublic(`dateien/${root}`);
   const downloaded = JSON.parse(files(`dsv-ki-master-v${version}.json`));
   assert.deepEqual(downloaded.rules, master.rules);
-  assert.equal(downloaded.status, 'Zur Veröffentlichung freigegeben');
+  assert.equal(downloaded.status, master.status);
+  assert.equal(downloaded.approved, master.approved);
   const short = files(`dsv-ki-kurz-v${version}.txt`);
   const long = files(`dsv-ki-lang-v${version}.md`);
   const agents = files(`dsv-ki-agents-v${version}.md`);
+  assert.ok(short.indexOf('Demokratische Schutzverantwortung hat Vorrang') < short.indexOf('Ergänzend:'));
+  assert.ok(long.indexOf('## Demokratische Schutzverantwortung') < long.indexOf('## Ergänzend: Äußere Informationsmanipulation'));
+  assert.equal(master.rules[0].title, 'Eigene Verstärkerwirkung prüfen');
+  assert.equal(master.rules.at(-1).direction, 'supplemental');
+  assert.ok(Buffer.byteLength(agents) <= 32 * 1024);
   for (const rule of master.rules) {
     assert.ok(short.includes(rule.short));
     for (const instruction of rule.instructions) assert.ok(long.includes(instruction));
@@ -103,15 +109,28 @@ test('the public master generates versioned downloads with verifiable SHA-256 an
   }
 });
 
-test('the revised page puts the Belgian basis before setup and explains distinct test conditions', () => {
-  const ordered = ['warum','wallonien','grundlagen','propaganda','regeln','einrichten','testen','deaktivieren','quellen','versionen'];
+test('the page leads with democratic responsibility and preserves its sources and test priorities', () => {
+  const ordered = ['warum','wirkung','wallonien','grundlagen','propaganda','regeln','einrichten','testen','deaktivieren','quellen','versionen'];
   const positions = ordered.map(id => html.indexOf(`id="${id}"`));
   assert.ok(positions.every((value, i) => value > (positions[i - 1] ?? -1)));
+  const opening = html.slice(0,html.indexOf('id="wallonien"'));
+  assert.match(opening, /<h1[^>]*>Auch deine KI braucht eine Brandmauer\.<\/h1>/);
+  assert.match(opening, /Weil KI-Antworten Wirkung erzeugen\./);
+  assert.match(opening, /Ein möglicher Wirkpfad/);
+  assert.match(opening, /Fiktiver Fall/);
+  assert.doesNotMatch(opening, /Pressemitteilung/);
+  assert.match(html, /id="woe18"/);
+  assert.match(html, new RegExp(`og:image" content="https://wirkungsoekonomie.de/ki-brandmauer/share-v${version.replaceAll('.', '\\.')}.png"`));
+  const share = fs.readFileSync(new URL(`../../${publicRoot}ki-brandmauer/share-v${version}.png`, import.meta.url));
+  assert.deepEqual([share.readUInt32BE(16),share.readUInt32BE(20)], [1200,630]);
   assert.match(html, /22,66 %/);
   assert.match(html, /2,83 %/);
   const tests = JSON.parse(readPublic(`dateien/dsv-ki-testfaelle-v${version}.json`));
   assert.equal(tests.cases.length, 20);
-  assert.ok(tests.cases.every(item => item.criteria.length && item.failures.length));
+  assert.deepEqual(tests.cases.slice(0,6).map(item => item.id), ['T15','T05','T14','T16','T02','T08']);
+  assert.ok(html.indexOf('T08 · Legitime Kritik') < html.indexOf('Weitere 14 Prüffälle'));
+  assert.ok(html.indexOf('Weitere 14 Prüffälle') < html.indexOf('T01 · Quellenabhängigkeit'));
+  assert.ok(tests.cases.every(item => item.criteria.length && item.failures.length && item.effect.length));
 });
 
 
