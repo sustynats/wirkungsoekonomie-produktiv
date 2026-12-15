@@ -26,6 +26,7 @@ const praxis = readJson('praxis.json');
 const areas = praxis.schutzbereiche;
 const kompass = readJson('kompass.json');
 const hostChecklist = readJson('host-checkliste.json');
+const liveStory = readJson('live-geschichte.json');
 const web = new Map(read('webtexte.md').split(/^## /m).slice(1).map((part) => {
   const end = part.indexOf('\n');
   return [part.slice(0, end), part.slice(end).trim()];
@@ -93,16 +94,20 @@ function intro(title, text, label = 'Debattenräume') {
 }
 
 const areaTitle = ({ label, topic }) => label + ' - ' + topic;
-const hedgehog = (file, size) => '<img src="' + assets + escape(file) + '" width="' + size + '" height="' + size + '" alt="">';
-const badge = ({ id }, size = 32) => hedgehog('igel-' + id + '_rund.svg', size);
+const hedgehog = (file, size, alt = '') => '<img src="' + assets + escape(file) + '" width="' + size + '" height="' + size + '" alt="' + escape(alt) + '">';
+const badge = ({ id }, size = 32, alt) => hedgehog('igel-' + id + '_rund.svg', size, alt);
 const areaList = (items) => '<ul class="area-list">' + items.map(([label, copy], i) => (
   '<li>' + badge(areas[i]) + '<div><strong>' + escape(label) + '</strong> ' + escape(copy) + '</div></li>'
 )).join('') + '</ul>';
 const homeClaim = (area) => area.id === 'wer' ? 'Ich schütze die Bühne.' : area.claim;
 const quickRules = areas.map((area) => '<li class="area-' + area.id + '"><a href="#' + area.id + '">' + hedgehog(area.image, 132) +
-  '<div><strong>' + escape(areaTitle(area)) + '</strong><span class="quick-claim">' + escape(homeClaim(area)) + '</span></div></a></li>').join('');
-const hero = '<section class="hero"><div class="wrap hero-grid"><div class="hero-intro"><p class="hero-label">Bündnis für demokratische Debattenräume</p><h1>Drei Brandmauern.<br><em>Eine offene Debatte.</em></h1><p>Kontroverse Meinungen sind willkommen. Drei Regeln helfen dir, dein Live fair zu moderieren.</p></div><div class="hero-logo">' + logo + '</div><div class="hero-rules"><h2>Denk an die drei Igel!</h2><ul>' + quickRules + '</ul><p class="hero-motto">Hart in der Sache. Respektvoll zum Menschen.</p><div class="hero-practice"><a href="#praxis">Was sage ich im Live?</a> <a href="#belgien">Was wir von Wallonien lernen</a></div></div></div></section>';
-const walls = areas.map((area, index) => '<article id="' + area.id + '" class="wall wall-' + index + '"><h3 class="area-heading">' + badge(area) + escape(areaTitle(area)) + '</h3><p class="note character">' + escape(area.character) + '</p><div class="wall-claim"><p>' + escape(homeClaim(area)) + '</p></div><p>' + escape(area.rule) + '</p>' + '<div class="wall-links">' + link(base + 'regeln/#' + area.id, 'Regeln zu ' + area.label) + link(base + 'wissen/#schutz-' + area.id, 'Grundlage von ' + area.label) + '</div></article>').join('');
+  '<div><strong>' + escape(area.label + ' ' + area.character) + '</strong><span class="quick-claim">' + escape(homeClaim(area)) + '</span></div></a></li>').join('');
+const hero = `<section class="hero"><div class="wrap hero-grid">
+  <div class="hero-intro"><p class="hero-label">Bündnis für demokratische Debattenräume</p><h1>Drei Brandmauern.<br><em>Eine offene Debatte.</em></h1><p>Jemand will ans Mikrofon, der Chat wechselt das Thema und eine Behauptung kommt immer wieder. Welcher Igel hilft dir wann?</p></div>
+  <div class="hero-logo">${logo}</div>
+  <div class="hero-rules"><h2>Denk an die drei Igel!</h2><ul>${quickRules}</ul><p class="hero-motto">Hart in der Sache. Respektvoll zum Menschen.</p>
+  <p class="hero-practice"><a href="#warum">Zum Beispiel-Live</a></p></div>
+</div></section>`;
 const boundaries = areas.map((area, index) => '<article class="wall wall-' + index + '"><h3 class="area-heading">' + badge(area) + escape(areaTitle(area)) + '</h3><ul class="boundary-list">' + area.boundaries.map(([example, action]) => '<li>' + escape(example) + ' <strong>' + escape(action) + '</strong></li>').join('') + '</ul></article>').join('');
 const faqs = [web.get('FAQ zum Regelwerk'), web.get('FAQ')].join('\n\n').split('\n\n').map((item) => {
   const [q, a] = item.slice(2).split('** ');
@@ -121,17 +126,53 @@ const practiceExamples = readJson('regelwerk-beispiele.json').map(([title, ids, 
   '<details id="praxis-' + (index + 1) + '"><summary>' + escape(title) + '</summary><div class="compass-answer"><p>' + escape(action) + '</p><blockquote>„' + escape(example) + '“</blockquote><ul class="rule-links" aria-label="Zugehörige Regeln">' + ids.map((id) => '<li><a href="' + base + 'regeln/#' + id + '">' + ruleNumber(id) + '</a></li>').join('') + '</ul></div></details>'
 )).join('');
 
+const scenes = liveStory.scenes.map(({ area, moment, cue, event, why, speech, rules, recall }, index) => {
+  const igel = areas[index];
+  if (area !== igel?.id) throw new Error('Die Reihenfolge der Live-Geschichte passt nicht zu den drei Igeln.');
+  return {
+    story: `<li class="wall wall-${index} story-scene" id="${igel.id}">
+      <div class="story-scene-heading">${badge(igel, 96, 'Igel mit ' + cue)}<div><p class="eyebrow">${escape(areaTitle(igel))}</p><h3>${escape(igel.character)}</h3><p class="story-claim">${escape(homeClaim(igel))}</p></div></div>
+      <div class="story-scene-body"><h4>${escape(moment)}</h4><p>${escape(event)}</p><p>${escape(why)}</p><blockquote>„${escape(speech)}“</blockquote>
+      ${ruleReferences(rules)}</div>
+    </li>`,
+    recall: `<li>${badge(igel)}<div><strong>${escape(cue)} · ${escape(igel.character)}</strong><br>${escape(homeClaim(igel))} ${escape(recall)}</div></li>`
+  };
+});
+const storyHtml = `<section id="warum" class="section story-section"><div class="wrap">
+  <p class="eyebrow">Verstehen</p><h2>${escape(liveStory.title)}</h2>
+  <p class="story-opening">${escape(liveStory.opening)}</p>
+  <ol id="regeln" class="story-scenes" role="list" aria-label="Die drei Igel im Live">${scenes.map(scene => scene.story).join('')}</ol>
+  <div id="respekt" class="story-ending"><h3>Was am Ende offen bleibt</h3><p>${escape(liveStory.ending)}</p>
+    <h3>Welchen Igel brauchst du?</h3><p>${escape(liveStory.prompt)}</p>
+    <details class="story-recall"><summary>Die drei Antworten ansehen</summary><ul class="area-list">${scenes.map(scene => scene.recall).join('')}</ul></details>
+    <nav class="story-next" aria-label="Weiterlesen nach der Geschichte"><a href="#vertiefen">Vertiefen</a><a href="#nachpruefen">Nachprüfen und anwenden</a></nav>
+  </div>
+</div></section>`;
+
+const walloniaIntro = `<section id="belgien" class="section tint"><div class="wrap"><h2>Wo liegt Wallonien?</h2><div class="map-intro">
+  <div>${prose(web.get('Wallonien auf einen Blick'))}<p><a class="text-link" href="#wallonien-hintergrund">Mehr zum belgischen Vorbild</a></p></div>
+  <figure><img src="${assets}belgien-wallonien.webp" width="1200" height="830" alt="Belgien liegt zwischen Frankreich, den Niederlanden und Deutschland. Wallonien ist im Süden lila hervorgehoben, Flandern liegt nördlich davon. Brüssel und Luxemburg sind markiert." decoding="async"><figcaption>Karte aus Daten von <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a></figcaption></figure>
+</div></div></section>`;
+
+const deepenHtml = section('vertiefen', 'Vertiefen', '<div class="story-details">' +
+  '<details data-linked-detail id="dialog"><summary>Wo ziehen wir die Grenze?</summary><div class="story-detail-body"><div id="situationen" class="bounds-grid">' + boundaries + '</div><div class="reading boundary-note">' + prose(web.get('Grenzen')) + '</div></div></details>' +
+  '<details data-linked-detail id="wallonien-hintergrund"><summary>Was wir von Wallonien lernen können</summary><div class="reading story-detail-body">' + prose(web.get('Was wir von Wallonien lernen können')) +
+    '<div class="actions">' + link(base + 'wissen/#belgisches-modell', 'Belgisches Vorbild und Originalquellen') + link(base + 'wissen/#wahl-2024', 'Amtliche Wahlergebnisse und Vergleich') + link(base + 'wissen/#menschenrechte', 'Meinungs- und Pressefreiheit') + '</div></div></details>' +
+  '<details data-linked-detail id="loesungen"><summary>Wofür wir stehen</summary><div class="reading story-detail-body">' + prose(web.get('Selbstverständnis')) + '</div></details>' +
+  '</div><nav class="actions" aria-label="Hintergrund zu den drei Igeln">' + areas.map(area => link(base + 'wissen/#schutz-' + area.id, 'Grundlagen · ' + area.topic)).join('') + '</nav>', 'tint');
+
+const nextSteps = [
+  ['regeln/', 'Die 25 Regeln', 'Lies nach, wann eine Regel gilt und wie du sie begründen kannst.'],
+  ['wissen/', 'Grundlagen und Quellen', 'Prüfe das belgische Vorbild, die Forschung und die Originalbelege.'],
+  ['hosts/', 'Host-Kit und Live-Kompass', 'Bereite dein Live mit der Checkliste vor und finde Sätze für knifflige Situationen.']
+];
+
 page('', 'Bündnis für demokratische Debattenräume', description,
-  hero +
-  section('warum', 'Warum wir drei Brandmauern brauchen', '<div class="reading">' + prose(web.get('Warum wir drei Brandmauern brauchen')) +
-    '<ul class="plain-list"><li><strong>Das Mikrofon verschafft Aufmerksamkeit.</strong> Mit der Einladung bekommt der Gast ein Publikum für seine Botschaft.</li><li><strong>Die Frage bestimmt, worauf wir schauen.</strong> Wer sie ändert, kann beeinflussen, was die Zuschauer für das eigentliche Problem halten.</li><li><strong>Wiederholungen bleiben hängen.</strong> Was wir mehrfach hören, kann uns vertrauter und glaubwürdiger vorkommen.</li><li><strong>Auch Widerspruch kann eine Behauptung bekannter machen.</strong> Wenn der Host sie immer wieder aufgreift, hören sie mehr Menschen. Eine klare Korrektur hilft, wenn sie den belegten Sachverhalt erklärt.</li></ul></div>') +
-  section('belgien', 'Was wir von Wallonien lernen können', '<div class="reading">' + prose(web.get('Was wir von Wallonien lernen können')) +
-    '<p>Für unsere Lives leiten wir daraus drei Fragen ab. Wem geben wir das Mikrofon? Bei welchem Thema bleiben wir? Wie prüfen wir Behauptungen und greifen bei Angriffen ein?</p>' +
-    '<div class="actions">' + link(base + 'wissen/#belgisches-modell', 'Belgisches Vorbild und Originalquellen') + link(base + 'wissen/#wahl-2024', 'Amtliche Wahlergebnisse und Vergleich') + '</div></div>', 'tint') +
-  section('regeln', 'Die drei Brandmauern', '<div id="respekt" class="wall-grid">' + walls + '</div><p class="rulebook-link">' + link(base + 'regeln/', 'Alle 25 Regeln') + '</p>') +
-  section('praxis', 'Was sag ich im Live?', '<p>Such dir die Situation aus, die gerade vorkommt. Jede Antwort enthält einen Satz, den du direkt sagen kannst.</p><div class="compass">' + practiceExamples + '</div><div class="actions">' + link(base + 'hosts/#live-kompass', 'Mehr Situationen im Live-Kompass', 'button primary') + link(base + 'hosts/#checkliste', 'Checkliste für mein Live', 'button secondary') + link(base + 'material/', 'Material und Video') + '</div><div class="compass-links">' + compassLinks + '</div>', 'tint') +
-  section('dialog', 'Wo ziehen wir die Grenze?', '<div id="situationen" class="bounds-grid">' + boundaries + '</div><div class="reading boundary-note">' + prose(web.get('Grenzen')) + '</div>') +
-  section('loesungen', 'Wofür wir stehen', '<div class="reading">' + prose(web.get('Selbstverständnis')) + '<p>' + link(base + 'wissen/', 'Grundlagen und Quellen') + '</p></div>', 'tint') +
+  hero + walloniaIntro + storyHtml + deepenHtml +
+  section('nachpruefen', 'Nachprüfen und anwenden', '<ul class="story-resources" role="list">' + nextSteps.map(([path, label, copy]) =>
+    '<li><a href="' + base + path + '"><strong>' + escape(label) + '</strong><span>' + escape(copy) + '</span></a></li>'
+  ).join('') + '</ul><p class="story-resource-links"><a href="#praxis">Weitere Situationen auf dieser Seite</a> · ' + link(base + 'material/', 'Material und Video') + '</p>') +
+  section('praxis-faelle', 'Was sag ich im Live?', '<div class="story-details"><details data-linked-detail id="praxis"><summary>Die acht Praxisfälle ansehen</summary><div class="story-detail-body"><p>Such dir die Situation aus, die gerade vorkommt. Jede Antwort enthält einen Satz, den du direkt sagen kannst.</p><div class="compass">' + practiceExamples + '</div><div class="compass-links">' + compassLinks + '</div></div></details></div>', 'tint') +
   section('beitritt', 'Drei Igel. Gemeinsame Regeln.', '<div class="actions">' + link(charterPath, registrationConfigured ? 'Mitmachen' : 'Charta lesen', registrationConfigured ? 'button primary' : 'button secondary') + '<a id="faq" href="' + charterPath + '#faq">Häufige Fragen</a></div>')
 );
 
@@ -275,8 +316,8 @@ page('wissen/', 'Grundlagen und Quellen | Debattenräume', 'Originaldokumente au
   section('cdj-zehn-fragen', 'Die zehn Fragen des CDJ', foundationCopy('Zehn Fragen des CDJ') + researchCards(['clause'])) +
   section('artikel-14', 'Vier Kategorien in Artikel 14', foundationCopy('Artikel 14 der belgischen Medienregelung') + researchCards(['csa', 'csa-uebersicht', 'csa-faq']), 'tint') +
   section('vergleich', 'Was die Forschung in Belgien beobachtet', foundationCopy('Forschung zum belgischen Modell') + researchCards(['wallonien', 'medien-benelux', 'kommunalwahlen', 'crisp', 'biard-2026'])) +
-  section('wahl-2024', 'Die Regionalwahl 2024', researchCards(['wahl-wallonien-2024', 'wahl-flandern-2024']), 'tint') +
-  section('menschenrechte', 'Menschenrechtliche Grundlagen', foundationCopy('Menschenrechtlicher Bezugsrahmen') + researchCards(['aemr', 'emrk', 'grundgesetz'])) +
+  section('wahl-2024', 'Die Regionalwahl 2024', researchCards(['wahl-wallonien-2024', 'wahl-flandern-2024', 'chez-nous-biard']), 'tint') +
+  section('menschenrechte', 'Menschenrechtliche Grundlagen', foundationCopy('Menschenrechtlicher Bezugsrahmen') + researchCards(['aemr', 'emrk', 'grundgesetz', 'verfassung-belgien'])) +
   section('ndm', 'Neue deutsche Medienmacher*innen', ndmHtml) +
   section('pressekodex', 'Der deutsche Pressekodex', foundationCopy('Der deutsche Pressekodex') + researchCards(['presserat', 'presserat-online']), 'tint') +
   section('toleranz', 'Karl Popper über offene Gesellschaften', researchCards(['popper'])) +

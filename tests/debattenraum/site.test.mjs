@@ -131,7 +131,6 @@ test('Rulebook has 25 stable, collapsed rules, printable examples and matching M
   const homepage = readPage();
   const knowledge = readPage('wissen/');
   assert.doesNotMatch(homepage, /gallilex|Pressekodex/);
-  assert.match(homepage, /Warum wir drei Brandmauern brauchen.*bezahlbares Wohnen/);
   assert.match(homepage, /Was wir von Wallonien lernen können/);
   const matrix = knowledge.split('<table class="rule-table">')[1].split('</table>')[0];
   assert.deepEqual([...matrix.matchAll(/regeln\/#((?:wer|was|wie)-\d+)/g)].map(([, id]) => id), expected);
@@ -145,6 +144,38 @@ test('Rulebook has 25 stable, collapsed rules, printable examples and matching M
     assert.ok(download.includes('[ ] ' + item), item);
   }
   assert.match(readPage('material/'), /host-checkliste\.txt/);
+});
+
+test('The home story connects all three original hedgehogs to their scenes and retained references', () => {
+  const homepage = readPage();
+  const readingOrder = ['warum', 'vertiefen', 'nachpruefen'];
+  let previous = -1;
+  for (const id of readingOrder) {
+    assert.ok(homepage.includes('href="#' + id + '"'));
+    const position = homepage.indexOf('<section id="' + id + '"');
+    assert.ok(position > previous);
+    previous = position;
+  }
+  assert.ok(homepage.indexOf('<section id="belgien"') < homepage.indexOf('<section id="warum"'));
+  assert.match(homepage, /<img src="\/debattenraum\/assets\/belgien-wallonien\.webp"[^>]+alt="[^"]*Wallonien/);
+  assert.ok(homepage.includes('href="#wallonien-hintergrund"'));
+  assert.match(readPage('wissen/'), /Artikel 19 und 25/);
+  const scenes = [...homepage.matchAll(/<li class="wall wall-\d story-scene" id="(wer|was|wie)">([\s\S]*?)<\/li>\s*(?=<li class="wall|<\/ol>)/g)];
+  assert.deepEqual(scenes.map(([, id]) => id), ['wer', 'was', 'wie']);
+  const rulesPage = readPage('regeln/');
+  const cues = {wer:'Mikrofon', was:'Kompass', wie:'Regelbuch'};
+  for (const [, id, scene] of scenes) {
+    assert.ok(scene.includes('/assets/igel-' + id + '_rund.svg'));
+    assert.ok(scene.includes('alt="Igel mit ' + cues[id] + '"'));
+    assert.match(scene, /<blockquote>„.+“<\/blockquote>/);
+    const references = [...scene.matchAll(/href="\/debattenraum\/regeln\/#([^"]+)"/g)];
+    assert.ok(references.some(([, rule]) => rule.startsWith(id + '-')));
+    for (const [, rule] of references) assert.ok(rulesPage.includes('id="' + rule + '"'));
+  }
+  for (const id of ['regeln', 'respekt', 'dialog', 'situationen', 'belgien', 'loesungen', 'praxis', 'beitritt', 'faq']) {
+    assert.equal(homepage.split('id="' + id + '"').length, 2, id);
+  }
+  assert.match(homepage, /<summary>Die drei Antworten ansehen<\/summary>/);
 });
 
 test('Social artwork matches platform dimensions, including transparent overlay', () => {
