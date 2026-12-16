@@ -37,7 +37,7 @@ test('all eight generated profiles keep their contrast palette when the shared C
       const html = fs.readFileSync(path.join(root, 'w/natalie-weber', route, 'index.html'), 'utf8');
       assert.equal(html, before.get(route), `${route}: generator must be idempotent`);
       if (!route) {
-        assert.match(html, /natalie-weber-portrait-20261108\.jpg/);
+        assert.match(html, /natalie-weber-portrait-20261216\.jpg/);
         assert.match(html, /assets\/js\/telephone-booking\.js/);
         assert.match(html, /id="gespraech"/);
       }
