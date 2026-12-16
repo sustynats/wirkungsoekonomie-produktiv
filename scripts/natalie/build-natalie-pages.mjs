@@ -280,7 +280,7 @@ function buildMain() {
           </div>
         </div>
         <figure class="hero-portrait">
-          <img src="${base}../..${PROFILE_PORTRAIT}" alt="Natalie Weber - Physikerin, Nachhaltigkeitsstrategin, Autorin und Musikerin" width="300" height="375" decoding="async">
+          <img src="${base}../..${PROFILE_PORTRAIT}" alt="Natalie Weber - Physikerin, Nachhaltigkeitsstrategin, Autorin und Musikerin" width="1320" height="1313" decoding="async">
         </figure>
       </div>
     </header>
