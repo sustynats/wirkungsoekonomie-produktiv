@@ -9,7 +9,7 @@ import { buildPhoneVerificationPage } from "./build-booking-verification.mjs";
 // indexierbar (kein noindex). Interne Verlinkung; keine "Zur Website"-CTAs.
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SITE = "https://wirkungsoekonomie.de";
-const PROFILE_PORTRAIT = "/assets/img/people/natalie-weber-portrait-20261108.jpg";
+const PROFILE_PORTRAIT = "/assets/img/people/natalie-weber-portrait-20261216.jpg";
 const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // Externe, freigegebene Profile
