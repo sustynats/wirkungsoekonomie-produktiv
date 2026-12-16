@@ -9,7 +9,7 @@ import { buildPhoneVerificationPage } from "./build-booking-verification.mjs";
 // indexierbar (kein noindex). Interne Verlinkung; keine "Zur Website"-CTAs.
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SITE = "https://wirkungsoekonomie.de";
-const PROFILE_PORTRAIT = "/assets/img/people/natalie-weber-portrait-20261216.jpg";
+const PROFILE_PORTRAIT = "/assets/img/people/natalie-weber-portrait-20261216-2.jpg";
 const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // Externe, freigegebene Profile
@@ -55,7 +55,7 @@ const CSS = `
       .btn-ghost { background:transparent; color:#f4efe4; border:1px solid rgba(255,255,255,.32); }
       .btn-ghost:hover { border-color:var(--gold-soft); color:#fff; }
       .hero-portrait { justify-self:center; }
-      .hero-portrait img { width:min(300px,68vw); aspect-ratio:4/5; object-fit:cover; border-radius:18px; border:1px solid rgba(228,199,106,.4); box-shadow:0 24px 60px rgba(0,0,0,.4); }
+      .hero-portrait img { width:min(300px,68vw); height:auto; border-radius:18px; border:1px solid rgba(228,199,106,.4); box-shadow:0 24px 60px rgba(0,0,0,.4); }
       section { padding:clamp(48px,7vw,84px) 0; }
       .section-num { color:#80620c; font-weight:600; letter-spacing:.16em; font-size:.72rem; text-transform:uppercase; }
       h2 { font-size:clamp(1.8rem,3.6vw,2.5rem); margin:12px 0 0; color:var(--navy); }
@@ -280,7 +280,7 @@ function buildMain() {
           </div>
         </div>
         <figure class="hero-portrait">
-          <img src="${base}../..${PROFILE_PORTRAIT}" alt="Natalie Weber - Physikerin, Nachhaltigkeitsstrategin, Autorin und Musikerin" width="300" height="375" decoding="async">
+          <img src="${base}../..${PROFILE_PORTRAIT}" alt="Natalie Weber - Physikerin, Nachhaltigkeitsstrategin, Autorin und Musikerin" width="1320" height="1313" decoding="async">
         </figure>
       </div>
     </header>
