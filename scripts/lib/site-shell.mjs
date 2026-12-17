@@ -66,8 +66,8 @@ ${utility}
       </nav>
       <script src="${esc(base)}assets/js/site-navigation.js?v=20261013-a11y" defer></script>
     </header>`
-    // Keep tag separators while dropping the template's repeated indentation.
-    .replace(/\n[\t ]+(?=<)/g,'\n');
+    // Drop formatting newlines between the fixed navigation elements.
+    .replace(/\n[\t ]*(?=<)/g,'');
 }
 
 // The global footer has the same navigation on every public page. Newsletter
@@ -88,7 +88,7 @@ export function renderSiteFooter(base='',navigation=loadNavigation()){
   }).filter(Boolean).join('\n');
   return fs.readFileSync(path.join(ROOT,'templates/footer-shell.html'),'utf8')
     .replaceAll('{{BASE}}',base).replace('{{FOOTER_NAV}}',groups).replace('{{FOOTER_LEGAL_NAV}}',legal)
-    .replace(/\n[\t ]+(?=<)/g,'\n').trimEnd();
+    .replace(/\n[\t ]*(?=<)/g,'').trimEnd();
 }
 
 export function renderFooterNewsletter(base=''){

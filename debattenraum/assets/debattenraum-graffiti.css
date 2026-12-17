@@ -1,0 +1,74 @@
+/* Graffiti-Schicht für den Debattenraum. Wird nach debattenraum.css geladen. */
+
+.debattenraum{
+  --spray-pink:#C85AC1;   /* Schriftzug Mitte: nur Flächen, Linien, Deko */
+  --spray-lila:#6327A5;   /* Schriftzug unten: auch für Text auf Hell (8,9 : 1 auf Weiß, 7,4 : 1 auf Beton) */
+  --spray-flieder:#C697EC;/* Schriftzug oben: nur Flächen */
+  --beton:#EEEAE5;        /* heller Beton für getönte Abschnitte */
+  --beton-tief:#D7CEC3;   /* Beton der Wand: Kartenrahmen, Linien */
+  --kontur:#111111;       /* schwarze Graffiti-Kontur */
+}
+
+/* 1. Hero: die Wand als Bühne, Text bleibt HTML darunter */
+.debattenraum .hero-graffiti{position:relative;padding-bottom:clamp(1.6rem,4vw,3rem)}
+.debattenraum .graffiti-wand{margin:0;background:#3A1A54;line-height:0}
+.debattenraum .graffiti-wand img{display:block;width:100%;height:auto;aspect-ratio:16 / 9}
+.debattenraum .hero-graffiti .hero-grid{grid-template-areas:"intro" "rules";grid-template-columns:1fr;padding-block:clamp(1.6rem,4vw,3.2rem) 0}
+.debattenraum .hero-graffiti .hero-intro{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:.4rem clamp(1.5rem,4vw,3.5rem);align-items:end}
+.debattenraum .hero-graffiti .hero-intro .hero-label{grid-column:1/-1}
+.debattenraum .hero-graffiti .hero-intro h1{margin-bottom:0}
+.debattenraum .hero-graffiti .hero-intro p:last-child{margin-bottom:.35rem}
+
+/* Tropfkante: lila Farbe läuft in den nächsten Abschnitt */
+.debattenraum .hero-graffiti::after{content:"";position:absolute;left:0;right:0;top:100%;height:clamp(38px,5vw,70px);background:#3A1A54;
+  -webkit-mask:url("/debattenraum/assets/tropfkante.svg") 0 0/100% 100% no-repeat;mask:url("/debattenraum/assets/tropfkante.svg") 0 0/100% 100% no-repeat;pointer-events:none;z-index:1}
+.debattenraum .hero-graffiti + .section{padding-top:calc(clamp(3rem,6vw,6rem) + 2.2rem)}
+
+/* 2. Igel-Karten als aufgeklebte Wandstücke */
+.debattenraum .hero-graffiti .hero-rules ul{gap:clamp(.8rem,2vw,1.4rem)}
+.debattenraum .hero-graffiti .hero-rules li > a{border:3px solid var(--kontur);border-radius:.3rem;box-shadow:6px 6px 0 var(--kontur);transform:rotate(-1.2deg);transition:transform .18s ease,box-shadow .18s ease}
+.debattenraum .hero-graffiti .hero-rules li.area-was > a{transform:rotate(.9deg)}
+.debattenraum .hero-graffiti .hero-rules li.area-wie > a{transform:rotate(-.5deg)}
+.debattenraum .hero-graffiti .hero-rules li > a:hover,.debattenraum .hero-graffiti .hero-rules li > a:focus-visible{transform:rotate(0) translate(-2px,-2px);box-shadow:8px 8px 0 var(--kontur)}
+.debattenraum .hero-graffiti .hero-rules img{border-radius:0;border-inline-end:3px solid var(--kontur)}
+.debattenraum .hero-graffiti .hero-rules li div{border-top:6px solid var(--area-color)}
+.debattenraum .hero-graffiti .hero-rules strong{font-size:1.02rem;letter-spacing:.01em}
+.debattenraum .hero-graffiti .hero-rules h2{color:#fff8ec}
+
+/* 3. Spraystrich unter Abschnittsüberschriften */
+.debattenraum .section > .wrap > h2::after,.debattenraum .hero-rules h2::after{content:"";display:block;width:min(9.5rem,40%);height:.42em;margin-top:.18em;
+  background:linear-gradient(90deg,var(--spray-pink),var(--spray-lila));
+  -webkit-mask:url("/debattenraum/assets/spraystrich.svg") 0 0/100% 100% no-repeat;mask:url("/debattenraum/assets/spraystrich.svg") 0 0/100% 100% no-repeat}
+.debattenraum .hero-rules h2::after{background:linear-gradient(90deg,var(--spray-flieder),var(--spray-pink))}
+
+/* 4. Getönte Abschnitte als heller Beton */
+.debattenraum .tint{background-color:var(--beton);background-image:url("/debattenraum/assets/beton.svg");background-size:240px 240px}
+
+/* 5. Karten, Knöpfe, Aufklapper mit Graffiti-Kontur */
+.debattenraum .wall,.debattenraum .material-grid article,.debattenraum .research-item,.debattenraum .panel{border-inline:2px solid var(--kontur);border-bottom:2px solid var(--kontur);box-shadow:4px 4px 0 var(--kontur);border-radius:.3rem}
+.debattenraum :is(.material-grid article,.research-item,.panel){border-top:2px solid var(--kontur)}
+.debattenraum .wall,.debattenraum .compass-group{border-top-width:7px}
+.debattenraum .wall:hover{box-shadow:6px 6px 0 var(--kontur)}
+.debattenraum .button,.debattenraum .download{border:2px solid var(--kontur);box-shadow:3px 3px 0 var(--kontur);border-radius:.3rem}
+.debattenraum .hero .ghost{border-color:#fff8ec;box-shadow:3px 3px 0 #120818}
+.debattenraum .button:hover,.debattenraum .download:hover{filter:none;transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--kontur)}
+.debattenraum details{border:2px solid var(--kontur);border-radius:.3rem}
+.debattenraum summary::marker{color:var(--spray-lila)}
+.debattenraum .eyebrow{color:var(--spray-lila)}
+.debattenraum .masthead nav .nav-cta{border:2px solid var(--kontur);box-shadow:2px 2px 0 var(--kontur)}
+
+/* 6. Footer: Wandstück-Kante oben */
+.debattenraum .debate-footer{border-top:6px solid var(--kontur)}
+
+@media (max-width:48rem){
+  .debattenraum .hero-graffiti .hero-intro{grid-template-columns:1fr}
+  .debattenraum .hero-graffiti .hero-rules li > a{box-shadow:4px 4px 0 var(--kontur)}
+  .debattenraum .hero-graffiti .hero-rules li div{border-top:0}
+}
+@media (max-width:48rem), (prefers-reduced-motion:reduce){
+  .debattenraum .hero-graffiti .hero-rules li[class] > a{transform:none;transition:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .debattenraum :is(.button,.download):hover{transform:none}
+}
+@media print{.debattenraum .graffiti-wand,.debattenraum .hero-graffiti::after{display:none}}
