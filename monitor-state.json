@@ -23,14 +23,15 @@
     },
     "freigabe-quittung": {
       "firstSeen": "2026-12-17T15:21:01.334Z",
-      "active": false
-    },
-    "editorial-status": {
-      "firstSeen": "2026-12-17T15:22:15.692Z",
-      "active": false
+      "active": true
     }
   },
-  "outbox": [],
+  "outbox": [
+    {
+      "id": "5419032d472fc140aaee1479",
+      "content": "⚠ WÖk-Betriebsstörung\nQuittung freigegebener Fassungen: 30 freigegebene Fassung(en) stehen veroeffentlicht, gelten in der Redaktions-App seit 2 Stunden aber weiter als offen. Die Quittung an den Schreibtisch greift nicht.\nSeit: 2026-12-17T15:21:01.334Z\nhttps://github.com/sustynats/wirkungsoekonomie-produktiv/actions/workflows/ops-discord-monitor.yml"
+    }
+  ],
   "dailyDate": "2026-12-17",
   "public_delivery": {
     "started_at": "2026-09-14T05:06:00.782Z",
@@ -4181,7 +4182,7 @@
       }
     },
     "last_new_at": "2026-11-22T23:20:51.984Z",
-    "checked_at": "2026-12-17T15:22:15.692Z",
+    "checked_at": "2026-12-17T15:36:03.887Z",
     "last_current_new_at": "2026-11-22T22:20:51.616Z"
   },
   "recovery_attempts": [
