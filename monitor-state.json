@@ -17,12 +17,21 @@
       "firstSeen": "2026-11-22T21:21:00.804Z",
       "active": true
     },
-    "delivery-wirkungsticker.yml": {
-      "firstSeen": "2026-12-17T23:13:25.824Z",
+    "delivery-deploy.yml": {
+      "firstSeen": "2026-12-17T23:35:10.260Z",
       "active": true
     }
   },
-  "outbox": [],
+  "outbox": [
+    {
+      "id": "cc34df89df4e81a611ac45de",
+      "content": "✓ WÖk-Störung behoben\nNachrichtenimport\nPrüfung: 2026-12-17T23:35:10.260Z"
+    },
+    {
+      "id": "e43ad1f416a99f135dbaa023",
+      "content": "⚠ WÖk-Betriebsstörung\nWebsite-Auslieferung: Der letzte Lauf ist fehlgeschlagen. Fertige Ergebnisse sind damit nicht als ausgeliefert bestätigt.\nSeit: 2026-12-17T23:35:10.260Z\nhttps://github.com/sustynats/wirkungsoekonomie-produktiv/actions/workflows/ops-discord-monitor.yml"
+    }
+  ],
   "dailyDate": "2026-12-17",
   "public_delivery": {
     "started_at": "2026-09-14T05:06:00.782Z",
@@ -4173,7 +4182,7 @@
       }
     },
     "last_new_at": "2026-11-22T23:20:51.984Z",
-    "checked_at": "2026-12-17T23:21:13.650Z",
+    "checked_at": "2026-12-17T23:35:10.260Z",
     "last_current_new_at": "2026-11-22T22:20:51.616Z"
   },
   "recovery_attempts": [
