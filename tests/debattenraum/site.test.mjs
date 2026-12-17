@@ -17,7 +17,10 @@ test('Public routes, search metadata, share image and staging visibility', () =>
     const url = origin + '/debattenraum/' + route;
     const html = readPage(route);
     assert.ok(html.includes('rel="canonical" href="' + url + '"'));
-    assert.ok(html.includes('property="og:image"'));
+    for (const tag of ['property="og:image"', 'name="twitter:image"']) {
+      assert.ok(html.includes(tag + ' content="' + origin + '/debattenraum/assets/vorschau-graffiti.jpg"'));
+    }
+    assert.match(html, /debattenraum\.css\?v=[0-9a-f]+"[^>]*>\s*<link rel="stylesheet" href="\/debattenraum\/assets\/debattenraum-graffiti\.css\?v=[0-9a-f]+"/);
     assert.ok(sitemap.includes('<loc>' + url + '</loc>'));
     assert.match(html, /<meta name="robots" content="index, follow">/);
     assert.equal(html.match(/<h1(?:\s|>)/g)?.length, 1);
@@ -52,7 +55,8 @@ test('Public routes, search metadata, share image and staging visibility', () =>
   assert.match(homepage, /<h2>Denk an die drei Igel!<\/h2>/);
   assert.match(homepage, /class="nav-cta" href="\/debattenraum\/mitmachen\/">Charta<\/a>/);
   assert.doesNotMatch(homepage, /Schließe dich dem Bündnis an|>Mitmachen</);
-  assert.match(homepage, /class="hero-logo"><img[^>]+logo-debattenraeume\.svg/);
+  assert.match(homepage, /class="graffiti-wand"><picture>\s*<source[^>]+graffiti-wand-640\.webp[^>]*>\s*<img[^>]+graffiti-wand-1280\.webp[^>]+fetchpriority="high"/);
+  assert.match(homepage, /id="beitritt"[^>]*>[^]*?<img class="plaque"[^>]+logo-debattenraeume\.svg/);
   assert.match(readPage('hosts/'), /Hey, denk an die Igelz!/);
   const searchEntrypoints = JSON.parse(read('assets/search/search-curated-entrypoints.json'));
   const debate = searchEntrypoints.find(entry => entry.url === '/debattenraum/');
@@ -146,7 +150,7 @@ test('Rulebook has 25 stable, collapsed rules, printable examples and matching M
   assert.match(readPage('material/'), /host-checkliste\.txt/);
 });
 
-test('The home story connects all three original hedgehogs to their scenes and retained references', () => {
+test('The home story connects all three graffiti badges to their scenes and retained references', () => {
   const homepage = readPage();
   const readingOrder = ['warum', 'vertiefen', 'nachpruefen'];
   let previous = -1;
@@ -165,7 +169,7 @@ test('The home story connects all three original hedgehogs to their scenes and r
   const rulesPage = readPage('regeln/');
   const cues = {wer:'Mikrofon', was:'Kompass', wie:'Regelbuch'};
   for (const [, id, scene] of scenes) {
-    assert.ok(scene.includes('/assets/igel-' + id + '_rund.svg'));
+    assert.ok(scene.includes('/assets/igel-graffiti-' + id + '_rund.webp'));
     assert.ok(scene.includes('alt="Igel mit ' + cues[id] + '"'));
     assert.match(scene, /<blockquote>„.+“<\/blockquote>/);
     const references = [...scene.matchAll(/href="\/debattenraum\/regeln\/#([^"]+)"/g)];

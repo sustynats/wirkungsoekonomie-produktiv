@@ -40,20 +40,23 @@ def text(draw, xy, message, size, fill=ink, serif=False, space=10, width=None):
     draw.multiline_text(xy, message, font=font, fill=fill, spacing=space)
 
 
+def badge_source(area):
+    return out / ("igel-graffiti-" + area["id"] + "_rund.png")
+
+
 def hedgehogs(image, center, size, gap):
     x, y = center
     for i, area in enumerate(areas):
-        path = out / ("igel-" + area["id"] + "_rund.png")
-        with Image.open(path) as original:
+        with Image.open(badge_source(area)) as original:
             badge = ImageOps.contain(original.convert("RGBA"), (size, size))
         image.paste(badge, (x + (i - 1) * (size + gap) - size // 2, y - size // 2), badge)
 
 
 def trio(image, center, width):
     x, y = center
-    with Image.open(out / "igel-trio.png") as original:
-        art = ImageOps.contain(original, (width, width // 3))
-    image.paste(art, (x - art.width // 2, y - art.height // 2))
+    with Image.open(out / "igel-graffiti-trio.png") as original:
+        art = ImageOps.contain(original.convert("RGBA"), (width, width // 3))
+    image.paste(art, (x - art.width // 2, y - art.height // 2), art)
 
 
 def save(image, file):
@@ -82,7 +85,7 @@ def pdf(file, size, heading, subtitle, entries, closing):
             badge = ""
             if area:
                 badge_size = 10 if compact else 16
-                badge_file = out / ("igel-" + area["id"] + "_rund.png")
+                badge_file = badge_source(area)
                 raster_file = Path(directory) / badge_file.name
                 with Image.open(badge_file) as original:
                     raster = ImageOps.contain(original.convert("RGBA"), (128, 128), Image.Resampling.LANCZOS)
@@ -120,7 +123,7 @@ text(draw, (65, 60), "DENK AN DIE DREI IGEL!", 26, lavender)
 text(draw, (65, 150), "Drei Brandmauern.\nEine offene Debatte.", 57, paper, True)
 for i, (label, _) in enumerate(data["host"]):
     y = 520 + i*139
-    with Image.open(out / ("igel-" + areas[i]["id"] + "_rund.png")) as original:
+    with Image.open(badge_source(areas[i])) as original:
         badge = ImageOps.contain(original.convert("RGBA"), (102, 102))
     image.paste(badge, (64, y), badge)
     text(draw, (197,y), label, 44, aubergine, True)

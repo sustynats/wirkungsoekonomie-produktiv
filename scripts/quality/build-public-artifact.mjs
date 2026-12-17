@@ -134,7 +134,7 @@ const publicReleaseAssetRewrites = [...publicReleaseAssets.entries()].flatMap(([
   releaseAssetReferenceVariants(relative).map((variant) => [variant, url]),
 );
 const publicReleaseAssetRewriteMap = new Map(publicReleaseAssetRewrites);
-const publicReleaseAssetPattern = /(?:https:\/\/wirkungsoekonomie\.de\/|\/|(?:\.\.\/){1,8})?(?:assets\/audio|assets\/video|assets\/pdf|assets\/downloads|assets\/img\/blog|content\/governance|public\/downloads|docs)\/[^"'<>\\]+?\.(?:docx|mp3|mp4|pdf|png|xlsx|zip)(?=[?#"'<>\\\s]|$)/gi;
+const publicReleaseAssetPattern = /(?:https:\/\/wirkungsoekonomie\.de\/|\/|(?:\.\.\/){1,8})?(?:(?:assets\/audio|assets\/video|assets\/pdf|assets\/downloads|assets\/img\/blog|content\/governance|public\/downloads|docs)\/[^"'<>\\]+?\.(?:docx|mp3|mp4|pdf|png|xlsx|zip)|debattenraum\/assets\/graffiti-(?:sharepic-4zu5|story-9zu16|wand-16zu9)\.jpg)(?=[?#"'<>\\\s]|$)/gi;
 
 function rewritePublicReleaseAssetReferences(content) {
   if (!publicReleaseAssets.size) return content;
@@ -910,9 +910,8 @@ function validatePublicArtifactSafety() {
 
 function prunePublicArtifact() {
   const references = collectArtifactReferences();
-  // The purple raster variants are inputs for print and video rendering.
-  // Deliver them on Pages only if they are used online or offered as downloads.
-  const debateRenderVariants = /^debattenraum\/assets\/igel-(wer|was|wie|trio)(_(rund|figur|schild|sticker))?\.png$/;
+  // Raster sources for print and video belong in the site only when referenced.
+  const debateRenderVariants = /^debattenraum\/assets\/igel-(?:(wer|was|wie|trio)(_(rund|figur|schild|sticker))?|graffiti-(?:(?:wer|was|wie)_rund|trio))\.png$/;
   const prunableAssetPrefixes = [
     "assets/audio/",
     "assets/downloads/",

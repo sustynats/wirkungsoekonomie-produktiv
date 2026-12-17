@@ -157,7 +157,9 @@ test('actual artifact rewrite maps only opted-in images, retaining suffixes and 
   const relative = 'assets/img/blog/example.png';
   const imageUrl = publicReleaseImageUrl(relative, Buffer.from('unchanged public bytes'), MEDIA_IMAGE_RELEASE_BASE);
   const pdf = 'assets/pdf/example.pdf', pdfUrl = 'https://github.com/example/releases/download/v1/example.pdf';
-  const context = {publicReleaseAssets: new Map([[relative,imageUrl],[pdf,pdfUrl]])};
+  const graffiti = 'debattenraum/assets/graffiti-story-9zu16.jpg';
+  const graffitiUrl = publicReleaseImageUrl(graffiti, Buffer.from('public campaign JPEG'), MEDIA_IMAGE_RELEASE_BASE);
+  const context = {publicReleaseAssets: new Map([[relative,imageUrl],[pdf,pdfUrl],[graffiti,graffitiUrl]])};
   vm.createContext(context);
   vm.runInContext(source.slice(start, end), context);
   for (const prefix of ['', '/', '../', '../../', 'https://wirkungsoekonomie.de/']) {
@@ -170,6 +172,7 @@ test('actual artifact rewrite maps only opted-in images, retaining suffixes and 
   const untouched = '<img src="/assets/img/blog/not-opted-in.png"><p>Unchanged reader text.</p>';
   assert.equal(context.rewritePublicReleaseAssetReferences(untouched), untouched);
   assert.equal(context.rewritePublicReleaseAssetReferences('<a href="/' + pdf + '">PDF</a>'), '<a href="' + pdfUrl + '">PDF</a>');
+  assert.equal(context.rewritePublicReleaseAssetReferences('<a href="/' + graffiti + '" download>Story</a>'), '<a href="' + graffitiUrl + '" download>Story</a>');
 });
 
 test('the real image release registry matches the complete unchanged local originals', () => {
@@ -209,7 +212,9 @@ test('the real image release registry matches the complete unchanged local origi
     'assets/img/blog/2026-08-27-tv-duell-wirkungsoekonomische-systemanalyse.png',
   ];
   assert.deepEqual(Object.keys(manifest.assets).filter(key => key.startsWith('assets/img/')).sort(), optedIn.sort());
-  assert.equal(verifyPublicReleaseImages(repo, new Map(Object.entries(manifest.assets))), optedIn.length);
+  const graffiti = ['sharepic-4zu5', 'story-9zu16', 'wand-16zu9'].map(name => 'debattenraum/assets/graffiti-' + name + '.jpg');
+  for (const relative of graffiti) assert.ok(manifest.assets[relative].startsWith(MEDIA_IMAGE_RELEASE_BASE));
+  assert.equal(verifyPublicReleaseImages(repo, new Map(Object.entries(manifest.assets))), optedIn.length + graffiti.length);
 });
 
 function fixture(dateien) {

@@ -65,16 +65,27 @@ function download(name, label) {
   return '<a class="download" href="' + assets + name + '" download>' + escape(label) + ' <span aria-hidden="true">↓</span></a>';
 }
 
-const trio = '<img src="' + assets + 'igel-trio.svg" width="96" height="32" alt="">';
+const trio = '<img src="' + assets + 'igel-graffiti-trio_klein.png" width="96" height="32" alt="" fetchpriority="low">';
 const logoAlt = 'Logo des Bündnisses für demokratische Debattenräume: drei Igel mit Mikrofon, Kompass und Regelbuch vor einer lila Kuppel';
-const logo = '<img class="plaque" src="' + assets + 'logo-debattenraeume.svg" width="1200" height="1200" alt="' + escape(logoAlt) + '">';
+const logo = '<img class="plaque" src="' + assets + 'logo-debattenraeume.svg" width="1200" height="1200" alt="' + escape(logoAlt) + '" loading="lazy" decoding="async" fetchpriority="low">';
 const charterPath = base + 'mitmachen/';
 const header = '<header class="masthead"><div class="wrap masthead-inner"><a class="brand" href="' + base + '">' + trio + '<span>Bündnis für demokratische<br><strong>Debattenräume</strong></span></a><nav aria-label="Debattenraum"><a href="' + base + '#regeln">Die drei Igel</a><a href="' + base + 'hosts/">Host-Kit</a><a class="nav-cta" href="' + charterPath + '">' + (registrationConfigured ? 'Mitmachen' : 'Charta') + '</a></nav></div></header>';
 const footer = '<footer class="debate-footer"><div class="wrap"><div><a class="footer-logo" href="' + base + '">' + logo + '</a><p>Eine Initiative der <a href="/">Wirkungsökonomie</a>.</p></div><nav aria-label="Weiterführende Links"><a href="' + base + 'regeln/">Regelwerk</a><a href="' + base + 'wissen/">Grundlagen und Quellen</a><a href="' + base + 'kontakt/">Kontakt und Korrekturen</a><a href="' + base + 'datenschutz/">Datenschutz</a><a href="' + base + 'nutzungsbedingungen/">Nutzungsbedingungen</a><a href="/impressum/">Impressum</a></nav></div></footer>';
 const template = readFileSync('templates/debattenraum.html', 'utf8');
 const assetVersion = (file) => createHash('sha256').update(readFileSync(join(root, 'assets', file))).digest('hex').slice(0, 12);
 const cssVersion = assetVersion('debattenraum.css');
+const graffitiVersion = assetVersion('debattenraum-graffiti.css');
 const jsVersion = assetVersion('debattenraum.js');
+const shareImage = site + assets + 'vorschau-graffiti.jpg';
+const wallMobile = assets + 'graffiti-wand-640.webp';
+const wallMobileMedia = '(width <= 480px)';
+const wallVariants = [800, 1280, 1920].map(width => assets + 'graffiti-wand-' + width + '.webp ' + width + 'w').join(', ');
+const wallPreload = '  <link rel="preload" as="image" href="' + wallMobile + '" media="' + escape(wallMobileMedia) + '" fetchpriority="high">\n' +
+  '  <link rel="preload" as="image" imagesrcset="' + wallVariants + '" imagesizes="100vw" media="(width > 480px)" fetchpriority="high">\n';
+const heroFonts = ['source-sans-3-400', 'source-serif-4-400', 'source-serif-4-400-italic', 'source-sans-3-700'];
+const heroFontPreloads = heroFonts.map(font =>
+  '  <link rel="preload" as="font" href="/assets/fonts/' + font + '.woff2" type="font/woff2" crossorigin>\n'
+).join('');
 const sitemapUrls = [];
 function page(path, title, summary, markup, indexable = true) {
   const file = join(root, path);
@@ -83,7 +94,8 @@ function page(path, title, summary, markup, indexable = true) {
   const html = template.replace(/{{([A-Z]+)}}/g, (_, key) => ({
     TITLE: escape(title), DESCRIPTION: escape(summary), CANONICAL: url,
     ROBOTS: indexable ? '<meta name="robots" content="index, follow">' : '<meta name="robots" content="noindex, nofollow">',
-    HEADER: header, FOOTER: footer, CONTENT: markup, CSSVERSION: cssVersion, JSVERSION: jsVersion
+    HEADER: header, FOOTER: footer, CONTENT: markup, SHAREIMAGE: shareImage, HEROPRELOAD: path === '' ? wallPreload + heroFontPreloads : '',
+    CSSVERSION: cssVersion, GRAFFITIVERSION: graffitiVersion, JSVERSION: jsVersion
   })[key]);
   writeFileSync(join(file, 'index.html'), html);
   if (indexable) sitemapUrls.push(url);
@@ -94,17 +106,24 @@ function intro(title, text, label = 'Debattenräume') {
 }
 
 const areaTitle = ({ label, topic }) => label + ' - ' + topic;
-const hedgehog = (file, size, alt = '') => '<img src="' + assets + escape(file) + '" width="' + size + '" height="' + size + '" alt="' + escape(alt) + '">';
-const badge = ({ id }, size = 32, alt) => hedgehog('igel-' + id + '_rund.svg', size, alt);
+const hedgehog = (file, size, alt = '', lazy = false) => '<img src="' + assets + escape(file) + '" width="' + size + '" height="' + size + '" alt="' + escape(alt) + '"' +
+  (lazy ? ' loading="lazy" decoding="async" fetchpriority="low"' : '') + '>';
+const badge = ({ id }, size = 32, alt) => hedgehog('igel-graffiti-' + id + '_rund.webp', size, alt, true);
 const areaList = (items) => '<ul class="area-list">' + items.map(([label, copy], i) => (
   '<li>' + badge(areas[i]) + '<div><strong>' + escape(label) + '</strong> ' + escape(copy) + '</div></li>'
 )).join('') + '</ul>';
 const homeClaim = (area) => area.id === 'wer' ? 'Ich schütze die Bühne.' : area.claim;
-const quickRules = areas.map((area) => '<li class="area-' + area.id + '"><a href="#' + area.id + '">' + hedgehog(area.image, 132) +
+const quickRules = areas.map((area) => '<li class="area-' + area.id + '"><a href="#' + area.id + '">' + hedgehog('igel-graffiti-' + area.id + '.webp', 600, '', true) +
   '<div><strong>' + escape(area.label + ' ' + area.character) + '</strong><span class="quick-claim">' + escape(homeClaim(area)) + '</span></div></a></li>').join('');
-const hero = `<section class="hero"><div class="wrap hero-grid">
+const wallAlt = 'Illustration im Graffiti-Stil auf einer Betonwand: der Schriftzug „WER? WAS? WIE?“, darunter drei Igel mit Mikrofon, Kompass und Regelbuch.';
+const hero = `<section class="hero hero-graffiti">
+  <figure class="graffiti-wand"><picture>
+    <source media="${escape(wallMobileMedia)}" srcset="${wallMobile}">
+    <img src="${assets}graffiti-wand-1280.webp" srcset="${wallVariants}" sizes="100vw"
+      width="1920" height="1080" fetchpriority="high" alt="${escape(wallAlt)}">
+  </picture></figure>
+  <div class="wrap hero-grid">
   <div class="hero-intro"><p class="hero-label">Bündnis für demokratische Debattenräume</p><h1>Drei Brandmauern.<br><em>Eine offene Debatte.</em></h1><p>Jemand will ans Mikrofon, der Chat wechselt das Thema und eine Behauptung kommt immer wieder. Welcher Igel hilft dir wann?</p></div>
-  <div class="hero-logo">${logo}</div>
   <div class="hero-rules"><h2>Denk an die drei Igel!</h2><ul>${quickRules}</ul><p class="hero-motto">Hart in der Sache. Respektvoll zum Menschen.</p>
   <p class="hero-practice"><a href="#warum">Zum Beispiel-Live</a></p></div>
 </div></section>`;
@@ -151,7 +170,7 @@ const storyHtml = `<section id="warum" class="section story-section"><div class=
 
 const walloniaIntro = `<section id="belgien" class="section tint"><div class="wrap"><h2>Wo liegt Wallonien?</h2><div class="map-intro">
   <div>${prose(web.get('Wallonien auf einen Blick'))}<p><a class="text-link" href="#wallonien-hintergrund">Mehr zum belgischen Vorbild</a></p></div>
-  <figure><img src="${assets}belgien-wallonien.webp" width="1200" height="830" alt="Belgien liegt zwischen Frankreich, den Niederlanden und Deutschland. Wallonien ist im Süden lila hervorgehoben, Flandern liegt nördlich davon. Brüssel und Luxemburg sind markiert." decoding="async"><figcaption>Karte aus Daten von <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a></figcaption></figure>
+  <figure><img src="${assets}belgien-wallonien.webp" width="1200" height="830" alt="Belgien liegt zwischen Frankreich, den Niederlanden und Deutschland. Wallonien ist im Süden lila hervorgehoben, Flandern liegt nördlich davon. Brüssel und Luxemburg sind markiert." loading="lazy" decoding="async" fetchpriority="low"><figcaption>Karte aus Daten von <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a></figcaption></figure>
 </div></div></section>`;
 
 const deepenHtml = section('vertiefen', 'Vertiefen', '<div class="story-details">' +
@@ -173,7 +192,7 @@ page('', 'Bündnis für demokratische Debattenräume', description,
     '<li><a href="' + base + path + '"><strong>' + escape(label) + '</strong><span>' + escape(copy) + '</span></a></li>'
   ).join('') + '</ul><p class="story-resource-links"><a href="#praxis">Weitere Situationen auf dieser Seite</a> · ' + link(base + 'material/', 'Material und Video') + '</p>') +
   section('praxis-faelle', 'Was sag ich im Live?', '<div class="story-details"><details data-linked-detail id="praxis"><summary>Die acht Praxisfälle ansehen</summary><div class="story-detail-body"><p>Such dir die Situation aus, die gerade vorkommt. Jede Antwort enthält einen Satz, den du direkt sagen kannst.</p><div class="compass">' + practiceExamples + '</div><div class="compass-links">' + compassLinks + '</div></div></details></div>', 'tint') +
-  section('beitritt', 'Drei Igel. Gemeinsame Regeln.', '<div class="actions">' + link(charterPath, registrationConfigured ? 'Mitmachen' : 'Charta lesen', registrationConfigured ? 'button primary' : 'button secondary') + '<a id="faq" href="' + charterPath + '#faq">Häufige Fragen</a></div>')
+  section('beitritt', 'Drei Igel. Gemeinsame Regeln.', '<div class="logo-download">' + logo + '<div class="actions">' + link(charterPath, registrationConfigured ? 'Mitmachen' : 'Charta lesen', registrationConfigured ? 'button primary' : 'button secondary') + '<a id="faq" href="' + charterPath + '#faq">Häufige Fragen</a></div></div>')
 );
 
 const ruleSummaries = readJson('regel-kurz.json');
@@ -274,6 +293,11 @@ const campaign = read('kampagne.md');
 const clip = campaign.split('## Sprechertext, ca. 60 Sekunden\n')[1].split('## Kurze Videobeschreibung')[0].trim();
 const caption = campaign.split('## Kurze Videobeschreibung\n')[1].split('## Einblendung')[0].trim();
 const materials = [
+  ['graffiti-sharepic-4zu5.jpg', 'Graffiti-Sharepic', '1080 × 1350 · JPG'],
+  ['graffiti-story-9zu16.jpg', 'Graffiti-Story', '1080 × 1920 · JPG'],
+  ['graffiti-wand-16zu9.jpg', 'Graffiti-Wand', '1920 × 1080 · JPG'],
+  ['igel-graffiti-trio.webp', 'Die drei Igel im Graffiti-Stil', '1440 × 480 · WebP'],
+  ['vorschau-graffiti.jpg', 'Graffiti-Linkvorschau', '1200 × 630 · JPG'],
   ['live-overlay.png', 'Live-Overlay', '1080 × 1920 · PNG mit Transparenz'],
   ['info-karte.png', 'Infokarte', '1080 × 1080 · PNG'],
   ['story-teaser.png', 'Story-Teaser', '1080 × 1920 · PNG'],
