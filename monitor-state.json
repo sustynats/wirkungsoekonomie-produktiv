@@ -17,16 +17,17 @@
       "firstSeen": "2026-11-22T21:21:00.804Z",
       "active": true
     },
-    "delivery-wirkungsticker.yml": {
-      "firstSeen": "2026-12-17T12:39:32.592Z",
-      "active": true
-    },
     "delivery-deploy.yml": {
       "firstSeen": "2026-12-17T12:39:32.592Z",
       "active": true
     }
   },
-  "outbox": [],
+  "outbox": [
+    {
+      "id": "934971db6c75213cf8fa3933",
+      "content": "✓ WÖk-Störung behoben\nNachrichtenimport\nPrüfung: 2026-12-17T13:21:11.473Z"
+    }
+  ],
   "dailyDate": "2026-12-17",
   "public_delivery": {
     "started_at": "2026-09-14T05:06:00.782Z",
@@ -4177,7 +4178,7 @@
       }
     },
     "last_new_at": "2026-11-22T23:20:51.984Z",
-    "checked_at": "2026-12-17T13:06:21.970Z",
+    "checked_at": "2026-12-17T13:21:11.473Z",
     "last_current_new_at": "2026-11-22T22:20:51.616Z"
   },
   "recovery_attempts": [
