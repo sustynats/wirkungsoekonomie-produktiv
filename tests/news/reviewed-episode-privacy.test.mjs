@@ -25,13 +25,15 @@ function projection(relative) {
   return fs.readFileSync(path.join(root, relative.replace(/^_site\//, '')), 'utf8');
 }
 
-test('matches the approved name references across the real generated routes, feeds and source index', () => {
+test('allows only reviewed name references in generated routes, feeds and the source index', () => {
+  // The permanent article keeps the approved references. Recent listings and
+  // feeds may rotate the article out as new editions are published.
+  assert.equal(blocked.test(article), true, detailPath);
   const files = [detailPath, '_site/wirkungsticker/analysen/index.html', '_site/news/feed.json', feedPath,
     '_site/wirkungsticker/analyse/feed.xml', '_site/wirkungsticker/data/stories.json', 'assets/search/search-index.json'];
   for (const file of files) {
-    const text = projection(file);
-    assert.match(text, blocked, file);
-    assert.doesNotMatch(textForProductionNameCheck(root, file, text), blocked, file);
+    const checked = textForProductionNameCheck(root, file, projection(file));
+    assert.equal(blocked.test(checked), false, file);
   }
   const entries = [{ url: route, description: tagline }];
   assert.doesNotMatch(textForProductionNameCheck(root, corePath, JSON.stringify(entries)), blocked);
@@ -49,6 +51,9 @@ test('projections leave additional or unrelated production references visible to
   assert.match(textForProductionNameCheck(root, corePath, JSON.stringify(duplicated)), blocked);
   const overridden = { id: url, url, summary: tagline + ' Erstellt mit ChatGPT.' };
   assert.match(textForProductionNameCheck(root, feedPath, JSON.stringify({ items: [overridden] })), /Erstellt mit ChatGPT/);
+  const unrelatedItem = { url: 'https://wirkungsoekonomie.de/anderer-beitrag/', summary: 'Erstellt mit ChatGPT.' };
+  const rotatedFeed = JSON.stringify({ items: [unrelatedItem] });
+  assert.equal(textForProductionNameCheck(root, feedPath, rotatedFeed), rotatedFeed);
 });
 
 test('a stale approved hash or any unrelated privacy finding still blocks publication', () => {
