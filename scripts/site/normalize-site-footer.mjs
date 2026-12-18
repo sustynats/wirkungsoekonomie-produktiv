@@ -54,7 +54,7 @@ if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.
     let after=normalizeSiteFooter(before,base,renderFormerFooterLinks(relative,base),relative);
     if(process.argv.includes('--artifact')){
       // The English edition is deliberately offline in the public artifact.
-      after=after.replace(`<a href="${base}en/" data-nav-match="en/">English</a>\n`,'');
+      after=after.replace(`<a href="${base}en/" data-nav-match="en/">English</a>`,'');
     }
     if(after!==before){fs.writeFileSync(file,after);changed++;}
   }
