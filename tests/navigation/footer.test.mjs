@@ -1,6 +1,10 @@
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {renderSiteFooter,renderFooterNewsletter,renderFormerFooterLinks,loadNavigation} from '../../scripts/lib/site-shell.mjs';
 import {normalizeSiteFooter} from '../../scripts/site/normalize-site-footer.mjs';
 import {assertPollScriptPolicy} from '../../scripts/polls/privacy.mjs';
@@ -12,6 +16,22 @@ test('footer uses navigation data once per destination',()=>{
   const hrefs=[...footer.matchAll(/\bhref="([^"]+)"/g)].map(match=>match[1]);
   assert.equal(hrefs.length,new Set(hrefs).size);
   assert.doesNotMatch(footer,/<form|<script|data-woek-newsletter/);
+});
+test('artifact normalization omits the deferred English link from the compact footer', t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'public-footer-'));
+  t.after(() => fs.rmSync(directory, {recursive:true, force:true}));
+  const file = path.join(directory, '_site', 'beispiel', 'index.html');
+  fs.mkdirSync(path.dirname(file), {recursive:true});
+  const before = '<body><main>Existing public content</main></body>';
+  fs.writeFileSync(file, before);
+  const englishLink = 'href="../en/"';
+  assert.ok(normalizeSiteFooter(before, '../').includes(englishLink));
+  const script = fileURLToPath(new URL('../../scripts/site/normalize-site-footer.mjs', import.meta.url));
+  execFileSync(process.execPath, [script, '--artifact'], {cwd:directory});
+  const html = fs.readFileSync(file, 'utf8');
+  assert.match(html, /Existing public content/);
+  assert.match(html, /Impressum/);
+  assert.ok(!html.includes(englishLink));
 });
 test('missing and old global footers become the same footer; article footer remains',()=>{
   const article='<main><article>Unchanged text<footer class="article-footer">Article source</footer></article></main>';
