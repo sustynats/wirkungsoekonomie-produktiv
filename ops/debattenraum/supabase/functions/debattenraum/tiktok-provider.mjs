@@ -1,5 +1,6 @@
 const authorization = 'https://www.tiktok.com/v2/auth/authorize/';
 const api = 'https://open.tiktokapis.com';
+const tiktokCallback = 'https://apphost.wirkungsoekonomie.de/debattenraum/auth/tiktok/';
 const utf8 = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true });
 const receiptLifetime = 45;
@@ -62,7 +63,6 @@ export function createTikTokProvider(config, fetcher = fetch, now = Date.now) {
   const ready = enabled && clientId && clientSecret?.length >= 32 && tiktokKey && tiktokSecret && serviceRole && secret?.length >= 32;
   const authCallback = supabase + '/auth/v1/callback';
   const bridgeAuthorize = supabase + '/functions/v1/debattenraum/oauth/authorize';
-  const tiktokCallback = supabase + '/functions/v1/debattenraum/oauth/callback';
   const websiteCallback = origin + '/debattenraum/auth/tiktok/callback/';
   const scope = profileScope ? 'user.info.basic,user.info.profile' : 'user.info.basic';
   let receiptKey;

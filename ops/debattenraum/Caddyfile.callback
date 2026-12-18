@@ -1,0 +1,30 @@
+apphost.wirkungsoekonomie.de {
+	log {
+		output discard
+	}
+	header {
+		>Cache-Control "no-store"
+		>Referrer-Policy "no-referrer"
+		>X-Content-Type-Options "nosniff"
+	}
+
+	@callback {
+		method GET
+		path /debattenraum/auth/tiktok/
+	}
+	handle @callback {
+		rewrite * /functions/v1/debattenraum/oauth/callback
+		reverse_proxy https://fganranxrdyewbjpvubx.supabase.co {
+			header_up Host {upstream_hostport}
+			header_up -Authorization
+			header_up -Cookie
+			header_up -Referer
+		}
+	}
+	handle {
+		respond 404
+	}
+	handle_errors {
+		respond "Die TikTok-Bestätigung ist gerade nicht erreichbar." 503
+	}
+}

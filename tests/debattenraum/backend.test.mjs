@@ -8,6 +8,7 @@ const db = 'https://db.example.invalid';
 const callback = db + '/auth/v1/callback';
 const bridge = db + '/functions/v1/debattenraum/oauth/';
 const websiteCallback = origin + '/debattenraum/auth/tiktok/callback/';
+const tiktokCallback = 'https://apphost.wirkungsoekonomie.de/debattenraum/auth/tiktok/';
 const providerState = '00000000-0000-4000-8000-000000000075';
 const loginUrl = 'https://www.tiktok.com/v2/auth/authorize/';
 const actor = '00000000-0000-4000-8000-000000000001';
@@ -191,7 +192,7 @@ test('Only an Auth state for this TikTok login is signed and the return stays bo
   assert.equal(destination.origin + destination.pathname,loginUrl);
   assert.equal(destination.searchParams.get('client_key'),'fake-tiktok');
   assert.equal(destination.searchParams.get('scope'),'user.info.basic');
-  assert.equal(destination.searchParams.get('redirect_uri'),bridge+'callback');
+  assert.equal(destination.searchParams.get('redirect_uri'),tiktokCallback);
   assert.deepEqual(f.events[0],['authorize',{provider:'custom:tiktok',redirect_to:websiteCallback,
     code_challenge:challenge,code_challenge_method:'s256'}]);
   const state = destination.searchParams.get('state');
@@ -238,7 +239,7 @@ test('The bridge exchanges credentials server-side, revokes the TikTok token and
   assert.deepEqual(f.events.find(([op])=>op==='revoke'),['revoke','provider-only-access']);
   const request = f.events.find(([op])=>op==='token')[1];
   assert.equal(request.client_key,'fake-tiktok');
-  assert.equal(request.redirect_uri,bridge+'callback');
+  assert.equal(request.redirect_uri,tiktokCallback);
   assert.ok(!('client_id' in request));
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   const finalCharacter = alphabet.indexOf(result.access_token.at(-1));
