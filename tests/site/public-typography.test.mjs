@@ -14,6 +14,17 @@ test('normalizes visible, encoded and typographic hyphens without changing numbe
   assert.equal(hasNonstandardDash(result),false);
 });
 
+test('dialog podcast retains approved typography without changing the existing podcast rules', () => {
+  const title = 'Der neue Kompass – Im Dialog';
+  const markup = `<h1>${title}</h1><p>2026–2028</p>`;
+  for (const route of ['podcast/im-dialog/index.html', 'podcast/im-dialog/s01e01/index.html', 'feeds/podcast-im-dialog.xml']) {
+    assert.equal(normalizePublicationTypography(markup, route), markup);
+  }
+  assert.equal(normalizePublicationTypography(markup, 'podcast/index.html'), markup.replace('2026–2028', '2026-2028'));
+  assert.equal(normalizePublicationTypography(markup, 'podcast/fruehere-folge/index.html'), markup.replaceAll('–', '-'));
+  assert.equal(isFrozenPublicationSource('content/podcast/im-dialog.json'), true);
+});
+
 test('news source protection is bounded to its directory on both path formats',()=>{
   assert.equal(isFrozenPublicationSource('data/news/editorial-analyses.json'),true);
   assert.equal(isFrozenPublicationSource('data\\news\\snapshots\\source.json'),true);

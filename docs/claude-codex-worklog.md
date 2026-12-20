@@ -648,3 +648,25 @@ Der erste Artefaktlauf wurde wegen eines relativen Links auf /verstehen/verstehe
 
 - **Referenz:** Der vollständig geprüfte P1.4-Bericht ist die neue Build-Basis: 18.168/18.168 aktive Routen erreichbar, 17.416 in höchstens drei Klicks, vollständige Sitemap- und Suchabdeckung sowie 0 footerlose Seiten, Suchweiterleitungen, defekte Skip-Links, Mehrfachmarkierungen und Links auf Weiterleitungen.
 - **Gate:** Jeder Pull Request erzeugt weiterhin JSON und Markdown als CI-Artefakt. Der Lauf bricht nun bei neuen Navigationsfehlern, sinkender anteiliger Drei-Klick-, Sitemap- oder Suchabdeckung sowie zusätzlichen deutschen Header-/Footer-Varianten ab.
+
+## 2026-12-20 - Der neue Kompass - Im Dialog
+
+| Prüffeld | Stand |
+| --- | --- |
+| Veröffentlichung | Website- und RSS-Generatoren auf lokalem Branch vorbereitet. |
+| Staffel und Folge | Staffel 1 „Wirtschaft und Wohlstand“, S01E01. |
+| Freigabe | Reihen-Cover gestalterisch freigegeben. Veröffentlichungsfreigabe für S01E01 ausstehend. |
+| Website | Vorgesehen: [Reihe](https://wirkungsoekonomie.de/podcast/im-dialog/) und [S01E01](https://wirkungsoekonomie.de/podcast/im-dialog/s01e01/). |
+| RSS | Vorgesehen: [Eigenständiger Feed](https://wirkungsoekonomie.de/feeds/podcast-im-dialog.xml). |
+| Spotify | Kontozuordnung, Prüfung auf vorhandene Reihe, Einreichung und öffentliche Erreichbarkeit ausstehend. |
+| SHA-256 | Ausstehend bis zur geprüften MP3-Übergabe. |
+| Medienprüfung | Geprüfte MP3, private WAV und finale Shownotes ausstehend. Laufzeit-, Dekodier-, Metadaten-, Quellen- und Anonymitätsprüfung folgen mit der Übergabe. |
+| Cover | Spotify/RSS-JPEG lokal übernommen. Website-WebP ausstehend. Öffentliche Abrufprüfung folgt nach Freigabe. |
+
+Claude übergibt je Folge `Der_neue_Kompass_Im_Dialog_SxxEyy.mp3`, die gleichnamige private WAV und `SHOWNOTES_Der_neue_Kompass_Im_Dialog_SxxEyy.md`. Die geprüfte MP3 ist die Auslieferungsdatei. Prüfbefund und Archivmaterial bleiben im privaten Produktionsbereich. Die öffentliche Gesprächspartnerbezeichnung lautet „Anonymer Gesprächspartner aus dem Wirkungsinstitut“.
+
+Codex prüft die Übergabe mit `scripts/podcast/check-im-dialog.mjs prepare` und rendert die lokale Vorschau mit `scripts/podcast/build-podcast-pages.mjs --dialog-preview`. Der Veröffentlichungskatalog `content/podcast/im-dialog.json` enthält ausschließlich veröffentlichte oder für den unmittelbar bevorstehenden, freigegebenen Website-Release bestätigte Folgen. Die Folgenkennung bestimmt URL und GUID. Ein freigegebener Release verwendet einen eigenen Tag `podcast-im-dialog-sxxeyy` und das originale MP3-Asset. Bei Wiederaufnahme zuerst Folge, Release-Tag und Dateiprüfsumme abgleichen. Bereits passende Assets werden wiederverwendet. Bei einem Konflikt den Release anhalten.
+
+Nach der fassungsgebundenen Freigabe den Repository-Branch- und PR-Prozess nutzen. Auslieferung, Cover, Feed und bestehende Reihe am Live-Stand prüfen. Spotify verarbeitet den bereits erreichbaren neuen RSS-Feed. Vor der Einreichung Konto und Bestand erneut im Dashboard prüfen. Einreichung und öffentliche Sichtbarkeit im Arbeitslog separat dokumentieren.
+
+Die lokale Layoutvorschau wurde bei 390, 820 und 1440 Pixeln geprüft. Die RSS-Vorlage ist wohlgeformtes XML. Synthetische Prüfdaten bestätigten die Generierung mehrerer Staffeln, die unveränderte Wiedergabe der Quellenangaben, stabile GUIDs, den Schutz gegen doppelte Kennungen und die wiederholbare Medienprüfung. Die acht Bestandsfolgen werden mit leerem Dialog-Katalog bytegleich erzeugt. Bestandsfeed und die acht bestehenden Folgenseiten waren beim Live-Abruf erreichbar. Die produktive Prüfung des Dialog-Feeds und des Release-Audios steht mit S01E01 aus.

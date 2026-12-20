@@ -26,7 +26,7 @@ for(const file of files){
   // Test fixtures and the normalizer encode the very characters being tested.
   if(source && /(?:^|\/)(?:tests|test)\//.test(path.relative(root,file)))continue;
   const input=fs.readFileSync(file,'utf8');
-  const output=normalizePublicationTypography(input);
+  const output=normalizePublicationTypography(input, path.relative(root,file).split(path.sep).join('/'));
   if(input!==output){changed++;if(!check)fs.writeFileSync(file,output);}
 }
 console.log(`${check?'Checked':'Normalized'} publication typography: ${changed} files ${check?'with nonstandard dashes':'updated'}.`);
