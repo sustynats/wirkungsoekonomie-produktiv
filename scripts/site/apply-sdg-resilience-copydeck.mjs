@@ -278,7 +278,7 @@ function updateHomepage() {
     kicker: "WAS PREISE, BERICHTE UND GEWINNE BISLANG NICHT ZEIGEN",
     title: "Gewinn und Wachstum reichen nicht als Maßstab.",
     subtitle:
-      "Und zentrale Kontrolle ist keine Lösung. Die Wirkungsökonomie gibt Märkten, Politik, Kapital und öffentlichen Entscheidungen einen besseren Kompass: Wirkung statt Kapital, Systemresilienz statt Blindflug.",
+      "Und zentrale Kontrolle ist keine Lösung. Die Wirkungsökonomie gibt Märkten, Politik, Kapital und öffentlichen Entscheidungen einen besseren Kompass: Wirkung lenkt Kapital. Die Folgen für Menschen, Planet und Demokratie sollen in Entscheidungen und Rückkopplungen eingehen.",
   });
   html = html.replace(
     /<p class="lead-statement"><strong>Gewinn ist nicht das Problem\.<\/strong>[\s\S]*?<\/p>/,

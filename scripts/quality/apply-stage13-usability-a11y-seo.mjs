@@ -6,7 +6,7 @@ const SITE = "https://wirkungsoekonomie.de";
 const TODAY = "2026-05-31";
 
 const mainPages = [
-  ["index.html", "/", "Wirkung statt Kapital | Wirkungsökonomie", "Die Wirkungsökonomie erklärt, wie Daten, Bewertung, Anreize und Lernen positive Netto-Wirkung für Mensch, Planet und Demokratie sichtbar und steuerbar machen.", "Wirkung statt Kapital"],
+  ["index.html", "/", "Wirkung lenkt Kapital | Wirkungsökonomie", "Die Wirkungsökonomie erklärt, wie Daten, Bewertung, Anreize und Lernen positive Netto-Wirkung für Mensch, Planet und Demokratie sichtbar und steuerbar machen.", "Wirkung lenkt Kapital"],
   ["verstehen.html", "/verstehen.html", "Wirkungsökonomie verstehen | Einstieg", "Verstehen, was Wirkung in der Wirkungsökonomie bedeutet: neutral, relational und bewertet am Referenzrahmen SDGs, Agenda 2030 und SDG+.", "Wirkungsökonomie verstehen"],
   ["verstehen/woek-auf-einer-seite/index.html", "/verstehen/woek-auf-einer-seite/", "WÖk auf einer Seite | Master-Map der Wirkungsökonomie", "Die Wirkungsökonomie kompakt erklärt: Wirkungsblindheit, Daten, Bewertung, Grenzen, Rückkopplung, Lernen und positive Netto-Wirkung.", "WÖk auf einer Seite"],
   ["wirkungsfelder/index.html", "/wirkungsfelder/", "Wirkungsfelder | Mensch, Planet und Demokratie", "Wirkungsfelder der Wirkungsökonomie: Alltag, Wirtschaft, Staat, Öffentlichkeit, Wissen, Planet und Resilienz als verbundene Handlungsräume.", "Wirkungsfelder der Wirkungsökonomie"],

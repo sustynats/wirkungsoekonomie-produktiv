@@ -74,6 +74,12 @@ export function normalizePublicContent(root, options={}) {
     const original=fs.readFileSync(file,'utf8');let html=normalizeShareMetadata(original);
     // JSON mirrors are machine access points, not duplicate editorial pages.
     if(rel.startsWith('api/'))html=normalizeMachineMirror(html);
+    // The portal builders reimport these lines from earlier source documents.
+    if(rel.startsWith('wirkungsfelder/'))html=outsideRaw(html,part=>part
+      .replaceAll('Wirkung statt Kapital. Für Mensch, Planet und Demokratie.', 'Wirkung lenkt Kapital. Für Mensch, Planet und Demokratie.')
+      .replaceAll('Verbindet Einzelsteuern unter dem Prinzip Wirkung statt Kapital.', 'Verbindet einzelne Steuern so, dass die Folgen wirtschaftlichen Handelns für ihre Bemessung relevant werden.')
+      .replaceAll('Kurzcheck Wirkung statt Kapital', 'Kurzcheck „Wirkung lenkt Kapital“')
+      .replaceAll('Leitbild Mensch-Planet-Demokratie, Wirkung statt Kapital, WÖk-IDs', 'Leitbild Mensch-Planet-Demokratie, Wirkung lenkt Kapital, WÖk-IDs'));
     for(const [id,label] of Object.entries(headingAnchors[route] || {})){
       if(html.includes(`id="${id}"`))continue;
       html=html.replace(/<h([1-6])\b([^>]*)>([\s\S]*?)<\/h\1>/gi,(whole,level,attrs,body)=>!/(?:^|\s)id=/.test(attrs)&&visible(body)===label?`<h${level}${attrs} id="${id}">${body}</h${level}>`:whole);
