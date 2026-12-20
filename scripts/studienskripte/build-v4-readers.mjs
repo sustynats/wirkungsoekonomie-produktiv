@@ -19,7 +19,16 @@ const rows = [];
 for (const item of manifest.lectures) {
   const sourcePath = `${master}/${item.public_path}`, source = fs.readFileSync(sourcePath, 'utf8');
   if (createHash('sha256').update(source).digest('hex') !== item.public_sha256) throw new Error(`Unknown public source: ${item.lecture_id}`);
-  const body = displayBodies[displayIndex++];
+  let body = displayBodies[displayIndex++];
+  if (item.lecture_id === 'WOEK-G-BASE-002') {
+    body = body
+      .replace(/^# V02 · Wirkung statt Kapital$/m, '# V02 · Wirkung lenkt Kapital\n\n> Die Leitformel dieser Onlinefassung wurde am 20. Dezember 2026 aktualisiert.')
+      .replace('„Wirkung statt Kapital“ heißt nicht „Kapital ist unwichtig“. Ohne Kapital lassen sich viele Lösungen nicht bauen. Gemeint ist:', '„Wirkung lenkt Kapital“ beschreibt, wie die Folgen einer Investition die Entscheidung beeinflussen sollen. Ohne Kapital lassen sich viele Lösungen nicht finanzieren. Für die Bewertung gilt:')
+      .replace('den WÖk-Satz „Wirkung statt Kapital“ nicht-antagonistisch erklären.', 'erklären, wie die Wirkungsökonomie Kapital an nachvollziehbaren Folgen ausrichtet.')
+      .replace('„Wirkung statt Kapital heißt, politische Ziele schlagen Recht.“', '„Politische Wirkungsziele stehen über geltendem Recht.“')
+      .replace('Der Titel klingt zuerst radikal: Wirkung statt Kapital. Aber wir werfen Kapital nicht weg.', 'Was bedeutet es, Kapital an seinen Folgen auszurichten?')
+      .replace('Wirkung statt Kapital bedeutet also nicht: Geld ist unwichtig. Es bedeutet: Geld bekommt wieder die Rolle eines Mittels und Signals - nicht die Rolle einer vollständigen Beschreibung von Erfolg.', 'Geld ermöglicht Investitionen und gibt wirtschaftliche Signale. Welche Folgen diese Investitionen haben, muss eigens geprüft werden.');
+  }
   const title = /^#\s+(.+)$/m.exec(body)?.[1];
   if (!title) throw new Error(`Missing title: ${sourcePath}`);
   const slug = item.lecture_id.toLowerCase();
