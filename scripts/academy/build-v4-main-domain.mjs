@@ -44,7 +44,9 @@ function readPublicLecture(entry) {
   const title = publicNwiLabel(
     heading.replace(new RegExp(`^${code}\\s*[·:–-]?\\s*`), "").trim(),
   );
-  return { ...entry, title: title || entry.display_code };
+  // V02 keeps its authored source heading and uses the current claim on the website.
+  const webTitle = entry.lecture_id === "WOEK-G-BASE-002" ? "Wirkung lenkt Kapital" : title;
+  return { ...entry, title: webTitle || entry.display_code };
 }
 
 const studyEntries = manifest.lectures
