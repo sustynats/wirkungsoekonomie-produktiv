@@ -682,3 +682,7 @@ Die Creator-Kontoprüfung bestätigte den Zugriff auf die bestehende Wirkungsök
 Die vollständige Fassung mit Signatur und beide freigegebenen Cover liegen vor. Das Website-WebP ist in der lokalen Vorbereitung übernommen. Die Vorschau enthält S01E01 mit geprüften Shownotes, vollständiger Quellenliste, Audioplayer und separater RSS-Struktur. MP3 und WAV wurden vollständig dekodiert. Die Audiopakete und dekodierten Samples stimmen mit der Übergabe überein. Gemessene Laufzeit 909,230 Sekunden, Anzeige 15:09. Der Abruf der Vorschau-MP3 stimmt mit der im privaten Prüfbericht dokumentierten SHA-256-Prüfsumme überein.
 
 Die Vorschau wurde auf Smartphone-, Tablet- und Desktop-Breite geprüft. Die freigegebenen Cover werden auf den vorgesehenen Oberflächen korrekt geladen. Die Prüfung hielt eine technische Encoder-Kennung im MP3-Wiedergabeheader fest. Der Prüfablauf trennt die Vorschau von freigabefähigen Dateien und hält den Veröffentlichungskatalog leer. Die Entscheidung zur Encoder-Kennung, die erforderliche Stimmkennzeichnung und die ausdrückliche Freigabe stehen aus. Die WAV verbleibt im privaten Archiv.
+
+### Produktionsvorgabe für die weiteren Dialogfolgen
+
+Natalie hat Originalaufnahmen der Stimmen und den Zusammenschnitt durch Claude vorgegeben. Die Tonquellen werden intern mit der konkret gelieferten Dateifassung abgeglichen. Für S01E01 ist die Herkunftsprüfung zum aktuellen Export offen. Die Folge bleibt im Freigabestatus.
