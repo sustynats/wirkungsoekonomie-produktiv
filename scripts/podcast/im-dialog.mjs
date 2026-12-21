@@ -51,6 +51,7 @@ export function validateEpisode(episode) {
   for (const key of ["seasonTitle", "title", "subtitle", "description"]) {
     requireField(text(episode[key]), key);
   }
+  requireField(episode.additionalNotes === undefined || text(episode.additionalNotes), "weitere Angaben");
   requireField(Number.isSafeInteger(episode.duration) && episode.duration > 0, "Laufzeit in Sekunden");
   requireField(Number.isSafeInteger(episode.bytes) && episode.bytes > 0 && episode.bytes < 2 ** 31, "Dateigröße");
   requireField(typeof episode.sha256 === "string" && /^[a-f0-9]{64}$/.test(episode.sha256), "SHA-256");
@@ -69,6 +70,7 @@ export function loadDialog(root) {
   const seasons = new Map();
   const episodes = catalog.episodes.map((entry) => {
     const episode = validateEpisode(entry);
+    requireField(!episode.previewOnly, "freigabefähige Episodendatei");
     requireField(!ids.has(episode.id), "eindeutige Folgenkennung");
     requireField(!hashes.has(episode.sha256), "eindeutige Veröffentlichungsdatei");
     requireField(!seasons.has(episode.season) || seasons.get(episode.season) === episode.seasonTitle, "einheitlicher Staffeltitel");
@@ -122,8 +124,8 @@ ${[...episodes].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishe
       <title>${esc(episode.title)}</title>
       <link>${episode.url}</link>
       <guid isPermaLink="true">${episode.url}</guid>
-      <description>${esc(episode.description)}</description>
-      <content:encoded>${esc(`<p>${esc(episode.subtitle)}</p>${paragraphs(episode.description)}${sourcesList(episode.sources)}`)}</content:encoded>
+      <description>${esc(plainDescription(episode.description))}</description>
+      <content:encoded>${esc(`<p>${esc(episode.subtitle)}</p>${paragraphs(episode.description)}${sourcesList(episode.sources)}${episode.additionalNotes ? paragraphs(episode.additionalNotes) : ""}`)}</content:encoded>
       ${episode.publishedAt ? `<pubDate>${new Date(episode.publishedAt).toUTCString()}</pubDate>` : ''}
       <enclosure url="${episode.audio}" length="${episode.bytes}" type="audio/mpeg" />
       <itunes:subtitle>${esc(episode.subtitle)}</itunes:subtitle>
@@ -169,6 +171,10 @@ export const seriesSchema = {
   publisher: { "@type": "Organization", name: publisher },
 };
 
+export function withoutPreviewScripts(html) {
+  return html.replace(/<script\b[^>]*\bsrc="[^"]+"[^>]*><\/script>/g, "");
+}
+
 function page({ title, description, url, base, content, structuredData, layoutParts, preview }) {
   const { header, footer } = layoutParts(base);
   const schema = JSON.stringify({ "@context": "https://schema.org", ...structuredData }).replaceAll("<", "\\u003c");
@@ -199,9 +205,9 @@ function page({ title, description, url, base, content, structuredData, layoutPa
   <script type="application/ld+json">${schema}</script>
 </head>
 <body>
-  ${header}
+  ${preview ? withoutPreviewScripts(header) : header}
   <main id="inhalt" data-pagefind-body>${content}</main>
-  ${footer}
+  ${preview ? withoutPreviewScripts(footer) : footer}
   ${preview ? "" : '<script src="/assets/js/main.js"></script>'}
 </body>
 </html>
@@ -209,8 +215,18 @@ function page({ title, description, url, base, content, structuredData, layoutPa
 }
 
 const breadcrumb = (tail) => `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Start</a> / <a href="/podcast/">Podcast</a> / ${tail}</nav>`;
-const paragraphs = (description) => description.split(/\r?\n\s*\r?\n/).map((part) =>
-  `<p>${esc(part).replaceAll("\n", "<br>")}</p>`).join("\n");
+const plainDescription = (description) => description.replace(/\*\*([^*\n]+)\*\*/g, "$1");
+const inline = (part) => esc(part).replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+const paragraphs = (description) => description.split(/\r?\n\s*\r?\n/).map((part) => {
+  const lines = part.split("\n");
+  const bulletStart = lines.findIndex((line) => line.startsWith("- "));
+  if (bulletStart < 0 || !lines.slice(bulletStart).every((line) => line.startsWith("- "))) {
+    return `<p>${inline(part).replaceAll("\n", "<br>")}</p>`;
+  }
+  const lead = lines.slice(0, bulletStart).map(inline).join("<br>");
+  const bullets = lines.slice(bulletStart).map((line) => `<li>${inline(line.slice(2))}</li>`);
+  return `${lead ? `<p>${lead}</p>` : ""}<ul>${bullets.join("")}</ul>`;
+}).join("\n");
 const sourcesList = (sources) => `<ul>${sources.map(({ label, url }) => `<li><a href="${esc(url)}">${esc(label)}</a></li>`).join("")}</ul>`;
 
 function seriesPage(catalog, layoutParts, preview, hasCover) {
@@ -238,16 +254,17 @@ function seriesPage(catalog, layoutParts, preview, hasCover) {
       </div>
       ${cover(hasCover)}
     </section>
+    ${preview ? '<section class="section"><p>Lokale Freigabevorschau</p></section>' : ""}
     ${list}` });
 }
 
 function episodePage(episode, layoutParts, preview, hasCover, localAudio) {
   const date = episode.publishedAt && new Intl.DateTimeFormat("de-DE", { dateStyle: "long", timeZone: "Europe/Berlin" }).format(new Date(episode.publishedAt));
   const audio = localAudio ? `/audio/${episode.filename}` : episode.audio;
-  return page({ title: episode.title, description: episode.description, url: episode.url,
+  return page({ title: episode.title, description: episode.description && plainDescription(episode.description), url: episode.url,
     base: "../../../", layoutParts, preview, structuredData: {
       "@type": "PodcastEpisode", name: episode.title, alternativeHeadline: episode.subtitle, url: episode.url,
-      description: episode.description, image: site + webCover, datePublished: episode.publishedAt,
+      description: episode.description && plainDescription(episode.description), image: site + webCover, datePublished: episode.publishedAt,
       episodeNumber: episode.number, partOfSeason: { "@type": "PodcastSeason", seasonNumber: episode.season, name: episode.seasonTitle },
       partOfSeries: seriesSchema, duration: episode.duration && `PT${episode.duration}S`,
       associatedMedia: episode.duration && { "@type": "MediaObject", contentUrl: episode.audio, encodingFormat: "audio/mpeg" },
@@ -266,7 +283,8 @@ function episodePage(episode, layoutParts, preview, hasCover, localAudio) {
       ${cover(hasCover)}
     </section>
     ${episode.description ? `<section class="section"><h2>Über die Folge</h2>${paragraphs(episode.description)}</section>` : ""}
-    ${episode.sources ? `<section class="section"><h2>Quellen</h2>${sourcesList(episode.sources)}</section>` : ""}` });
+    ${episode.sources ? `<section class="section"><h2>Quellen</h2>${sourcesList(episode.sources)}
+      ${episode.additionalNotes ? paragraphs(episode.additionalNotes) : ""}</section>` : ""}` });
 }
 
 export function writeDialog(output, catalog, layoutParts, { preview = false, candidate, hasCover = true } = {}) {
@@ -285,7 +303,10 @@ export function writeDialog(output, catalog, layoutParts, { preview = false, can
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, contents);
   };
-  write(`${dialogPath}index.html`, seriesPage(catalog, layoutParts, preview, hasCover));
+  const seriesCatalog = preview && candidate?.duration
+    ? { ...catalog, episodes: [...catalog.episodes, candidate] }
+    : catalog;
+  write(`${dialogPath}index.html`, seriesPage(seriesCatalog, layoutParts, preview, hasCover));
   write(feedPath, renderFeed(catalog, preview && candidate?.duration ? candidate : undefined));
   for (const episode of [...catalog.episodes, ...(candidate ? [candidate] : [])]) {
     write(`${dialogPath}${episode.id.toLowerCase()}/index.html`, episodePage(episode, layoutParts, preview, hasCover, episode === candidate));

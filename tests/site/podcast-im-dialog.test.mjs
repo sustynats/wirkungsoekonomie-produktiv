@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import {
-  catalogPath, dialogPath, episodeIdentity, feedPath, loadDialog, rssCover, site, webCover, writeDialog,
+  catalogPath, dialogPath, episodeIdentity, feedPath, loadDialog, rssCover, site, validateEpisode, webCover, writeDialog,
 } from "../../scripts/podcast/im-dialog.mjs";
 
 test("the dialog catalog only emits confirmed episodes and keeps their routes and GUIDs stable", (t) => {
@@ -33,6 +33,21 @@ test("the dialog catalog only emits confirmed episodes and keeps their routes an
     sources: [{ label: "Quelle mit A & B", url: "https://example.org/?a=1&b=2" }],
   };
   const later = { ...first, id: "S03E02", seasonTitle: "Spätere Staffel", sha256: "b".repeat(64) };
+  const candidate = validateEpisode({
+    ...first, publishedAt: undefined, previewOnly: true,
+    description: "Erster Absatz\n\n**Merkpunkte**\n- Erster Punkt\n- Zweiter Punkt",
+    additionalNotes: "Musik: Freigegebener Credit.",
+  });
+  const previewDir = path.join(root, "preview");
+  writeDialog(previewDir, loadDialog(root), layout, { preview: true, candidate });
+  const previewEpisode = read(`preview${dialogPath}s01e01/index.html`);
+  assert.match(previewEpisode, /<strong>Merkpunkte<\/strong><\/p><ul><li>Erster Punkt<\/li>/);
+  assert.match(previewEpisode, /Musik: Freigegebener Credit/);
+  assert.match(previewEpisode, /src="\/audio\/Der_neue_Kompass_Im_Dialog_S01E01\.mp3"/);
+  assert.doesNotMatch(read(`preview${feedPath}`), /<pubDate>/);
+  assert.match(read(`preview${dialogPath}index.html`), /href="\/podcast\/im-dialog\/s01e01\/"/);
+  save([{ ...first, previewOnly: true }]);
+  assert.throws(() => loadDialog(root), /freigabefähige Episodendatei/);
   write(rssCover, "fixture");
   write(webCover, "fixture");
   save([later, first]);

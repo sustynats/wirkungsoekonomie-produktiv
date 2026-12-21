@@ -50,6 +50,7 @@ function readNotes(file) {
       .join("\n\n"),
     duration: Number(match[1] || 0) * 3600 + Number(match[2]) * 60 + Number(match[3]),
     sources,
+    ...(sections.get("Weitere Angaben") ? { additionalNotes: sections.get("Weitere Angaben") } : {}),
     explicit: explicit === "ja",
   };
 }
@@ -80,7 +81,7 @@ function audioHash(file, codec) {
     "-map", "0:a:0", "-c:a", codec, "-f", "hash", "-hash", "sha256", "-"]).trim();
 }
 
-function cleanAudio(source, destination, kind, episode, required) {
+function cleanAudio(source, destination, kind, episode, required, previewOnly) {
   const original = fs.statSync(source, { bigint: true });
   const before = readAudio(source, kind);
   const approvedFields = new Map([
@@ -104,7 +105,12 @@ function cleanAudio(source, destination, kind, episode, required) {
 
   const after = readAudio(destination, kind);
   const remaining = Object.entries(after.format.tags || {});
-  check(after.streams.length === 1 && !after.chapters.length && !Object.keys(after.audio.tags || {}).length &&
+  const streamTags = Object.entries(after.audio.tags || {});
+  const hasPlaybackIdentifier = kind === "mp3" && streamTags.length === 1 &&
+    streamTags[0][0] === "encoder" && /^(Lavf|Lavc|LAME)[A-Za-z0-9. ]*$/.test(streamTags[0][1]);
+  check(previewOnly || !hasPlaybackIdentifier,
+    "Technische Encoder-Kennung im MP3-Wiedergabeheader. Veröffentlichung zur Prüfung anhalten.");
+  check(after.streams.length === 1 && !after.chapters.length && (!streamTags.length || hasPlaybackIdentifier) &&
     remaining.length === keep.size && remaining.every(([key, value]) => keep.get(key.toLowerCase()) === value),
     "Bereinigte Datei enthält abweichende Metadaten oder eine vorgeschriebene Kennzeichnung ging verloren.");
   const properties = ["codec_name", "sample_rate", "channels", "channel_layout", "bits_per_sample"];
@@ -115,12 +121,12 @@ function cleanAudio(source, destination, kind, episode, required) {
   const now = fs.statSync(source, { bigint: true });
   check(original.ino === now.ino && original.mtimeNs === now.mtimeNs && original.size === now.size,
     "Eingabedatei wurde während der Prüfung verändert. Übergabe erneut prüfen.");
-  return Number(after.format.duration);
+  return { duration: Number(after.format.duration), hasPlaybackIdentifier };
 }
 
 function requiredMetadata(file) {
   const review = JSON.parse(fs.readFileSync(file, "utf8"));
-  check(review && Object.keys(review).length === 2 &&
+  check(review && Object.keys(review).every((key) => ["mp3", "wav", "manuallyVerifiedSources"].includes(key)) &&
     ["mp3", "wav"].every((key) => review[key] && Object.getPrototypeOf(review[key]) === Object.prototype),
     "Metadatenprüfung: Je ein Objekt für mp3 und wav mit den vorgeschriebenen vorhandenen Feldern angeben.");
   return review;
@@ -138,7 +144,7 @@ async function installCleanAudio(staged, output) {
   }
 }
 
-async function checkSource({ url }, index) {
+async function checkSource({ url }, index, manual) {
   try {
     let response = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(15000) });
     if (!response.ok) {
@@ -146,12 +152,14 @@ async function checkSource({ url }, index) {
       await response.body?.cancel();
     }
     check(response.ok, "Quelle nicht erreichbar");
+    return "http";
   } catch {
+    if (manual.includes(url)) return "manuell";
     throw new Error(`Quellenlink ${index + 1} konnte nicht automatisch bestätigt werden. Original manuell prüfen.`);
   }
 }
 
-async function prepare(id, input, output, reviewFile) {
+async function prepare(id, input, output, reviewFile, previewOnly) {
   const { filename } = episodeIdentity(id);
   const catalog = loadDialog(process.cwd());
   check(!catalog.episodes.some((episode) => episode.id === id), "Folgenkennung bereits im Veröffentlichungskatalog.");
@@ -164,20 +172,23 @@ async function prepare(id, input, output, reviewFile) {
     "Kandidatendatei außerhalb des Repositorys ablegen.");
   const required = requiredMetadata(reviewFile);
   const notes = readNotes(path.join(input, names[2]));
+  const manual = required.manuallyVerifiedSources ?? [];
+  check(Array.isArray(manual) && manual.every((url) => notes.sources.some((source) => source.url === url)),
+    "Manuell bestätigte Quellen müssen mit den Original-URLs aus den Shownotes übereinstimmen.");
   const stage = fs.mkdtempSync(path.join(folder, ".podcast-audio-"));
   try {
     const stagedMp3 = path.join(stage, names[0]);
     const stagedWav = path.join(stage, names[1]);
-    const durationExact = cleanAudio(path.join(input, names[0]), stagedMp3, "mp3", { id, ...notes }, required.mp3);
-    cleanAudio(path.join(input, names[1]), stagedWav, "wav", { id, ...notes }, required.wav);
+    const { duration: durationExact, hasPlaybackIdentifier } = cleanAudio(
+      path.join(input, names[0]), stagedMp3, "mp3", { id, ...notes }, required.mp3, previewOnly);
+    cleanAudio(path.join(input, names[1]), stagedWav, "wav", { id, ...notes }, required.wav, previewOnly);
     check(Math.round(durationExact) === notes.duration,
       "MP3: Laufzeit stimmt auf die nächste Sekunde gerundet nicht mit den Shownotes überein.");
-    // The catalog records the hash and size of the cleaned, verified MP3.
     const measured = await digest(fs.createReadStream(stagedMp3));
-    const episode = { id, ...notes, ...measured };
+    const episode = { id, ...notes, ...measured, ...(previewOnly && { previewOnly: true }) };
     validateEpisode(episode);
     check(!catalog.episodes.some((published) => published.sha256 === episode.sha256), "Audiodatei bereits im Veröffentlichungskatalog.");
-    await Promise.all(episode.sources.map(checkSource));
+    const sourceChecks = await Promise.all(episode.sources.map((source, index) => checkSource(source, index, manual)));
     const json = JSON.stringify(episode, null, 2) + "\n";
     check(!fs.existsSync(output) || fs.readFileSync(output, "utf8") === json,
       "Kandidatendatei existiert mit abweichendem Inhalt. Separaten Arbeitsstand verwenden.");
@@ -191,7 +202,8 @@ async function prepare(id, input, output, reviewFile) {
     } catch (error) {
       if (error.code !== "EEXIST" || fs.readFileSync(output, "utf8") !== json) throw error;
     }
-    console.log(`${id}: MP3 und WAV bereinigt, Audioströme und dekodierte Samples identisch. MP3 ${durationExact.toFixed(3)} s, ${episode.bytes} Bytes, SHA-256 ${episode.sha256}. ${episode.sources.length} Quellen-URLs erreichbar.`);
+    console.log(`${id}: Audioströme und dekodierte Samples der MP3 und WAV identisch mit der Eingabe. MP3 ${durationExact.toFixed(3)} s, ${episode.bytes} Bytes, ${previewOnly ? "Vorschau-" : ""}SHA-256 ${episode.sha256}. ${sourceChecks.length} Quellen geprüft (${sourceChecks.filter((status) => status === "manuell").length} manuell).`);
+    if (hasPlaybackIdentifier) console.log("Die MP3-Vorschau enthält ausschließlich die technische Encoder-Kennung im Wiedergabeheader.");
   } finally {
     fs.rmSync(stage, { recursive: true, force: true });
   }
@@ -216,9 +228,11 @@ async function verifyAudio(id) {
 
 const [mode, id, input, output, reviewFile] = process.argv.slice(2);
 try {
-  if (mode === "prepare" && id && input && output && reviewFile) await prepare(id, input, output, reviewFile);
+  if (["prepare", "prepare-preview"].includes(mode) && id && input && output && reviewFile) {
+    await prepare(id, input, output, reviewFile, mode === "prepare-preview");
+  }
   else if (mode === "verify-audio" && id && !input) await verifyAudio(id);
-  else throw new Error("Aufruf: check-im-dialog.mjs prepare SxxEyy EINGABE KANDIDAT.json METADATENPRÜFUNG.json | verify-audio SxxEyy");
+  else throw new Error("Aufruf: check-im-dialog.mjs [prepare|prepare-preview] SxxEyy EINGABE KANDIDAT.json METADATENPRÜFUNG.json | verify-audio SxxEyy");
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

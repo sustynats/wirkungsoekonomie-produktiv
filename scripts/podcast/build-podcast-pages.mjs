@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { coverAlt, episodeIdentity, loadDialog, previewHead, seriesChoice, seriesSchema, validateEpisode, webCover, writeDialog } from "./im-dialog.mjs";
+import { coverAlt, episodeIdentity, loadDialog, previewHead, seriesChoice, seriesSchema, validateEpisode, webCover, withoutPreviewScripts, writeDialog } from "./im-dialog.mjs";
 
 const root = process.cwd();
 const site = "https://wirkungsoekonomie.de";
@@ -388,9 +388,8 @@ if (mode === "--dialog-preview" && output) {
     }
   }
   const hasCover = fs.existsSync(path.join(dir, webCover));
-  const hub = indexPage(episodes, true, hasCover)
-    .replace("<head>", (head) => head + "\n    " + previewHead)
-    .replace(/^    <script src="[^"]+main\.js[^"]*"><\/script>\n/m, "");
+  const hub = withoutPreviewScripts(indexPage(episodes, true, hasCover))
+    .replace("<head>", (head) => head + "\n    " + previewHead);
   fs.mkdirSync(path.join(dir, "podcast"), { recursive: true });
   fs.writeFileSync(path.join(dir, "podcast", "index.html"), hub);
   writeDialog(dir, dialog, layoutParts, { preview: true, candidate, hasCover });
