@@ -64,14 +64,14 @@ const html = `<!doctype html>
   <link rel="canonical" href="${url}">
   <link rel="icon" type="image/svg+xml" href="/assets/img/brand/favicon.svg">
   <link rel="stylesheet" href="/assets/css/style.css">
-  <link rel="stylesheet" href="/assets/css/satire-book.css">
+  <link rel="stylesheet" href="/assets/css/satire-book.css?v=2">
   <meta name="search_title" content="${esc(title)}">
   <meta name="search_section" content="Bibliothek">
   <meta name="search_type" content="${esc(book.genre)}">
   <meta property="og:type" content="book">
   <meta property="og:locale" content="de_DE">
   <meta property="og:site_name" content="Wirkungsökonomie">
-  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:title" content="${esc(`${book.genre} von ${book.author} | ${book.title}`)}">
   <meta property="og:description" content="${esc(book.description)}">
   <meta property="og:url" content="${url}">
   <meta property="og:image" content="${site + socialCover}">
@@ -85,24 +85,27 @@ const html = `<!doctype html>
 <body>
   ${renderSiteHeader('../', 'de')}
   <main class="satire-book" data-pagefind-body>
-    <section class="hero book-hero" aria-labelledby="book-title">
-      <nav class="breadcrumb" aria-label="Brotkrumennavigation">
-        <a href="/">Start</a> / <a href="${publicationsUrl}">Publikationen von Natalie Weber</a>
-      </nav>
-      <div class="book-hero-grid">
-        <div class="book-copy">
-          <p class="hero-kicker">${esc(book.genre)} von ${esc(book.author)}</p>
-          <h1 class="hero-title" id="book-title">${esc(book.title)}</h1>
-          <p class="book-subtitle">${esc(book.subtitle)}</p>
-          <p>Das Buch, das Friedrich Merz hätte schreiben können.</p>
-          <p>${esc(book.description)}</p>
-          <p class="book-note">Natalie Weber ist die Autorin dieser politischen Satire. Die fiktiven Szenen sind im Buch als solche erkennbar. Das Cover zeigt eine KI-generierte satirische Illustration von Friedrich Merz.</p>
-          ${actions}
-          <p class="book-edition">${book.pages} Seiten · PDF · ${editionSize} MB · Version ${book.version} · Textstand <time datetime="${book.textDate}">${textDate}</time></p>
+    <section class="hero satire-hero" aria-labelledby="book-title">
+      <div class="satire-hero-content">
+        <nav class="breadcrumb" aria-label="Brotkrumennavigation">
+          <a href="/">Start</a> / <a href="${publicationsUrl}">Publikationen von Natalie Weber</a>
+        </nav>
+        <div class="book-hero-grid">
+          <div class="book-copy">
+            <p class="book-byline"><strong class="book-genre">${esc(book.genre)}</strong><span>von ${esc(book.author)}</span></p>
+            <h1 class="hero-title" id="book-title">${esc(book.title)}</h1>
+            <p class="book-subtitle">${esc(book.subtitle)}</p>
+            <p>Das Buch, das Friedrich Merz hätte schreiben können.</p>
+            <p>${esc(book.description)}</p>
+            <p class="book-note"><strong>Friedrich Merz ist Gegenstand der Satire.</strong> Das Buch kennzeichnet die fiktiven Szenen und führt die Analyse dokumentierter Vorgänge in eigenen Abschnitten.</p>
+            ${actions}
+            <p class="book-edition">${book.pages} Seiten · PDF · ${editionSize} MB · Version ${book.version} · Textstand <time datetime="${book.textDate}">${textDate}</time></p>
+          </div>
+          <figure class="book-cover">
+            <img src="${cover}" alt="${esc(coverAlt)}" width="1200" height="1800" fetchpriority="high">
+            <figcaption>KI-generierte satirische Illustration</figcaption>
+          </figure>
         </div>
-        <figure class="book-cover">
-          <img src="${cover}" alt="${esc(coverAlt)}" width="1200" height="1800" fetchpriority="high">
-        </figure>
       </div>
     </section>
 
