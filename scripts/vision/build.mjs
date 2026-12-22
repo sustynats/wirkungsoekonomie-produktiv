@@ -74,8 +74,11 @@ function sources(ids) {
 }
 const shortcuts = [["/vision/","Vision"],["/vision/dein-leben/","Dein Leben"],["/vision/gesamtsystem/","Wie alles zusammenhängt"],["/vision/simulator/","Selbst rechnen"],["/vision/finanzierung/","Finanzierung"],["/vision/wissenschaft/","Wissenschaft"],["/vision/transformation/","Der Weg bis 2040"],["/vision/quellen/","Quellen"]];
 const layers = [["/vision/","Erleben"],["/vision/#system","Verstehen"],["/vision/methodik/","Zahlen und Belege prüfen"]];
-const byPage = (items,route) => items.map(([url,label])=>`<a href="${url}"${url===route?' aria-current="page"':""}>${label}</a>`).join("");
-const areaNav = (route) => `<nav class="v-nav" aria-label="Vision 2040">${byPage(shortcuts,route)}</nav><nav class="v-levels" aria-label="Vertiefung">${byPage(layers,route)}</nav>`;
+const byPage = (items, route, current = "page") => items.map(([url,label])=>`<a href="${url}"${url===route?` aria-current="${current}"`:""}>${label}</a>`).join("");
+function areaNav(route) {
+  const layerCurrent = shortcuts.some(([url]) => url === route) ? "location" : "page";
+  return `<nav class="v-nav" aria-label="Vision 2040">${byPage(shortcuts,route)}</nav><nav class="v-levels" aria-label="Vertiefung">${byPage(layers,route,layerCurrent)}</nav>`;
+}
 const openSections = new Set(["dein-leben","simulator","produkte-preise","wirkungssteuer","wirkungseinkommen","finanzierung","methodik","quellen","transformation","realitaetscheck"]);
 function plainSection(slug) {
   const [,example,terms] = plain[slug];

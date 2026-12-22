@@ -144,6 +144,14 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=4096
 
+      - name: Losslessly optimize generated ticker share images
+        run: |
+          if ! command -v jpegtran >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends libjpeg-turbo-progs
+          fi
+          python3 scripts/quality/optimize-public-news-share.py
+
       - name: Check public artifact privacy
         run: npm run check:privacy
 
