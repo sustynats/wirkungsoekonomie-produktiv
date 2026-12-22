@@ -1,5 +1,13 @@
 // Publication text uses the ordinary ASCII hyphen consistently.
-export function normalizePublicationTypography(text) {
+export function normalizePublicationTypography(text, relativePath = '') {
+  // The dialog podcast publishes the approved identity and shownotes verbatim.
+  if (/^(?:feeds\/podcast-im-dialog\.xml|podcast\/im-dialog\/(?:s\d{2}e\d{2}\/)?index\.html)$/.test(relativePath)) {
+    return String(text);
+  }
+  if (relativePath === 'podcast/index.html') {
+    return String(text).split(/( – Der neue Kompass – Im Dialog, ein Podcast der Wirkungsökonomie\.|Der neue Kompass – Im Dialog)/g)
+      .map((part, index) => index % 2 ? part : normalizePublicationTypography(part)).join('');
+  }
   // Signed, manually approved columns retain the author's punctuation too.
   if (isManualEditorialHtml(text)) return String(text);
   return String(text)
@@ -19,6 +27,7 @@ export function hasNonstandardDash(text) {
 // Preserve cryptographically bound input records; public artifacts are always formatted.
 export function isFrozenPublicationSource(relativePath) {
   const normalizedPath = String(relativePath).replaceAll('\\', '/');
+  if (normalizedPath === 'content/podcast/im-dialog.json') return true;
   if (normalizedPath.startsWith('docs/parlament/audits/mv-spd-p1-p54-authorities/')) return true;
   // Exact historical authority and hash-bound reference inventory: format
   // rendered output, never these evidence bytes.

@@ -648,3 +648,49 @@ Der erste Artefaktlauf wurde wegen eines relativen Links auf /verstehen/verstehe
 
 - **Referenz:** Der vollständig geprüfte P1.4-Bericht ist die neue Build-Basis: 18.168/18.168 aktive Routen erreichbar, 17.416 in höchstens drei Klicks, vollständige Sitemap- und Suchabdeckung sowie 0 footerlose Seiten, Suchweiterleitungen, defekte Skip-Links, Mehrfachmarkierungen und Links auf Weiterleitungen.
 - **Gate:** Jeder Pull Request erzeugt weiterhin JSON und Markdown als CI-Artefakt. Der Lauf bricht nun bei neuen Navigationsfehlern, sinkender anteiliger Drei-Klick-, Sitemap- oder Suchabdeckung sowie zusätzlichen deutschen Header-/Footer-Varianten ab.
+
+## 2026-12-20 - Der neue Kompass - Im Dialog
+
+| Prüffeld | Stand |
+| --- | --- |
+| Veröffentlichung | Website- und RSS-Generatoren auf lokalem Branch vorbereitet. |
+| Staffel und Folge | Staffel 1 „Wirtschaft und Wohlstand“, S01E01. |
+| Freigabe | Reihen-Cover gestalterisch freigegeben. Veröffentlichungsfreigabe für S01E01 ausstehend. |
+| Website | Vorgesehen: [Reihe](https://wirkungsoekonomie.de/podcast/im-dialog/) und [S01E01](https://wirkungsoekonomie.de/podcast/im-dialog/s01e01/). |
+| RSS | Vorgesehen: [Eigenständiger Feed](https://wirkungsoekonomie.de/feeds/podcast-im-dialog.xml). |
+| Spotify | Wirkungsökonomie-Zuordnung bestätigt. Im Creator-Dashboard ist kein Dialog-Eintrag sichtbar. Einreichung und öffentliche Erreichbarkeit stehen aus. |
+| SHA-256 | Ausstehend bis zur geprüften MP3-Übergabe. |
+| Medienprüfung | Geprüfte MP3, private WAV und finale Shownotes ausstehend. Laufzeit-, Dekodier-, Metadaten-, Quellen- und Anonymitätsprüfung folgen mit der Übergabe. |
+| Cover | Spotify/RSS-JPEG lokal übernommen. Website-WebP ausstehend. Öffentliche Abrufprüfung folgt nach Freigabe. |
+
+Claude übergibt je Folge `Der_neue_Kompass_Im_Dialog_SxxEyy.mp3`, die gleichnamige private WAV und `SHOWNOTES_Der_neue_Kompass_Im_Dialog_SxxEyy.md`. Die geprüfte MP3 ist die Quelle für die Auslieferungsdatei. Prüfbefund und Archivmaterial bleiben im privaten Produktionsbereich. Die öffentliche Gesprächspartnerbezeichnung lautet „Anonymer Gesprächspartner aus dem Wirkungsinstitut“.
+
+Codex prüft die Übergabe mit `scripts/podcast/check-im-dialog.mjs prepare` und rendert die lokale Vorschau mit `scripts/podcast/build-podcast-pages.mjs --dialog-preview`. Der Veröffentlichungskatalog `content/podcast/im-dialog.json` enthält ausschließlich veröffentlichte oder für den unmittelbar bevorstehenden, freigegebenen Website-Release bestätigte Folgen. Die Folgenkennung bestimmt URL und GUID. Ein freigegebener Release verwendet einen eigenen Tag `podcast-im-dialog-sxxeyy` und die nachweislich audiogleiche, bereinigte MP3. Bei Wiederaufnahme zuerst Folge, Release-Tag und Dateiprüfsumme abgleichen. Bereits passende Assets werden wiederverwendet. Bei einem Konflikt den Release anhalten.
+
+Nach der fassungsgebundenen Freigabe den Repository-Branch- und PR-Prozess nutzen. Auslieferung, Cover, Feed und bestehende Reihe am Live-Stand prüfen. Spotify verarbeitet den bereits erreichbaren neuen RSS-Feed. Vor der Einreichung Konto und Bestand erneut im Dashboard prüfen. Einreichung und öffentliche Sichtbarkeit im Arbeitslog separat dokumentieren.
+
+Die lokale Layoutvorschau wurde bei 390, 820 und 1440 Pixeln geprüft. Die RSS-Vorlage ist wohlgeformtes XML. Synthetische Prüfdaten bestätigten die Generierung mehrerer Staffeln, die unveränderte Wiedergabe der Quellenangaben, stabile GUIDs, den Schutz gegen doppelte Kennungen und die wiederholbare Medienprüfung. Die acht Bestandsfolgen werden mit leerem Dialog-Katalog bytegleich erzeugt. Bestandsfeed und die acht bestehenden Folgenseiten waren beim Live-Abruf erreichbar. Die produktive Prüfung des Dialog-Feeds und des Release-Audios steht mit S01E01 aus.
+
+### Metadatenprüfung und Spotify-Bestand
+
+Vor der Folgefreigabe bereinigt der lokale Prüfablauf getrennte Arbeitskopien der MP3 und WAV. Er kopiert den Audiostrom ohne Neukodierung und vergleicht Audiopakete und dekodierte Samples mit der jeweiligen Quelle. Optionale Software- und KI-Hinweise, Produktionskommentare und private Pfade entfallen. Freigegebene redaktionelle Tags und verbindlich zu erhaltende, überprüfte Kennzeichnungen bleiben erhalten. Dateigröße und SHA-256 beziehen sich auf die bereinigte MP3. Die WAV bleibt privat.
+
+Die Creator-Kontoprüfung bestätigte den Zugriff auf die bestehende Wirkungsökonomie-Sendung. Im Creator-Dashboard war kein eigener Dialog-Eintrag sichtbar. Auf ausdrückliche Freigabe wurde „Wirkung lenkt Kapital“ im Titel und im Abschlusssatz der Beschreibung der bestehenden Spotify-Sendung gespeichert. Der geänderte Titel und der Abschlusssatz waren anschließend auf der öffentlichen Spotify-Seite sichtbar. Alle acht Bestandsfolgen erschienen im Dashboard weiterhin als veröffentlicht. Die Dialog-Reihe bleibt ein eigener Veröffentlichungsauftrag.
+
+## 2026-12-21 - Private Freigabevorschau S01E01
+
+Die vollständige Fassung mit Signatur und beide freigegebenen Cover liegen vor. Das Website-WebP ist in der lokalen Vorbereitung übernommen. Die Vorschau enthält S01E01 mit geprüften Shownotes, vollständiger Quellenliste, Audioplayer und separater RSS-Struktur. MP3 und WAV wurden vollständig dekodiert. Die Audiopakete und dekodierten Samples stimmen mit der Übergabe überein. Gemessene Laufzeit 909,230 Sekunden, Anzeige 15:09. Der Abruf der Vorschau-MP3 stimmt mit der im privaten Prüfbericht dokumentierten SHA-256-Prüfsumme überein.
+
+Die Vorschau wurde auf Smartphone-, Tablet- und Desktop-Breite geprüft. Die freigegebenen Cover werden auf den vorgesehenen Oberflächen korrekt geladen. Die Prüfung hielt eine technische Encoder-Kennung im MP3-Wiedergabeheader fest. Der Prüfablauf trennt die Vorschau von freigabefähigen Dateien und hält den Veröffentlichungskatalog leer. Die Entscheidung zur Encoder-Kennung, die erforderliche Stimmkennzeichnung und die ausdrückliche Freigabe stehen aus. Die WAV verbleibt im privaten Archiv.
+
+### Produktionsvorgabe für die weiteren Dialogfolgen
+
+Natalie hat Originalaufnahmen der Stimmen und den Zusammenschnitt durch Claude vorgegeben. Die Tonquellen werden intern mit der konkret gelieferten Dateifassung abgeglichen. Für S01E01 ist die Herkunftsprüfung zum aktuellen Export offen. Die Folge bleibt im Freigabestatus.
+
+## 2026-12-22 - Veröffentlichung S01E01
+
+Freigegeben sind die Fassung mit Signatur und der Wortlaut „Die Stimmen in diesem Dialog wurden digital erzeugt.“ Auf der Website steht er vor dem Audioplayer und im RSS am Anfang der Folgenbeschreibung. Finale Datei: 21.822.932 Bytes, SHA-256 `526f15187962fb09c633614c71b46ccd20c045de2d2675277ec3c75df4b80518`, Laufzeit 15:09. Die für diese Datei freigegebene technische Kennung im MP3-Wiedergabeheader bleibt erhalten. Die WAV bleibt privat.
+
+Der unveränderliche [GitHub-Release](https://github.com/sustynats/wirkungsoekonomie-produktiv/releases/tag/podcast-im-dialog-s01e01) enthält die bytegleich geprüfte MP3. Da GitHub den öffentlichen Download als `application/octet-stream` ausliefert, serviert der bestehende Oracle-HTTPS-Host dieselben Bytes als `audio/mpeg`. Bereichsabruf (HTTP 206), Dateigröße und vollständige Auslieferung wurden verifiziert. Für weitere freigegebene Episoden wird die jeweilige geprüfte Release-Datei ohne Überschreiben bereits veröffentlichter Dateien im abgegrenzten Medienpfad bereitgestellt.
+
+[Folgenseite](https://wirkungsoekonomie.de/podcast/im-dialog/s01e01/) · [Dialog-RSS](https://wirkungsoekonomie.de/feeds/podcast-im-dialog.xml). Die Website geht über die geprüfte Produktionspipeline live. Spotify wird nach Prüfung des öffentlichen Feeds aus dem verifizierten Wirkungsökonomie-Konto eingereicht.

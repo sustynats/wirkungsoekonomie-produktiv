@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { coverAlt, episodeIdentity, loadDialog, previewHead, seriesChoice, seriesSchema, validateEpisode, webCover, withoutPreviewScripts, writeDialog } from "./im-dialog.mjs";
 
 const root = process.cwd();
 const site = "https://wirkungsoekonomie.de";
@@ -303,7 +304,7 @@ function episodePage(episode) {
 `;
 }
 
-function indexPage(episodes) {
+function indexPage(episodes, showDialog = false, hasDialogCover = true) {
   const base = "../";
   const { header, footer } = layoutParts(base);
   const latest = episodes[0];
@@ -326,7 +327,10 @@ function indexPage(episodes) {
     <meta name="search_type" content="Podcast-Rubrik">
     <link rel="canonical" href="${site}/podcast/">
     <link rel="alternate" type="application/rss+xml" title="Der neue Kompass - Podcast" href="${site}/feeds/podcast.xml">
-    <link rel="icon" href="${base}assets/img/brand/favicon.svg" type="image/svg+xml">
+${showDialog && hasDialogCover ? `    <meta property="og:image" content="${site + webCover}">
+    <meta property="og:image:alt" content="${esc(coverAlt)}">
+    <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...seriesSchema })}</script>
+` : ""}    <link rel="icon" href="${base}assets/img/brand/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="${base}assets/css/style.css?v=${assetVersion}">
   </head>
   <body>
@@ -348,7 +352,7 @@ function indexPage(episodes) {
           <figcaption>${esc(latest.series)}</figcaption>
         </figure>
       </section>
-      <section class="section">
+${showDialog ? `      ${seriesChoice(hasDialogCover)}\n` : ""}      <section class="section"${showDialog ? ' id="folgen-der-neue-kompass"' : ""}>
         <div class="section-header">
           <p class="hero-kicker">Episoden</p>
           <h2>Alle Folgen</h2>
@@ -367,12 +371,39 @@ function indexPage(episodes) {
 const episodes = JSON.parse(fs.readFileSync(episodesPath, "utf8")).filter((episode) => episode.status === "published")
   .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
 
-fs.mkdirSync(path.join(root, "podcast"), { recursive: true });
-fs.writeFileSync(path.join(root, "podcast", "index.html"), indexPage(episodes));
-for (const episode of episodes) {
-  const dir = path.join(root, "podcast", episode.slug);
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, "index.html"), episodePage(episode));
+const dialog = loadDialog(root);
+const [mode, output, candidateFile] = process.argv.slice(2);
+if (mode === "--dialog-preview" && output) {
+  fs.mkdirSync(output, { recursive: true });
+  const dir = fs.realpathSync(output);
+  if (dir === root || dir.startsWith(root + path.sep)) {
+    throw new Error("Vorschauverzeichnis außerhalb des Repositorys verwenden.");
+  }
+  let candidate;
+  if (candidateFile) {
+    const data = JSON.parse(fs.readFileSync(candidateFile, "utf8"));
+    candidate = data.duration ? validateEpisode(data) : { ...data, ...episodeIdentity(data.id) };
+    if (dialog.episodes.some((episode) => episode.id === candidate.id)) {
+      throw new Error("Für diese Folge gibt es bereits einen Katalogeintrag.");
+    }
+  }
+  const hasCover = fs.existsSync(path.join(dir, webCover));
+  const hub = withoutPreviewScripts(indexPage(episodes, true, hasCover))
+    .replace("<head>", (head) => head + "\n    " + previewHead);
+  fs.mkdirSync(path.join(dir, "podcast"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "podcast", "index.html"), hub);
+  writeDialog(dir, dialog, layoutParts, { preview: true, candidate, hasCover });
+  console.log("podcast: lokale Dialog-Vorschau gebaut");
+} else if (!mode) {
+  fs.mkdirSync(path.join(root, "podcast"), { recursive: true });
+  fs.writeFileSync(path.join(root, "podcast", "index.html"), indexPage(episodes, dialog.episodes.length > 0));
+  for (const episode of episodes) {
+    const dir = path.join(root, "podcast", episode.slug);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "index.html"), episodePage(episode));
+  }
+  writeDialog(root, dialog, layoutParts);
+  console.log(`podcast: ${episodes.length} bisherige und ${dialog.episodes.length} Dialog-Episoden gebaut`);
+} else {
+  throw new Error("Aufruf: build-podcast-pages.mjs [--dialog-preview AUSGABE [KANDIDAT.json]]");
 }
-
-console.log(`podcast: ${episodes.length} Episoden gebaut`);
