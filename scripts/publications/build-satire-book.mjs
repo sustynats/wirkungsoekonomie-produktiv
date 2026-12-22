@@ -17,7 +17,6 @@ const pdf = fs.readFileSync(new URL(book.pdfSource, root));
 if (pdf.length !== book.pdfBytes || createHash('sha256').update(pdf).digest('hex') !== book.pdfSha256) {
   throw new Error('Das PDF stimmt nicht mit der freigegebenen Leseausgabe überein.');
 }
-const pdfSourceUrl = 'https://raw.githubusercontent.com/sustynats/wirkungsoekonomie-produktiv/main/' + book.pdfSource;
 const readingPath = book.path + 'lesen/';
 
 const esc = value => String(value)
@@ -44,8 +43,8 @@ const bookData = {
 };
 
 const actions = `<div class="book-actions">
-  <a class="btn btn-primary" href="${esc(book.pdfDownload)}">PDF herunterladen</a>
-  <a class="btn btn-secondary" href="${readingPath}">PDF im Browser lesen</a>
+  <a class="btn btn-primary" href="${esc(book.pdfInline)}">PDF öffnen</a>
+  <a class="btn btn-secondary" href="${esc(book.pdfDownload)}">PDF herunterladen</a>
 </div>`;
 
 const contents = book.parts.map(part => `        <article class="card">
@@ -64,7 +63,7 @@ const html = `<!doctype html>
   <link rel="canonical" href="${url}">
   <link rel="icon" type="image/svg+xml" href="/assets/img/brand/favicon.svg">
   <link rel="stylesheet" href="/assets/css/style.css">
-  <link rel="stylesheet" href="/assets/css/satire-book.css?v=2">
+  <link rel="stylesheet" href="/assets/css/satire-book.css?v=3">
   <meta name="search_title" content="${esc(title)}">
   <meta name="search_section" content="Bibliothek">
   <meta name="search_type" content="${esc(book.genre)}">
@@ -99,6 +98,7 @@ const html = `<!doctype html>
             <p>${esc(book.description)}</p>
             <p class="book-note"><strong>Friedrich Merz ist Gegenstand der Satire.</strong> Das Buch kennzeichnet die fiktiven Szenen und führt die Analyse dokumentierter Vorgänge in eigenen Abschnitten.</p>
             ${actions}
+            <p class="book-download-help">Auf dem iPhone zum Speichern in Safari öffnen und im Teilen-Menü „In Dateien sichern“ wählen.</p>
             <p class="book-edition">${book.pages} Seiten · PDF · ${editionSize} MB · Version ${book.version} · Textstand <time datetime="${book.textDate}">${textDate}</time></p>
           </div>
           <figure class="book-cover">
@@ -166,7 +166,6 @@ fs.writeFileSync(new URL('index.html', readerDirectory), `<!doctype html>
   <meta name="robots" content="noindex">
   <title>${esc(book.title)} im Browser lesen | ${esc(book.genre)} von ${esc(book.author)}</title>
   <link rel="stylesheet" href="/assets/css/style.css">
-  <script src="/assets/js/satire-book-reader.js" defer></script>
 </head>
 <body>
   ${renderSiteHeader('../../', 'de')}
@@ -175,9 +174,10 @@ fs.writeFileSync(new URL('index.html', readerDirectory), `<!doctype html>
       <div class="section-header">
         <p class="hero-kicker">${esc(book.genre)} von ${esc(book.author)}</p>
         <h1 id="reader-title">${esc(book.title)}</h1>
-        <p id="pdf-status" role="status" data-pdf-source="${esc(pdfSourceUrl)}"></p>
+        <p>Öffne die PDF zur Ansicht. Zum Speichern auf dem iPhone öffne sie in Safari und wähle im Teilen-Menü „In Dateien sichern“.</p>
         <div class="section-actions">
-          <a class="btn btn-primary" href="${esc(book.pdfDownload)}">PDF herunterladen</a>
+          <a class="btn btn-primary" href="${esc(book.pdfInline)}">PDF öffnen</a>
+          <a class="btn btn-secondary" href="${esc(book.pdfDownload)}">PDF herunterladen</a>
           <a class="text-link" href="${book.path}">Zur Buchseite</a>
         </div>
       </div>
