@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
+import {isPublicDsvPrompt} from '../../scripts/quality/public-dsv-downloads.mjs';
 
 test('production pruner keeps the public booking JS and still removes mjs', () => {
   const source=fs.readFileSync('scripts/quality/build-public-artifact.mjs','utf8');
@@ -29,7 +30,7 @@ test('production pruner keeps the public booking JS and still removes mjs', () =
     assert.equal(dest.pathname,'/assets/js/telephone-booking.js');
     const walkFiles=(dir)=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walkFiles(path.join(dir,e.name)):[path.join(dir,e.name)]);
     const ctx={fs,path,artifactDir:folder,publicReleaseAssets:new Map(),console:{log:()=>{}},
-      walkFiles,toPosixRelative:(f)=>path.relative(folder,f).split(path.sep).join('/'),
+      isPublicDsvPrompt,walkFiles,toPosixRelative:(f)=>path.relative(folder,f).split(path.sep).join('/'),
       collectArtifactReferences:()=>new Set(['assets/js/telephone-booking.js']),
       removeFile:(f)=>fs.unlinkSync(f)};
     vm.runInNewContext(code+'\nprunePublicArtifact();',ctx,{timeout:5000});
