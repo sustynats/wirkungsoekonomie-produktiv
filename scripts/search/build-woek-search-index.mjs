@@ -535,7 +535,7 @@ function entriesFromContent(file) {
   // receive their own reviewed metadata migration.
   const isExplicitJournalEntry = isJournalRoute && (metaIndexKind === "journal" || metaType === "Buchbesprechung");
   const documentType = text.match(/^documentType:\s*["']?(.+?)["']?\s*$/m)?.[1]
-    || (isExplicitJournalEntry ? (metaType || "Journalartikel") : "Referenz");
+    || (isExplicitJournalEntry ? (metaType || "Journalartikel") : metaType === "Politische Satire" ? metaType : "Referenz");
   const status = text.match(/^status:\s*["']?(.+?)["']?\s*$/m)?.[1] || "online-reviewed";
   const version =
     text.match(/<dt>Web-Version<\/dt><dd>(.*?)<\/dd>/i)?.[1] ||
@@ -633,7 +633,7 @@ for (const term of glossary) {
 
 const contentFiles = ["akademie", "lernen", "src/content/docs", "blog", "journal", "institut", "news", "wirkungsticker", "umfragen", "podcast", "referenz", "bibliothek", "dokumente", "instrumente", "beispiele", "quellen", "quellenarchiv", "export", "werkstatt", "werkzeuge", "methodik", "wirkungsfelder/gesundheit-pflege/dossiers", "anwendungen", "verstehen", "wirkungswissenschaften", "fragen", "faq", "vision", "en"]
   .flatMap((dir) => walk(dir));
-for (const rootPage of ["index.html", "blog.html", "akademie.html", "debattenraum/index.html", "debattenraum/regeln/index.html", "debattenraum/wissen/index.html"]) {
+for (const rootPage of ["index.html", "blog.html", "akademie.html", "debattenraum/index.html", "debattenraum/regeln/index.html", "debattenraum/wissen/index.html", "mehr-faschismus-wagen/index.html"]) {
   if (fs.existsSync(rootPage)) contentFiles.push(rootPage);
 }
 for (const file of contentFiles) {

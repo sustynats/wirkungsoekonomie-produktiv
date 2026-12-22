@@ -113,9 +113,10 @@ function publishedEditorialFormat(html, url) {
 
 function taxonomy(route, primary, editorialFormat) {
   const url = route.url;
-  const area = route.area || "start";
+  const isSatire = primary.type === "Politische Satire";
+  const area = isSatire ? "bibliothek" : route.area || "start";
   const roleMatch = url.match(/^\/fuer\/([^/]+)\/?/);
-  const type = editorialFormat ? "Redaktion" : typeForRoute(url, route.title);
+  const type = editorialFormat ? "Redaktion" : isSatire ? primary.type : typeForRoute(url, route.title);
   const priority = area === "wirkungsticker"
     ? Math.min(Number(primary.priority || 10), 20)
     : Math.max(Number(primary.priority || 0), type === "Begriff" ? 70 : type === "Methode & Referenz" ? 60 : 30);
