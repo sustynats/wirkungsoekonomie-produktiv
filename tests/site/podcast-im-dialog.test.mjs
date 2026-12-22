@@ -37,6 +37,7 @@ test("the dialog catalog only emits confirmed episodes and keeps their routes an
     ...first, publishedAt: undefined, previewOnly: true,
     description: "Erster Absatz\n\n**Merkpunkte**\n- Erster Punkt\n- Zweiter Punkt",
     additionalNotes: "Musik: Freigegebener Credit.",
+    disclosure: "Die Stimmen in diesem Dialog wurden digital erzeugt.",
   });
   const previewDir = path.join(root, "preview");
   writeDialog(previewDir, loadDialog(root), layout, { preview: true, candidate });
@@ -45,6 +46,8 @@ test("the dialog catalog only emits confirmed episodes and keeps their routes an
   assert.match(previewEpisode, /Musik: Freigegebener Credit/);
   assert.match(previewEpisode, /src="\/audio\/Der_neue_Kompass_Im_Dialog_S01E01\.mp3"/);
   assert.doesNotMatch(read(`preview${feedPath}`), /<pubDate>/);
+  assert.match(previewEpisode, /digital erzeugt\.[\s\S]*<audio controls/);
+  assert.match(read(`preview${feedPath}`), /<description>Die Stimmen in diesem Dialog wurden digital erzeugt\.\n\nErster Absatz/);
   assert.match(read(`preview${dialogPath}index.html`), /href="\/podcast\/im-dialog\/s01e01\/"/);
   save([{ ...first, previewOnly: true }]);
   assert.throws(() => loadDialog(root), /freigabefähige Episodendatei/);

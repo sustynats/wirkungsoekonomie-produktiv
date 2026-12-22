@@ -81,7 +81,7 @@ function audioHash(file, codec) {
     "-map", "0:a:0", "-c:a", codec, "-f", "hash", "-hash", "sha256", "-"]).trim();
 }
 
-function cleanAudio(source, destination, kind, episode, required, previewOnly) {
+function cleanAudio(source, destination, kind, episode, required, permitPlaybackIdentifier) {
   const original = fs.statSync(source, { bigint: true });
   const before = readAudio(source, kind);
   const approvedFields = new Map([
@@ -108,7 +108,7 @@ function cleanAudio(source, destination, kind, episode, required, previewOnly) {
   const streamTags = Object.entries(after.audio.tags || {});
   const hasPlaybackIdentifier = kind === "mp3" && streamTags.length === 1 &&
     streamTags[0][0] === "encoder" && /^(Lavf|Lavc|LAME)[A-Za-z0-9. ]*$/.test(streamTags[0][1]);
-  check(previewOnly || !hasPlaybackIdentifier,
+  check(permitPlaybackIdentifier || !hasPlaybackIdentifier,
     "Technische Encoder-Kennung im MP3-Wiedergabeheader. Veröffentlichung zur Prüfung anhalten.");
   check(after.streams.length === 1 && !after.chapters.length && (!streamTags.length || hasPlaybackIdentifier) &&
     remaining.length === keep.size && remaining.every(([key, value]) => keep.get(key.toLowerCase()) === value),
@@ -126,7 +126,7 @@ function cleanAudio(source, destination, kind, episode, required, previewOnly) {
 
 function requiredMetadata(file) {
   const review = JSON.parse(fs.readFileSync(file, "utf8"));
-  check(review && Object.keys(review).every((key) => ["mp3", "wav", "manuallyVerifiedSources"].includes(key)) &&
+  check(review && Object.keys(review).every((key) => ["mp3", "wav", "manuallyVerifiedSources", "approvedMp3PlaybackIdentifierFor"].includes(key)) &&
     ["mp3", "wav"].every((key) => review[key] && Object.getPrototypeOf(review[key]) === Object.prototype),
     "Metadatenprüfung: Je ein Objekt für mp3 und wav mit den vorgeschriebenen vorhandenen Feldern angeben.");
   return review;
@@ -172,6 +172,13 @@ async function prepare(id, input, output, reviewFile, previewOnly) {
     "Kandidatendatei außerhalb des Repositorys ablegen.");
   const required = requiredMetadata(reviewFile);
   const notes = readNotes(path.join(input, names[2]));
+  const mp3Source = path.join(input, names[0]);
+  const approvedSourceHash = required.approvedMp3PlaybackIdentifierFor;
+  if (approvedSourceHash !== undefined) {
+    check(/^[a-f0-9]{64}$/.test(approvedSourceHash) &&
+      (await digest(fs.createReadStream(mp3Source))).sha256 === approvedSourceHash,
+      "Die Freigabe der technischen Encoder-Kennung gilt für eine andere MP3-Fassung.");
+  }
   const manual = required.manuallyVerifiedSources ?? [];
   check(Array.isArray(manual) && manual.every((url) => notes.sources.some((source) => source.url === url)),
     "Manuell bestätigte Quellen müssen mit den Original-URLs aus den Shownotes übereinstimmen.");
@@ -180,7 +187,7 @@ async function prepare(id, input, output, reviewFile, previewOnly) {
     const stagedMp3 = path.join(stage, names[0]);
     const stagedWav = path.join(stage, names[1]);
     const { duration: durationExact, hasPlaybackIdentifier } = cleanAudio(
-      path.join(input, names[0]), stagedMp3, "mp3", { id, ...notes }, required.mp3, previewOnly);
+      mp3Source, stagedMp3, "mp3", { id, ...notes }, required.mp3, previewOnly || Boolean(approvedSourceHash));
     cleanAudio(path.join(input, names[1]), stagedWav, "wav", { id, ...notes }, required.wav, previewOnly);
     check(Math.round(durationExact) === notes.duration,
       "MP3: Laufzeit stimmt auf die nächste Sekunde gerundet nicht mit den Shownotes überein.");
@@ -203,7 +210,10 @@ async function prepare(id, input, output, reviewFile, previewOnly) {
       if (error.code !== "EEXIST" || fs.readFileSync(output, "utf8") !== json) throw error;
     }
     console.log(`${id}: Audioströme und dekodierte Samples der MP3 und WAV identisch mit der Eingabe. MP3 ${durationExact.toFixed(3)} s, ${episode.bytes} Bytes, ${previewOnly ? "Vorschau-" : ""}SHA-256 ${episode.sha256}. ${sourceChecks.length} Quellen geprüft (${sourceChecks.filter((status) => status === "manuell").length} manuell).`);
-    if (hasPlaybackIdentifier) console.log("Die MP3-Vorschau enthält ausschließlich die technische Encoder-Kennung im Wiedergabeheader.");
+    if (hasPlaybackIdentifier) {
+      console.log(previewOnly ? "Technische Encoder-Kennung in der MP3-Vorschau vorhanden." :
+        "Die technische Encoder-Kennung im MP3-Wiedergabeheader ist für diese Datei freigegeben.");
+    }
   } finally {
     fs.rmSync(stage, { recursive: true, force: true });
   }

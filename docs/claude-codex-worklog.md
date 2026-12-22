@@ -686,3 +686,11 @@ Die Vorschau wurde auf Smartphone-, Tablet- und Desktop-Breite geprüft. Die fre
 ### Produktionsvorgabe für die weiteren Dialogfolgen
 
 Natalie hat Originalaufnahmen der Stimmen und den Zusammenschnitt durch Claude vorgegeben. Die Tonquellen werden intern mit der konkret gelieferten Dateifassung abgeglichen. Für S01E01 ist die Herkunftsprüfung zum aktuellen Export offen. Die Folge bleibt im Freigabestatus.
+
+## 2026-12-22 - Veröffentlichung S01E01
+
+Freigegeben sind die Fassung mit Signatur und der Wortlaut „Die Stimmen in diesem Dialog wurden digital erzeugt.“ Auf der Website steht er vor dem Audioplayer und im RSS am Anfang der Folgenbeschreibung. Finale Datei: 21.822.932 Bytes, SHA-256 `526f15187962fb09c633614c71b46ccd20c045de2d2675277ec3c75df4b80518`, Laufzeit 15:09. Die für diese Datei freigegebene technische Kennung im MP3-Wiedergabeheader bleibt erhalten. Die WAV bleibt privat.
+
+Der unveränderliche [GitHub-Release](https://github.com/sustynats/wirkungsoekonomie-produktiv/releases/tag/podcast-im-dialog-s01e01) enthält die bytegleich geprüfte MP3. Da GitHub den öffentlichen Download als `application/octet-stream` ausliefert, serviert der bestehende Oracle-HTTPS-Host dieselben Bytes als `audio/mpeg`. Bereichsabruf (HTTP 206), Dateigröße und vollständige Auslieferung wurden verifiziert. Für weitere freigegebene Episoden wird die jeweilige geprüfte Release-Datei ohne Überschreiben bereits veröffentlichter Dateien im abgegrenzten Medienpfad bereitgestellt.
+
+[Folgenseite](https://wirkungsoekonomie.de/podcast/im-dialog/s01e01/) · [Dialog-RSS](https://wirkungsoekonomie.de/feeds/podcast-im-dialog.xml). Die Website geht über die geprüfte Produktionspipeline live. Spotify wird nach Prüfung des öffentlichen Feeds aus dem verifizierten Wirkungsökonomie-Konto eingereicht.

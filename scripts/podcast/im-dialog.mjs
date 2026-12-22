@@ -11,7 +11,7 @@ export const rssCover = "/assets/img/podcast/Der_neue_Kompass_Im_Dialog_Cover_Sp
 export const publisher = "Wirkungsinstitut";
 export const seriesDescription = "Natalie Weber, Diplom-Physikerin und Begründerin der Wirkungsökonomie, im Gespräch mit einem anonymen Gesprächspartner aus dem Wirkungsinstitut. Themen sind Wirtschaft, Wohlstand, Gesellschaft, Staat, Demokratie, Umwelt und Wirkungsökonomie.";
 export const catalogPath = "content/podcast/im-dialog.json";
-const audioBase = "https://github.com/sustynats/wirkungsoekonomie-produktiv/releases/download/";
+const audioBase = "https://130.162.217.58.sslip.io/media/podcast-im-dialog/";
 const episodePattern = /^S(0[1-9]|[1-9][0-9])E(0[1-9]|[1-9][0-9])$/;
 export const previewHead = `<meta name="robots" content="noindex,nofollow">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'none'; connect-src 'none'">`;
@@ -30,7 +30,7 @@ export function episodeIdentity(id) {
   const url = site + dialogPath + id.toLowerCase() + "/";
   const filename = `Der_neue_Kompass_Im_Dialog_${id}.mp3`;
   return { season: Number(match[1]), number: Number(match[2]), url, filename,
-    audio: `${audioBase}podcast-im-dialog-${id.toLowerCase()}/${filename}` };
+    audio: `${audioBase}${filename}` };
 }
 
 function sourceUrl(value) {
@@ -52,6 +52,7 @@ export function validateEpisode(episode) {
     requireField(text(episode[key]), key);
   }
   requireField(episode.additionalNotes === undefined || text(episode.additionalNotes), "weitere Angaben");
+  requireField(episode.disclosure === undefined || text(episode.disclosure), "Offenlegung");
   requireField(Number.isSafeInteger(episode.duration) && episode.duration > 0, "Laufzeit in Sekunden");
   requireField(Number.isSafeInteger(episode.bytes) && episode.bytes > 0 && episode.bytes < 2 ** 31, "Dateigröße");
   requireField(typeof episode.sha256 === "string" && /^[a-f0-9]{64}$/.test(episode.sha256), "SHA-256");
@@ -124,8 +125,8 @@ ${[...episodes].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishe
       <title>${esc(episode.title)}</title>
       <link>${episode.url}</link>
       <guid isPermaLink="true">${episode.url}</guid>
-      <description>${esc(plainDescription(episode.description))}</description>
-      <content:encoded>${esc(`<p>${esc(episode.subtitle)}</p>${paragraphs(episode.description)}${sourcesList(episode.sources)}${episode.additionalNotes ? paragraphs(episode.additionalNotes) : ""}`)}</content:encoded>
+      <description>${esc(episodeDescription(episode))}</description>
+      <content:encoded>${esc(`${disclosureHtml(episode)}<p>${esc(episode.subtitle)}</p>${paragraphs(episode.description)}${sourcesList(episode.sources)}${episode.additionalNotes ? paragraphs(episode.additionalNotes) : ""}`)}</content:encoded>
       ${episode.publishedAt ? `<pubDate>${new Date(episode.publishedAt).toUTCString()}</pubDate>` : ''}
       <enclosure url="${episode.audio}" length="${episode.bytes}" type="audio/mpeg" />
       <itunes:subtitle>${esc(episode.subtitle)}</itunes:subtitle>
@@ -216,6 +217,9 @@ function page({ title, description, url, base, content, structuredData, layoutPa
 
 const breadcrumb = (tail) => `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Start</a> / <a href="/podcast/">Podcast</a> / ${tail}</nav>`;
 const plainDescription = (description) => description.replace(/\*\*([^*\n]+)\*\*/g, "$1");
+const episodeDescription = ({ description, disclosure }) =>
+  [disclosure, description && plainDescription(description)].filter(Boolean).join("\n\n");
+const disclosureHtml = ({ disclosure }) => disclosure ? `<p><strong>${esc(disclosure)}</strong></p>` : "";
 const inline = (part) => esc(part).replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
 const paragraphs = (description) => description.split(/\r?\n\s*\r?\n/).map((part) => {
   const lines = part.split("\n");
@@ -261,10 +265,10 @@ function seriesPage(catalog, layoutParts, preview, hasCover) {
 function episodePage(episode, layoutParts, preview, hasCover, localAudio) {
   const date = episode.publishedAt && new Intl.DateTimeFormat("de-DE", { dateStyle: "long", timeZone: "Europe/Berlin" }).format(new Date(episode.publishedAt));
   const audio = localAudio ? `/audio/${episode.filename}` : episode.audio;
-  return page({ title: episode.title, description: episode.description && plainDescription(episode.description), url: episode.url,
+  return page({ title: episode.title, description: episodeDescription(episode), url: episode.url,
     base: "../../../", layoutParts, preview, structuredData: {
       "@type": "PodcastEpisode", name: episode.title, alternativeHeadline: episode.subtitle, url: episode.url,
-      description: episode.description && plainDescription(episode.description), image: site + webCover, datePublished: episode.publishedAt,
+      description: episodeDescription(episode), image: site + webCover, datePublished: episode.publishedAt,
       episodeNumber: episode.number, partOfSeason: { "@type": "PodcastSeason", seasonNumber: episode.season, name: episode.seasonTitle },
       partOfSeries: seriesSchema, duration: episode.duration && `PT${episode.duration}S`,
       associatedMedia: episode.duration && { "@type": "MediaObject", contentUrl: episode.audio, encodingFormat: "audio/mpeg" },
@@ -276,6 +280,7 @@ function episodePage(episode, layoutParts, preview, hasCover, localAudio) {
         <h1 class="hero-title">${esc(episode.title)}</h1>
         <p class="hero-subtitle">${esc(episode.subtitle)}</p>
         ${episode.duration ? `<p>${durationLabel(episode.duration)} Min.${date ? ` · <time datetime="${esc(episode.publishedAt)}">${date}</time>` : ""}</p>` : ""}
+        ${disclosureHtml(episode)}
         ${episode.duration ? `<audio controls preload="metadata" style="width:100%" aria-label="Folge anhören" src="${esc(audio)}"></audio>` : ""}
         ${episode.spotifyUrl ? `<div class="hero-actions"><a class="btn btn-secondary" href="${esc(episode.spotifyUrl)}">Folge auf Spotify</a></div>` : ""}
         ${preview && !episode.duration ? "<p>Lokale Layoutvorschau. Die geprüfte Produktionsfassung steht aus.</p>" : ""}
@@ -301,7 +306,7 @@ export function writeDialog(output, catalog, layoutParts, { preview = false, can
   const write = (route, contents) => {
     const file = path.join(output, route);
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, contents);
+    fs.writeFileSync(file, contents.replace(/^[ \t]+$/gm, ""));
   };
   const seriesCatalog = preview && candidate?.duration
     ? { ...catalog, episodes: [...catalog.episodes, candidate] }
