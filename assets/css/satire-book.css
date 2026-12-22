@@ -1,0 +1,74 @@
+.satire-book .book-hero {
+  padding-block: var(--space-section-compact) var(--space-section);
+}
+
+.satire-book .book-hero-grid {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.6fr);
+  gap: clamp(2rem, 6vw, 5rem);
+}
+
+.satire-book .book-copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.satire-book .book-subtitle {
+  margin-block: 0.45rem 0.8rem;
+  color: var(--ink);
+  font-size: clamp(1.25rem, 2.4vw, 1.8rem);
+  font-weight: 650;
+}
+
+.satire-book .book-note {
+  max-width: 66ch;
+  margin-block: var(--space-lg);
+  padding-inline-start: var(--space-md);
+  border-inline-start: 3px solid var(--green);
+  color: var(--ink);
+}
+
+.satire-book .book-cover {
+  max-width: 22rem;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.satire-book .book-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 18px 34px rgba(11, 16, 32, 0.22);
+}
+
+.satire-book .book-edition {
+  color: var(--text-muted);
+  font-size: 0.93rem;
+}
+
+.satire-book .book-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+  margin-block: var(--space-md);
+}
+
+.satire-book a:focus-visible {
+  outline: 3px solid var(--green-dark);
+  outline-offset: 4px;
+}
+
+@media (max-width: 740px) {
+  .satire-book .book-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+  }
+
+  .satire-book .book-cover {
+    max-width: 16rem;
+    margin-inline: 0 auto;
+  }
+}

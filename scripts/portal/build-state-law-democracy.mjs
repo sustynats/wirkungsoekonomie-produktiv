@@ -1,4 +1,5 @@
 import {renderSiteHeader} from '../lib/site-shell.mjs';
+import satireBook from "../../content/publications/mehr-faschismus-wagen.json" with { type: "json" };
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -566,6 +567,11 @@ function portalPage() {
     ${politicalBlock(base)}
     ${sdgBlock()}
     ${bookBlock(base)}
+    <section class="section narrow" aria-labelledby="politische-satire"><div class="card">
+      <h2 id="politische-satire" class="card-title">${escapeHtml(satireBook.genre)}</h2>
+      <p class="card-text">${escapeHtml(satireBook.cardText)}</p>
+      <p><a class="text-link" href="${satireBook.path}">${escapeHtml(satireBook.title)} von ${escapeHtml(satireBook.author)}</a></p>
+    </div></section>
     ${downloadBlock(base, [
       { label: "Konzeptpapier Staat, Recht & Demokratie", href: "assets/downloads/woek_staat_recht_demokratie_konzeptpapier_v0_1.docx" },
       { label: "Gesamtdossier Staat, Recht & Demokratie", href: "assets/downloads/woek_staat_recht_demokratie_gesamtdossier_v0_1.docx" },

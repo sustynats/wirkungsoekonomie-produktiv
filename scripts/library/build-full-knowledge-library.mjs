@@ -1,4 +1,5 @@
 import {renderSiteHeader} from '../lib/site-shell.mjs';
+import satireBook from "../../content/publications/mehr-faschismus-wagen.json" with { type: "json" };
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -734,6 +735,16 @@ const html = `<!DOCTYPE html>
         <div class="section-actions">
           <a class="btn btn-primary" href="../blog.html">Alle Journalartikel öffnen</a>
           <a class="btn btn-secondary" href="../updates/">RSS &amp; Updates</a>
+        </div>
+      </section>
+      <section class="section" id="politische-satire" aria-labelledby="satire-heading">
+        <div class="section-header"><h2 id="satire-heading">${esc(satireBook.genre)}</h2></div>
+        <div class="knowledge-library-grid">
+          <article class="knowledge-library-card">
+            <h3><a href="${satireBook.path}">${esc(satireBook.title)}</a></h3>
+            <p>${esc(satireBook.genre)} von ${esc(satireBook.author)}</p>
+            <p>${esc(satireBook.cardText)}</p>
+          </article>
         </div>
       </section>
       <section class="section section-muted">

@@ -1,3 +1,4 @@
+import satireBook from "../../content/publications/mehr-faschismus-wagen.json" with { type: "json" };
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -381,8 +382,8 @@ function buildSubpages() {
       ]) + sec({ num: "Abgrenzung", h2: "Anschluss an bestehende Felder",
         inner: `        <p class="body">Die Wirkungsökonomie schließt an Evaluation, Impact Assessment, Nachhaltigkeitswissenschaft, Transformationsforschung, ESG-Berichterstattung, SROI, Donut- und Gemeinwohlökonomie an - und geht darüber hinaus, indem sie Wirkung bewertet, gewichtet und in Entscheidungen zurückkoppelt. Sie ist kein amtliches System, keine Planwirtschaft und keine Personenbewertung.</p>` }) }) ));
 
-  out.push(sub("publikationen/", "publikationen/", "Publikationen", "Publikationen", "Buch, Dossier, Journal und Glossar - zentral gebündelt.",
-    "Publikationen von Natalie Weber: Grundlagenwerk „Die neue Ordnung des Wohlstands“, Dossier und Journalbeitrag zu den Wirkungswissenschaften sowie das Glossar der Wirkungsökonomie.",
+  out.push(sub("publikationen/", "publikationen/", "Publikationen", "Publikationen", "Bücher, Dossiers, Journal und Glossar.",
+    "Publikationen von Natalie Weber: Grundlagenwerk „Die neue Ordnung des Wohlstands“, Dossier und Journalbeitrag zu den Wirkungswissenschaften sowie das Glossar der Wirkungsökonomie. Eine eigene Rubrik führt zur politischen Satire.",
     (base) => sec({ num: "Werke", h2: "Schriftliche Grundlagen",
       inner: cardList([
         { k: "Buch", title: "Die neue Ordnung des Wohlstands", text: "Das frei zugängliche Grundlagenwerk begründet die Wirkungsökonomie als eigenständiges Ordnungsmodell.", href: `${base}../../buch.html`, go: "Zur Buchseite" },
@@ -390,7 +391,10 @@ function buildSubpages() {
         { k: "Journal", title: "Wirkungswissenschaften als neuer Bezugsrahmen", text: "Konzeptioneller Journalbeitrag zur wissenschaftlichen Einordnung.", href: `${base}../../blog/wirkungswissenschaften-wirkungsforschung-wirkungsoekonomie.html`, go: "Beitrag lesen" },
         { k: "Glossar", title: "Begriffe der Wirkung", text: "Wirkung, Wirkstoff, Wirkungspotenzial, Wirkungspfad, Netto-Wirkung, Wirkungsarchitektur.", href: `${base}../../begriffe/`, go: "Zum Glossar" },
         { k: "Bücher extern", title: "Autorinnenprofil", text: "Übersicht der Veröffentlichungen im Handel.", href: LINKS.amazonAuthor, go: "Autorinnenseite" },
-      ]) + `        <p class="formula" style="background:var(--paper); color:var(--ink)"><strong>Zitierempfehlung:</strong> Weber, Natalie (2026): Wirkungswissenschaften, Wirkungsforschung und Wirkungsökonomie. Dossier zur systemischen Einordnung, Version 1.0.</p>` }) ));
+      ]) + `        <p class="formula" style="background:var(--paper); color:var(--ink)"><strong>Zitierempfehlung:</strong> Weber, Natalie (2026): Wirkungswissenschaften, Wirkungsforschung und Wirkungsökonomie. Dossier zur systemischen Einordnung, Version 1.0.</p>` })
+    + sec({ h2: satireBook.genre, inner: cardList([
+        { k: `${satireBook.genre} von ${satireBook.author}`, title: satireBook.title, text: satireBook.cardText, href: satireBook.path, go: "Zur Buchseite" },
+      ]) }) ));
 
   out.push(sub("podcast/", "podcast/", "Podcast", "Podcast und Audio", "„Der neue Kompass“ - die Wirkungsökonomie zum Anhören.",
     "Der Podcast von Natalie Weber: „Der neue Kompass“ erklärt die Wirkungsökonomie ruhig und verständlich - mit Transkripten und Anschlussseiten.",
