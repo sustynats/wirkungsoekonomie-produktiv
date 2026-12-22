@@ -23,6 +23,7 @@ test('all eight generated profiles keep their contrast palette when the shared C
     for (const dependency of [
       'components/natalie/telephone-booking.mjs', 'content/natalie/telephone-booking.json',
       'scripts/natalie/build-booking-verification.mjs',
+      'content/publications/mehr-faschismus-wagen.json',
       'ops/telephone-booking/templates/verify.html',
       'ops/telephone-booking/static/phone-verify.js', 'ops/telephone-booking/static/manage.css',
     ]) {

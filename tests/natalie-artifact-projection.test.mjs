@@ -14,6 +14,7 @@ const inputs = [
   "scripts/natalie/build-booking-verification.mjs",
   "components/natalie/telephone-booking.mjs",
   "content/natalie/telephone-booking.json",
+  "content/publications/mehr-faschismus-wagen.json",
   "ops/telephone-booking/templates/verify.html",
   "ops/telephone-booking/static/phone-verify.js",
   "ops/telephone-booking/static/manage.css",
@@ -131,7 +132,7 @@ test("artifact refresh restores scoped headers and survives the final footer sta
       const relative = "w/natalie-weber/" + route + "index.html";
       const html = fs.readFileSync(path.join(artifact, relative), "utf8");
       const base = shell.pageBase(relative);
-      const expected = shell.renderSiteFooter(base).replace(`<a href="${base}en/" data-nav-match="en/">English</a>\n`, "");
+      const expected = shell.renderSiteFooter(base).replace(`<a href="${base}en/" data-nav-match="en/">English</a>`, "");
       assert.ok(html.includes(expected), relative);
       assert.ok(html.includes(shell.renderSiteHeader(base)), relative);
       assert.equal((html.match(/<footer class="footer"/g) || []).length, 1, relative);
