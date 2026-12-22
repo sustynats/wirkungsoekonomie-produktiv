@@ -73,14 +73,21 @@ export async function integrate({artifact,candidate,supportRoot=ROOT,proofFile=n
    writePublicRoutes(out);
   }
  }
- // Reuse the actual finalized shared footer of the host artifact for late-generated pages.
- const sharedFooter=fs.readFileSync(path.join(out,'index.html'),'utf8').match(standardFooter)?.[0];
- if(!sharedFooter)throw Error('Gemeinsamer Site-Footer fehlt');
- const absoluteFooter=sharedFooter.replace(/(href|src)="(?!https?:|mailto:|tel:|#|\/)([^"']+)"/g,'$1="/$2"');
+ // Late-generated lexicon pages inherit the finalized site navigation.
+ const standardHeader=/<header\b(?=[^>]*class="(?:[^"]*\s)?site-header(?:\s[^"]*)?")[^>]*>[\s\S]*?<\/header>/;
+ const home=fs.readFileSync(path.join(out,'index.html'),'utf8');
+ const sharedHeader=home.match(standardHeader)?.[0];
+ const sharedFooter=home.match(standardFooter)?.[0];
+ if(!sharedHeader||!sharedFooter)throw Error('Gemeinsame Site-Navigation fehlt');
+ const absoluteShell=html=>html.replace(/(href|src)="(?!https?:|mailto:|tel:|#|\/)([^"']+)"/g,'$1="/$2"');
+ const absoluteHeader=absoluteShell(sharedHeader);
+ const absoluteFooter=absoluteShell(sharedFooter);
  for(const name of new Set([...deploymentFiles.filter(n=>n.endsWith('.html')).map(n=>'wirkungslexikon/'+n),...directoryPaths])){
   if(!name.endsWith('.html')||!fs.existsSync(path.join(out,name)))continue;
   const file=path.join(out,name);const old=fs.readFileSync(file,'utf8');
-  const next=old.replace(standardFooter,absoluteFooter);if(next!==old)fs.writeFileSync(file,next);
+  let next=old.replace(standardFooter,()=>absoluteFooter);
+  if(name.startsWith('wirkungslexikon/'))next=next.replace(standardHeader,()=>absoluteHeader);
+  if(next!==old)fs.writeFileSync(file,next);
  }
  if(searchModule.buildBrowserSearchIndex)searchModule.buildBrowserSearchIndex(out,{pruneFullIndex:pruneSearch});
  else searchModule.writeBrowserSearchIndex({sourcePath:sourceIndex,targetPath:path.join(out,'assets/search/search-browser-index.json')});
