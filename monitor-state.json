@@ -17,16 +17,17 @@
       "firstSeen": "2026-11-22T21:21:00.804Z",
       "active": true
     },
-    "editorial-status": {
-      "firstSeen": "2026-12-28T16:21:28.157Z",
-      "active": true
-    },
     "delivery-wirkungsticker.yml": {
       "firstSeen": "2026-12-28T16:29:05.954Z",
       "active": true
     }
   },
-  "outbox": [],
+  "outbox": [
+    {
+      "id": "ba5c4c364ceca13ed88b34d4",
+      "content": "✓ WÖk-Störung behoben\nPrivate Redaktionsverarbeitung\nPrüfung: 2026-12-28T16:36:22.645Z"
+    }
+  ],
   "dailyDate": "2026-12-28",
   "public_delivery": {
     "started_at": "2026-09-14T05:06:00.782Z",
@@ -4177,7 +4178,7 @@
       }
     },
     "last_new_at": "2026-11-22T23:20:51.984Z",
-    "checked_at": "2026-12-28T16:29:05.954Z",
+    "checked_at": "2026-12-28T16:36:22.645Z",
     "last_current_new_at": "2026-11-22T22:20:51.616Z"
   },
   "recovery_attempts": [
