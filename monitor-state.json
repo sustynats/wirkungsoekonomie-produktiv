@@ -17,20 +17,21 @@
       "firstSeen": "2026-11-22T21:21:00.804Z",
       "active": true
     },
-    "delivery-deploy.yml": {
-      "firstSeen": "2026-12-29T07:36:09.451Z",
-      "active": true
-    },
     "freigabe-quittung": {
       "firstSeen": "2026-12-29T09:36:17.426Z",
       "active": true
-    },
-    "sdg-delivery": {
-      "firstSeen": "2026-12-29T12:06:22.245Z",
-      "active": true
     }
   },
-  "outbox": [],
+  "outbox": [
+    {
+      "id": "71141273ea1e450b27614301",
+      "content": "✓ WÖk-Störung behoben\nÖffentliche SDG-Auslieferung\nPrüfung: 2026-12-29T13:21:19.922Z"
+    },
+    {
+      "id": "39a9694b6d68a0b7df93aa2e",
+      "content": "✓ WÖk-Störung behoben\nWebsite-Auslieferung\nPrüfung: 2026-12-29T13:21:19.922Z"
+    }
+  ],
   "dailyDate": "2026-12-29",
   "public_delivery": {
     "started_at": "2026-09-14T05:06:00.782Z",
@@ -4181,7 +4182,7 @@
       }
     },
     "last_new_at": "2026-11-22T23:20:51.984Z",
-    "checked_at": "2026-12-29T13:05:59.933Z",
+    "checked_at": "2026-12-29T13:21:19.922Z",
     "last_current_new_at": "2026-11-22T22:20:51.616Z"
   },
   "recovery_attempts": [
