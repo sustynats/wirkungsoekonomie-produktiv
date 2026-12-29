@@ -19,7 +19,39 @@ const reviewed = {
   source_url: 'https://www.anthropic.com/research/claude-personal-guidance',
 };
 
+// The approved paragraph cites a product as the subject of the discussion.
+const chatbotEpisode = {
+  analysisId: 'woek-personal-da64932829eaf80c',
+  slug: 'wenn-der-chatbot-zum-gegenuber-wird-was-ki-mit-uns-macht-da6493',
+  contentHash: 'c912e7531a9d2b9731f0a546283feb23553a8787778312668400cbb3c7bdb740',
+  passage: 'Aussagen über eine angeblich fertige „Generation ChatGPT“ sind daher eher Szenario und Deutung als gesicherter Folgenbefund.',
+};
+
+function maskChatbotEpisodeReference(root, text) {
+  const { analysisId, slug, contentHash, passage } = chatbotEpisode;
+  if (!text.includes(`data-editorial-content-hash="${contentHash}"`)) return text;
+
+  try {
+    const catalog = JSON.parse(fs.readFileSync(path.join(root, 'data/news/personal-editorials.json'), 'utf8'));
+    const matches = catalog.editions.filter(edition => edition.analysis_id === analysisId);
+    if (matches.length !== 1) return text;
+
+    const [edition] = matches;
+    if (edition.format !== 'approved_editorial' || edition.subtype !== 'listened'
+      || edition.slug !== slug || edition.content_hash !== contentHash
+      || personalContentHash(edition) !== contentHash || !edition.body_markdown.includes(passage)) return text;
+  } catch {
+    return text;
+  }
+
+  return text.replace(passage, () => passage.replace('ChatGPT', 'reviewed-public-product'));
+}
+
 export function textForProductionNameCheck(root, relative, text) {
+  if (relative === `_site/wirkungsticker/analyse/${chatbotEpisode.slug}/index.html`) {
+    return maskChatbotEpisodeReference(root, text);
+  }
+
   // Reviewed subject-matter product names in the supplied Journal manuscript.
   // Mask this exact sentence once, on this route only. Extra tool references,
   // duplicate paragraphs and every other privacy rule remain fully checked.
