@@ -203,6 +203,13 @@ const LEADING_REFERENCE_PATTERNS = [
 ];
 
 const LEADING_OVERRIDES = new Map([
+  ["public/downloads/originals/Wirkungsinstitut_Dossier_Sexarbeit_Nordisches_Modell_v0.2_Satzkorrektur.pdf", {
+    title: "Sexarbeit und das Nordische Modell",
+    type: "Dossier",
+    status: "Diskussionsfassung",
+    dateOrStand: "2026-12-30 · Arbeitsentwurf v0.2",
+    shortDescription: "Wissenschaftlicher Arbeitsentwurf des Wirkungsinstituts zu Regulierung, Schutz und Selbstbestimmung bei Sexarbeit. Nicht extern begutachtet."
+  }],
   ["public/downloads/originals/Wirkungssteuer_WStG_3.0_Gesamtneufassung_2026.pdf", {
     title: "Wirkungssteuer 3.0 und Wirkungssteuergesetz (WStG) 3.0",
     type: "Gesetzesentwurf",
