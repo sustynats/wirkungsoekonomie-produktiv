@@ -403,6 +403,40 @@ function applyReviewReleaseOverrides(doc) {
 
 const DOCUMENTS = [
   {
+    id: "sexarbeit-und-nordisches-modell",
+    slug: "sexarbeit-und-nordisches-modell",
+    title: "Sexarbeit und das Nordische Modell",
+    subtitle: "Eine wirkungsökonomische Analyse von Regulierung, Kriminalisierung und Selbstbestimmung",
+    author: "Natalie Weber",
+    publicationLabel: "Wissenschaftliches Dossier des Wirkungsinstituts",
+    fileName: "Wirkungsinstitut_Dossier_Sexarbeit_Nordisches_Modell_v0.2_Satzkorrektur.pdf",
+    filePath: "public/downloads/originals/Wirkungsinstitut_Dossier_Sexarbeit_Nordisches_Modell_v0.2_Satzkorrektur.pdf",
+    fileSize: "640 KB",
+    pageCount: 56,
+    sourceIndexHtmlPath: "content/documents/online/sexarbeit-und-nordisches-modell-quellen.inc",
+    documentType: "dossier",
+    status: "diskussionsfassung",
+    visibility: "expert_public",
+    audience: ["Fachöffentlichkeit", "Politik", "Zivilgesellschaft"],
+    level: "expert",
+    summaryShort: "Öffentlicher Arbeitsentwurf v0.2. Das Dossier vergleicht Regulierungsmodelle für einvernehmliche Sexarbeit Erwachsener und fragt nach den Folgen für Gewalt, Ausbeutung, Selbstbestimmung und Zugang zu Schutz.",
+    whatToExpect: "Eine vergleichende Rechts- und Institutionenanalyse und eine narrative Evidenzsynthese. Das Dossier prüft die Belege für und gegen ein allgemeines Sexkaufverbot und stellt einen eigenen Reformvorschlag zur Diskussion. Dessen Wirkung ist nicht als Gesamtmodell nachgewiesen.",
+    keyQuestions: ["Welche Befunde gibt es zu Sicherheit, Gesundheit und Rechtszugang?", "Was zeigen amtliche Zahlen über Menschenhandel und was bleibt im Dunkelfeld?", "Welche Schutz- und Arbeitsrechte sollen nach dem Vorschlag des Dossiers gestärkt werden?"],
+    topics: ["Sexarbeit", "Nordisches Modell", "Menschenhandel", "Arbeitsschutz", "Selbstbestimmung"],
+    methods: ["Vergleichende Rechtsanalyse", "Narrative Evidenzsynthese", "Wirkungsanalyse"],
+    impactFields: ["Mensch", "Demokratie"],
+    relatedDocuments: ["sexarbeit-als-soziale-infrastruktur", "woek-begriffsleitfaden-fuehrend"],
+    version: "v0.2 (Satzkorrektur)",
+    date: "2026-12-30",
+    legalNotice: "Öffentliche Arbeitsfassung, nicht extern begutachtet und keine Rechtsberatung. Keine beschlossene Verbands- oder Kommissionsposition.",
+    editorialNote: "Der Prüf- und Transparenzstatus steht im Dossier. Für die öffentliche Arbeitsfassung wurden Satz, Inhaltsübersicht und zwei Quellendownloads korrigiert; die fachlichen Aussagen sind unverändert.",
+    downloadAllowed: true,
+    previewAllowed: false,
+    includeInFullKnowledgeLibrary: true,
+    section: "Wirkungsfelder",
+    order: 43
+  },
+  {
     id: "nachhaltigkeit-als-systemresilienz-definition-und-klimamodell-v1-0",
     slug: "nachhaltigkeit-als-systemresilienz-definition-und-klimamodell-v1-0",
     title: "Nachhaltigkeit als Systemresilienz v1.0",
@@ -2515,6 +2549,7 @@ function detailPage(doc, prefix = "../../") {
   const onlineContent = !doc.suppressHistoricalText && doc.contentHtmlPath && fs.existsSync(path.join(ROOT, doc.contentHtmlPath))
     ? read(path.join(ROOT, doc.contentHtmlPath))
     : "";
+  const sourceIndexContent = doc.sourceIndexHtmlPath ? read(path.join(ROOT, doc.sourceIndexHtmlPath)) : "";
   const isHistorical = ["ersetzt", "archiv", "archiviert"].includes(String(doc.status || "").toLocaleLowerCase("de-DE"));
   const statusNotice = isHistorical
     ? `<div class="callout warning"><strong>Historischer Status:</strong> Diese Fassung ist ersetzt. Sie bleibt als nachvollziehbare Quellenfassung erhalten, ist aber kein aktueller fachlicher Maßstab.</div>`
@@ -2538,6 +2573,7 @@ function detailPage(doc, prefix = "../../") {
     successor ? `<a class="btn btn-primary" href="${successor}">${escapeHtml(doc.successorLabel || "Aktuelle Fassung öffnen")}</a>` : "",
     foundation ? `<a class="btn btn-secondary" href="${foundation}">Grundlagenpfad</a>` : "",
     online ? `<a class="btn btn-secondary" href="${online}">Onlinefassung lesen</a>` : "",
+    sourceIndexContent ? `<a class="btn btn-secondary" href="#quellen">Quellen des Dossiers</a>` : "",
     href ? `<a class="btn btn-primary" href="${href}">${doc.fileType === "xlsx" ? "XLSX herunterladen" : "PDF öffnen"}</a>` : "",
     onlineContent ? `<button class="btn btn-secondary" type="button" data-print-page onclick="window.print()">Onlinefassung drucken</button>` : ""
   ].filter(Boolean);
@@ -2589,6 +2625,7 @@ function detailPage(doc, prefix = "../../") {
           <h2>Inhaltsüberblick</h2>
           <p>${escapeHtml((doc.topics || []).join(", ") || "Inhaltsüberblick in Vorbereitung.")}</p>
           ${onlineContent ? `<section id="onlinefassung" class="document-online-section"><h2>Onlinefassung</h2><div class="readable-prose document-online-text">${onlineContent}</div></section>` : ""}
+          ${sourceIndexContent ? `<section id="quellen" class="document-online-section"><h2>Quellen des Dossiers</h2><p>Die Quellenkarten benennen den Quellentyp, die Fundstelle und die Grenzen der Aussagekraft. Die Seitenangabe verweist auf den Eintrag im Literatur- oder Rechtsquellenverzeichnis der PDF.</p><div class="readable-prose document-online-text">${sourceIndexContent}</div></section>` : ""}
           <h2>Verwandte Inhalte</h2>
           <ul>${related.map((item) => `<li><a href="../${item.slug}/">${escapeHtml(item.title)}</a></li>`).join("") || "<li>Keine verwandten Dokumente hinterlegt.</li>"}</ul>
         </article>

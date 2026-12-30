@@ -9,7 +9,8 @@ export function releaseBackedDocuments(root, catalog, releaseAssets, {trackedFil
   if (catalog?.version !== 1 || !Array.isArray(catalog.documents) || !catalog.documents.length)
     throw Error('RELEASE_DOCUMENT_CATALOG_INVALID');
   const result = new Map();
-  const base = '/sustynats/wirkungsoekonomie.de/releases/download/';
+  const historicalBase = '/sustynats/wirkungsoekonomie.de/releases/download/';
+  const mediaBase = '/sustynats/wirkungsoekonomie-medien/releases/download/';
   for (const item of catalog.documents) {
     const rel = item?.path;
     if (typeof rel !== 'string' || !/^(?:public\/downloads|assets\/downloads|assets\/pdf)\//.test(rel)
@@ -22,9 +23,13 @@ export function releaseBackedDocuments(root, catalog, releaseAssets, {trackedFil
       throw Error('RELEASE_DOCUMENT_REFERENCE_INVALID:' + rel);
     }
     const url = new URL(item.release_url);
-    const segments = url.pathname.slice(base.length).split('/');
+    const historical = url.pathname.startsWith(historicalBase);
+    const media = url.pathname.startsWith(mediaBase);
+    const segments = url.pathname.slice((historical ? historicalBase : mediaBase).length).split('/');
+    const approvedMedia = media && /^woek-dossier-[a-z0-9-]+-v\d+-\d+$/.test(segments[0])
+      && /^[A-Za-z0-9_.-]+\.pdf$/.test(segments[1] || '') && segments[1].includes(item.sha256.slice(0, 12));
     if (url.origin !== 'https://github.com' || url.username || url.password || url.search || url.hash
-        || !url.pathname.startsWith(base) || segments.length !== 2 || segments.some(value => !value))
+        || (!historical && !approvedMedia) || segments.length !== 2 || segments.some(value => !value))
       throw Error('RELEASE_DOCUMENT_REFERENCE_INVALID:' + rel);
     // Untracked Finder collision copies can be dataless iCloud placeholders.
     // The library does not consume them, and merely opening one can start an
