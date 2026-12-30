@@ -21,11 +21,13 @@ const T_SROI_STANDARD_ONLINE = "werkzeuge/impact-controlling/methodenpapiere/t-s
 // Die Zuordnung ist absichtlich pfadgenau: Sie betrifft keine bloße Erwähnung
 // des Begriffs T-SROI in anderen Veröffentlichungen.
 const EXPLICIT_ONLINE_URLS = new Map([
-  ["public/downloads/originals/Wirkungsinstitut_Dossier_Sexarbeit_Nordisches_Modell_v0.2_Satzkorrektur.pdf", "bibliothek/sexarbeit-und-nordisches-modell/"],
+  ["public/downloads/originals/Wirkungsinstitut_Regulierungsoekonomik_der_Sexarbeit_1.0.pdf", "bibliothek/sexarbeit-und-nordisches-modell/"],
+  ["public/downloads/originals/Wirkungsinstitut_Dossier_Sexarbeit_Nordisches_Modell_v0.2_Satzkorrektur.pdf", "bibliothek/sexarbeit-und-nordisches-modell-v0-2/"],
   ["assets/downloads/23_woek_impact_controlling_t_sroi_transformationsmessung_methodenpapier_v1_1.pdf", T_SROI_STANDARD_ONLINE],
   ["assets/downloads/woek_gesundheit_pflege_einzeldossier_set_v0_3.pdf", "wirkungsfelder/gesundheit-pflege/dossiers/"]
 ]);
 const SUCCESSOR_URLS = new Map([
+  ["public/downloads/originals/Wirkungsinstitut_Dossier_Sexarbeit_Nordisches_Modell_v0.2_Satzkorrektur.pdf", "bibliothek/sexarbeit-und-nordisches-modell/"],
   ["assets/downloads/23_woek_impact_controlling_t_sroi_transformationsmessung_methodenpapier_v1_0.pdf", T_SROI_STANDARD_ONLINE],
   ["assets/downloads/23_woek_impact_controlling_t_sroi_transformationsmessung_methodenpapier_v1_0 2.pdf", T_SROI_STANDARD_ONLINE],
   ["assets/downloads/impact-controlling-einfach-erklaert.pdf", T_SROI_STANDARD_ONLINE],
