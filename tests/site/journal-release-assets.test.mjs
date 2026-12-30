@@ -88,6 +88,10 @@ test('release-only library documents require reviewed immutable bytes and exact 
     assert.throws(()=>releaseBackedDocuments(root,{version:1,documents:[{...entry,path:'public/downloads/../private.pdf'}]},assets),/REFERENCE_INVALID/);
     const foreign='https://example.com/releases/reviewed/example.pdf';
     assert.throws(()=>releaseBackedDocuments(root,{version:1,documents:[{...entry,release_url:foreign}]},new Map([[rel,foreign]])),/REFERENCE_INVALID/);
+    const media=`https://github.com/sustynats/wirkungsoekonomie-medien/releases/download/woek-dossier-beispiel-v0-2/example-${entry.sha256.slice(0,12)}.pdf`;
+    assert.equal(releaseBackedDocuments(root,{version:1,documents:[{...entry,release_url:media}]},new Map([[rel,media]])).get(rel).sha256,entry.sha256);
+    const mutable=media.replace(`-${entry.sha256.slice(0,12)}`,'');
+    assert.throws(()=>releaseBackedDocuments(root,{version:1,documents:[{...entry,release_url:mutable}]},new Map([[rel,mutable]])),/REFERENCE_INVALID/);
   } finally {fs.rmSync(root,{recursive:true,force:true});}
 });
 
