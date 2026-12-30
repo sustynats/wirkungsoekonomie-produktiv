@@ -6,11 +6,11 @@ import {publicHtmlFiles} from '../lib/public-html.mjs';
 import {renderSiteFooter,renderFooterNewsletter,renderFormerFooterLinks,pageBase} from '../lib/site-shell.mjs';
 import {preserveBookingVerificationShell} from '../lib/booking-verification-shell.mjs';
 
-export function normalizeSiteFooter(before,base='',localNavigation='',relative=''){
+export function normalizeSiteFooter(before,base='',localNavigation='',relative='',{footerBase=base}={}){
   if(preserveBookingVerificationShell(relative,before))return before;
   if(relative.startsWith('debattenraum/'))return before; // The section renders its own footer.
   if (/<meta\b[^>]*http-equiv=["']refresh["']/i.test(before))return before;
-  const footer=renderSiteFooter(base);
+  const footer=renderSiteFooter(footerBase);
   const newsletter=/\bdata-woek-newsletter(?:\s|>)/.test(before);
   const newsletterLanding=/\bdata-woek-newsletter-landing\s*=/.test(before);
   const newsletterComponent=newsletter||newsletterLanding?renderFooterNewsletter(base):'';
@@ -42,7 +42,8 @@ export function normalizeSiteFooter(before,base='',localNavigation='',relative='
 }
 
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  const root=process.argv.includes('--artifact')?path.join(process.cwd(),'_site'):process.cwd();
+  const artifact=process.argv.includes('--artifact');
+  const root=artifact?path.join(process.cwd(),'_site'):process.cwd();
   const prefixes=process.argv.slice(2).filter(arg=>arg.startsWith('--prefix=')).map(arg=>arg.slice(9));
   let changed=0;
   for(const file of publicHtmlFiles(root)){
@@ -50,11 +51,16 @@ if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.
     if(relative.startsWith('en/'))continue; // Zurückgestellte Sprachfassung: bisheriges Verhalten erhalten.
     if(prefixes.length && !prefixes.some(prefix=>relative.startsWith(prefix)))continue;
     const base=pageBase(relative);
+    // Pages serves the production artifact at the domain root. Keeping the
+    // shared footer links root-relative removes repeated ../ chains across
+    // thousands of pages without changing their destinations. Keep local
+    // runtime and source-tree URLs relative to their original context.
+    const footerBase=artifact?'/':base;
     const before=fs.readFileSync(file,'utf8');
-    let after=normalizeSiteFooter(before,base,renderFormerFooterLinks(relative,base),relative);
-    if(process.argv.includes('--artifact')){
+    let after=normalizeSiteFooter(before,base,renderFormerFooterLinks(relative,base),relative,{footerBase});
+    if(artifact){
       // The English edition is deliberately offline in the public artifact.
-      after=after.replace(`<a href="${base}en/" data-nav-match="en/">English</a>`,'');
+      after=after.replace(`<a href="${footerBase}en/" data-nav-match="en/">English</a>`,'');
     }
     if(after!==before){fs.writeFileSync(file,after);changed++;}
   }
