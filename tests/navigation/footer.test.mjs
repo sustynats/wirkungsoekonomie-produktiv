@@ -31,7 +31,14 @@ test('artifact normalization omits the deferred English link from the compact fo
   const html = fs.readFileSync(file, 'utf8');
   assert.match(html, /Existing public content/);
   assert.match(html, /Impressum/);
-  assert.ok(!html.includes(englishLink));
+  assert.doesNotMatch(html, /href="(?:\.\.\/|\/)en\/"/);
+  const origin='https://wirkungsoekonomie.de/beispiel/';
+  const destinations=page=>[...page.matchAll(/\bhref="([^"]+)"/g)].map(([,href])=>new URL(href,origin).href);
+  const expected=destinations(renderSiteFooter('../')).filter(href=>href!=='https://wirkungsoekonomie.de/en/');
+  assert.deepEqual(destinations(html),expected);
+  assert.match(html, /href="\/impressum\.html"/);
+  execFileSync(process.execPath, [script, '--artifact'], {cwd:directory});
+  assert.equal(fs.readFileSync(file,'utf8'),html);
 });
 test('missing and old global footers become the same footer; article footer remains',()=>{
   const article='<main><article>Unchanged text<footer class="article-footer">Article source</footer></article></main>';
