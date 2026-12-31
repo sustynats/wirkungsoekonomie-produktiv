@@ -24,13 +24,14 @@
     "sdg-delivery": {
       "firstSeen": "2026-12-30T12:06:23.791Z",
       "active": true
-    },
-    "editorial-status": {
-      "firstSeen": "2026-12-31T21:51:03.750Z",
-      "active": true
     }
   },
-  "outbox": [],
+  "outbox": [
+    {
+      "id": "0954c25b31c21e01e0c41442",
+      "content": "✓ WÖk-Störung behoben\nPrivate Redaktionsverarbeitung\nPrüfung: 2026-12-31T22:20:54.671Z"
+    }
+  ],
   "dailyDate": "2026-12-31",
   "public_delivery": {
     "started_at": "2026-09-14T05:06:00.782Z",
@@ -4181,7 +4182,7 @@
       }
     },
     "last_new_at": "2026-11-22T23:20:51.984Z",
-    "checked_at": "2026-12-31T22:06:09.669Z",
+    "checked_at": "2026-12-31T22:20:54.671Z",
     "last_current_new_at": "2026-11-22T22:20:51.616Z"
   },
   "recovery_attempts": [
