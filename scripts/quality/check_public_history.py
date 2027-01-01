@@ -9,6 +9,14 @@ from public_privacy import text_issues
 
 MARKER = '.github/public-source-baseline.json'
 GENERATION = '2026-11-22-privacy-reviewed'
+# Die Inhaberin hat am 01.01.2027 die bestehende Autoradresse dieses öffentlichen
+# Commits freigegeben. Die Ausnahme gilt nur für dessen unveränderliche Metadaten.
+APPROVED_HISTORICAL_AUTHORS = frozenset({'5d87d156567dc29c015cd559cb8625bfac6537c2'})
+
+
+def approved_email(email: str) -> bool:
+    return (email.endswith(('@users.noreply.github.com', '@example.org'))
+            or email in {'noreply@github.com', 'web-flow@github.com'})
 
 
 def git(root: Path, *args: str) -> str:
@@ -30,11 +38,10 @@ def check(root: Path, ref: str = 'HEAD') -> set[str]:
         for metadata in git(root, 'log', '--format=%an%n%ae%n%cn%n%ce%n%B%x00', commit).split('\0'):
             if text_issues(metadata):
                 issues.add('private-identifier-in-commit-metadata')
-        for email in git(root, 'log', '--format=%ae%n%ce', commit).splitlines():
-            approved = (email.endswith('@users.noreply.github.com')
-                        or email in {'noreply@github.com', 'web-flow@github.com'}
-                        or email.endswith('@example.org'))
-            if not approved:
+        for row in git(root, 'log', '--format=%H%x00%ae%x00%ce', commit).splitlines():
+            revision, author, committer = row.split('\0')
+            if (not approved_email(committer)
+                    or (not approved_email(author) and revision not in APPROVED_HISTORICAL_AUTHORS)):
                 issues.add('unapproved-commit-email')
     except (subprocess.CalledProcessError, json.JSONDecodeError):
         issues.add('unapproved-public-history-root')

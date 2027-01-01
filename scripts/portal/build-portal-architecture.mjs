@@ -361,7 +361,7 @@ const fields = [
     sdgs: ["SDG 3 Gesundheit", "SDG 7 Bezahlbare und saubere Energie", "SDG 10 Weniger Ungleichheiten", "SDG 11 Nachhaltige Städte"],
     concepts: ["Bezahlbarkeit", "Quartier als Wirkungsraum", "Sanierung und Mieten", "Boden und Gemeinwohl"],
     actors: ["Mieter:innen", "Eigentümer:innen", "Kommunen", "Wohnungswirtschaft", "Politik"],
-    docs: [{ label: "Working Paper Wohnungsmarkt", href: "assets/pdf/working-paper-wohnungsmarkt.pdf" }, { label: "Dossier Wohnen", href: "blog/dossiers/wohnen.html" }],
+    docs: [{ label: "Working Paper Wohnungsmarkt", href: "assets/pdf/working-paper-wohnungsmarkt.pdf" }, { label: "Journal-Lesepfad Wohnen", href: "blog/dossiers/wohnen.html" }],
     anchors: [{ label: "Wohnen", href: "referenz/kapitel-070-wohnen/" }, { label: "Soziales als Investition in Wirkung", href: "referenz/teil-11-gesellschaftliche-grundsysteme/" }, bookMain],
   },
   {

@@ -1,3 +1,4 @@
+import books from "../../content/natalie/books.json" with { type: "json" };
 import {renderSiteHeader} from '../lib/site-shell.mjs';
 import satireBook from "../../content/publications/mehr-faschismus-wagen.json" with { type: "json" };
 import fs from "node:fs";
@@ -9,7 +10,7 @@ const REGISTRY_PATH = path.join(ROOT, "assets/data/library-version-registry.json
 const DOCUMENT_LIBRARY_PATH = path.join(ROOT, "assets/data/document-library.json");
 const BLOG_INDEX_PATH = path.join(ROOT, "assets/data/blog-index.json");
 const PODCAST_INDEX_PATH = path.join(ROOT, "assets/data/podcast-index.json");
-const GLOSSARY_INDEX_PATH = path.join(ROOT, "begriffe/index.html");
+const CATALOG_PATH = path.join(ROOT, "assets/data/library-catalog.json");
 const OUT = path.join(ROOT, "bibliothek/index.html");
 const DETAIL_DIR = path.join(ROOT, "bibliothek/eintraege");
 const DETAIL_REGISTRY_PATH = path.join(ROOT, "assets/data/library-source-details.json");
@@ -210,7 +211,16 @@ function isBookLike(doc) {
 }
 
 function displayType(doc) {
-  return isBookLike(doc) ? "Buch" : doc.type;
+  if (isBookLike(doc)) return "Buch";
+  const sourcePath = doc.urls?.sourcePath || doc.urls?.primary || "";
+  if (/\/dossiers\/index\.html$/i.test(sourcePath)) return "Dossiersammlung";
+  if (/\/detailkonzepte\/index\.html$/i.test(sourcePath)) return "Konzeptsammlung";
+  if (/\bDossier\b/i.test(doc.type)) return "Dossier";
+  if (doc.type !== "Arbeitspapier") return doc.type;
+  if (/^assets\/pdf\/journal\//.test(sourcePath)) return "Journalartikel";
+  if (/arbeitspapier|working[ _-]paper|(?:^|\/)wp[-_ ]/i.test(`${sourcePath} ${doc.title}`)) return "Arbeitspapier";
+  if (/detailkonzept|konzeptpapier/i.test(`${sourcePath} ${doc.title}`)) return "Konzeptpapier";
+  return doc.source === "online-version" ? "Onlinefassung" : "Material";
 }
 
 function typeIntro(type) {
@@ -235,15 +245,6 @@ function typeIntro(type) {
 
 function formatCount(value) {
   return new Intl.NumberFormat("de-DE").format(value);
-}
-
-function glossaryTermCount() {
-  if (fs.existsSync(GLOSSARY_INDEX_PATH)) {
-    const glossaryHtml = fs.readFileSync(GLOSSARY_INDEX_PATH, "utf8");
-    const renderedCards = (glossaryHtml.match(/data-glossary-card/g) || []).length;
-    if (renderedCards > 0) return renderedCards;
-  }
-  return 0;
 }
 
 function formatDate(value = "") {
@@ -405,26 +406,24 @@ function journalCard(article) {
     </article>`;
 }
 
-function card(doc, index, onlineByKey) {
+function card(doc) {
   const topics = doc.topics || [];
   const methods = doc.relatedMethods || [];
   const fields = doc.relatedImpactFields || [];
   const type = displayType(doc);
-  const searchableTypes = type === doc.type ? [type] : [type, doc.type];
-  const searchable = [doc.title, doc.shortDescription, ...searchableTypes, doc.status, topics.join(" "), methods.join(" "), fields.join(" ")].join(" ");
   const detailHref = doc.canonicalLibraryUrl ? siteHref(doc.canonicalLibraryUrl) : `eintraege/${doc.detailSlug}/`;
   const detailLabel = doc.canonicalLibraryUrl ? "Veröffentlichung öffnen" : "Details zur Quelle";
-  return `<article class="knowledge-library-card" data-library-card data-type="${esc(type)}" data-status="${esc(doc.status)}" data-source="${esc(doc.source)}" data-query="${esc(searchable.toLowerCase())}" data-index="${index}">
+  const size = extent(doc);
+  return `<article class="knowledge-library-card">
       <div class="document-card-badges">
         <span class="status-badge status-badge--${slug(type)}">${esc(type)}</span>
         <span class="status-badge status-badge--${slug(doc.status)}">${esc(doc.status)}</span>
-        ${doc.isLeadingReference ? '<span class="status-badge status-badge--fuhrend">führende Referenz</span>' : ""}
       </div>
       <h3>${esc(doc.title)}</h3>
       <p>${esc(doc.shortDescription || typeIntro(type))}</p>
       <dl class="document-card-meta">
-        <dt>Umfang</dt><dd>${esc(extent(doc) || "Umfang wird nachgetragen")}</dd>
-        <dt>Themen</dt><dd>${esc(topics.slice(0, 4).join(", ") || "nicht verschlagwortet")}</dd>
+        ${size ? `<dt>Umfang</dt><dd>${esc(size)}</dd>` : ""}
+        ${topics.length ? `<dt>Themen</dt><dd>${esc(topics.slice(0, 4).join(", "))}</dd>` : ""}
       </dl>
       <div class="document-chip-row muted">${[...methods.slice(0, 3), ...fields.slice(0, 2)].map((item) => `<span>${esc(item)}</span>`).join("")}</div>
       <div class="document-action-row"><a class="btn btn-primary" href="${esc(detailHref)}">${detailLabel}</a></div>
@@ -624,7 +623,6 @@ const documents = assignDetailSlugs(mergeDocumentVariants([
 ]));
 const typeValues = new Set(documents.map((doc) => displayType(doc)).filter(Boolean));
 const statusValues = new Set(documents.map((doc) => doc.status).filter(Boolean));
-const sourceValues = new Set(documents.map((doc) => doc.source).filter(Boolean));
 const onlineByKey = new Map();
 for (const doc of documents) {
   const primary = doc.urls?.primary || "";
@@ -634,41 +632,42 @@ for (const doc of documents) {
   }
 }
 
-const previousDetailRegistry = fs.existsSync(DETAIL_REGISTRY_PATH)
-  ? JSON.parse(fs.readFileSync(DETAIL_REGISTRY_PATH, "utf8"))
-  : { entries: [] };
-const generatedDetailDocuments = documents.filter((doc) => !doc.canonicalLibraryUrl);
-for (const entry of previousDetailRegistry.entries || []) {
-  if (entry.detailSlug && !generatedDetailDocuments.some((doc) => doc.detailSlug === entry.detailSlug)) {
-    fs.rmSync(path.join(DETAIL_DIR, entry.detailSlug), { recursive: true, force: true });
+if (!process.argv.includes("--catalog-only")) {
+  const previousDetailRegistry = fs.existsSync(DETAIL_REGISTRY_PATH)
+    ? JSON.parse(fs.readFileSync(DETAIL_REGISTRY_PATH, "utf8"))
+    : { entries: [] };
+  const generatedDetailDocuments = documents.filter((doc) => !doc.canonicalLibraryUrl);
+  for (const entry of previousDetailRegistry.entries || []) {
+    if (entry.detailSlug && !generatedDetailDocuments.some((doc) => doc.detailSlug === entry.detailSlug)) {
+      fs.rmSync(path.join(DETAIL_DIR, entry.detailSlug), { recursive: true, force: true });
+    }
   }
+  for (const doc of generatedDetailDocuments) {
+    const directory = path.join(DETAIL_DIR, doc.detailSlug);
+    fs.mkdirSync(directory, { recursive: true });
+    fs.writeFileSync(path.join(directory, "index.html"), detailPage(doc, documents, onlineByKey).replace(/[ \t]+$/gm, ""));
+  }
+  fs.mkdirSync(path.dirname(DETAIL_REGISTRY_PATH), { recursive: true });
+  fs.writeFileSync(DETAIL_REGISTRY_PATH, `${JSON.stringify({
+    schemaVersion: "1.0.0",
+    generatedAt: new Date().toISOString(),
+    count: generatedDetailDocuments.length,
+    entries: generatedDetailDocuments.map((doc) => ({
+      id: doc.id,
+      detailSlug: doc.detailSlug,
+      title: doc.title,
+      type: displayType(doc),
+      status: doc.status,
+      historicalNotice: doc.historicalNotice || "",
+      successorUrl: doc.successorUrl || "",
+      successorLabel: doc.successorLabel || "",
+      source: doc.source,
+      detailUrl: `/bibliothek/eintraege/${doc.detailSlug}/`,
+      primaryUrl: doc.urls?.primary || ""
+    }))
+  }, null, 2)}\n`);
 }
-for (const doc of generatedDetailDocuments) {
-  const directory = path.join(DETAIL_DIR, doc.detailSlug);
-  fs.mkdirSync(directory, { recursive: true });
-  fs.writeFileSync(path.join(directory, "index.html"), detailPage(doc, documents, onlineByKey).replace(/[ \t]+$/gm, ""));
-}
-fs.mkdirSync(path.dirname(DETAIL_REGISTRY_PATH), { recursive: true });
-fs.writeFileSync(DETAIL_REGISTRY_PATH, `${JSON.stringify({
-  schemaVersion: "1.0.0",
-  generatedAt: new Date().toISOString(),
-  count: generatedDetailDocuments.length,
-  entries: generatedDetailDocuments.map((doc) => ({
-    id: doc.id,
-    detailSlug: doc.detailSlug,
-    title: doc.title,
-    type: displayType(doc),
-    status: doc.status,
-    historicalNotice: doc.historicalNotice || "",
-    successorUrl: doc.successorUrl || "",
-    successorLabel: doc.successorLabel || "",
-    source: doc.source,
-    detailUrl: `/bibliothek/eintraege/${doc.detailSlug}/`,
-    primaryUrl: doc.urls?.primary || ""
-  }))
-}, null, 2)}\n`);
 
-const leadingCards = documents.filter((doc) => doc.isLeadingReference).slice(0, 12).map((doc, index) => card(doc, index, onlineByKey)).join("\n");
 const latestJournalCards = journalArticles.slice(0, 2).map(journalCard).join("\n");
 const pathCards = registry.readingPaths.map((item) => `
   <article class="document-reading-path">
@@ -676,38 +675,39 @@ const pathCards = registry.readingPaths.map((item) => `
     <p>${esc(item.summary)}</p>
     <ol>${item.links.map(([label, href]) => `<li><a href="${esc(siteHref(href))}">${esc(label)}</a></li>`).join("")}</ol>
   </article>`).join("\n");
-const typeCards = [...typeValues].sort((a, b) => a.localeCompare(b, "de")).map((type) => {
-  if (type === "Glossar") {
-    const count = glossaryTermCount();
-    const countLabel = count ? `${formatCount(count)} Begriffe` : "Glossar öffnen";
-    return `<a class="library-type-card library-type-card--link" href="../begriffe/" aria-label="Glossar mit ${esc(countLabel)} öffnen"><strong>${esc(type)}</strong><span>${esc(countLabel)}</span><p>${esc(typeIntro(type))}</p></a>`;
+const allCards = documents.map(card).join("\n");
+// Use the original landing pages for frequent searches while retaining dated entries.
+const preferredCatalogEntries = new Map([
+  ["dokumente/wp-wohnungsmarkt/", ["Working-Paper Wohnungsmarkt", "/bibliothek/wp-wohnungsmarkt/", "Mieten Wohnungsmarkt Wohnen"]],
+  ["wirkungsfelder/gesundheit-pflege/dossier/", ["Gesamtdossier Gesundheit & Pflege", "/wirkungsfelder/gesundheit-pflege/dossier/", "Gesundheit Pflege"]],
+  ["wirkungsfelder/arbeit-einkommen/wirkungseinkommen/dossier/", ["Dossier Wirkungseinkommen", "/wirkungsfelder/arbeit-einkommen/wirkungseinkommen/dossier/", "Arbeit Einkommen Grunddividende"]],
+]);
+const catalog = documents.map((doc) => {
+  const preferred = preferredCatalogEntries.get(doc.urls?.primary);
+  const keywords = [...new Set([...(doc.topics || []), ...(doc.relatedImpactFields || []), ...(doc.relatedMethods || []), preferred?.[2]])].filter(Boolean).join(" ");
+  return [preferred?.[0] || doc.title,
+    preferred?.[1] || siteHref(doc.canonicalLibraryUrl || `bibliothek/eintraege/${doc.detailSlug}/`, "/"),
+    displayType(doc), doc.status, doc.dateOrStand || "", keywords];
+});
+for (const group of books.groups) {
+  for (const book of group.books) {
+    const edition = [book.paperback && "Taschenbuch", book.hardcover && "Gebunden", book.kindle && "Kindle"].filter(Boolean).join(" · ");
+    catalog.push([book.title + " · " + book.subtitle, `https://www.amazon.de/dp/${book.paperback || book.hardcover || book.kindle}`,
+      "Buch", "veröffentlicht", edition, group.heading]);
   }
-  const count = documents.filter((doc) => displayType(doc) === type).length;
-  return `<article class="library-type-card"><strong>${esc(type)}</strong><span>${formatCount(count)} Einträge</span><p>${esc(typeIntro(type))}</p></article>`;
-}).join("\n");
-const quellenarchivCard = (() => {
-  const snapshotPath = path.join(ROOT, "content/quellenarchiv/sources.json");
-  let count = 0;
-  try {
-    if (fs.existsSync(snapshotPath)) {
-      count = (JSON.parse(fs.readFileSync(snapshotPath, "utf8")).sources || []).length;
-    }
-  } catch { /* Snapshot fehlt beim Erstbuild – Karte ohne Zähler */ }
-  const countLabel = count ? `${formatCount(count)} Quellen` : "Quellenarchiv öffnen";
-  return `<a class="library-type-card library-type-card--link" href="../quellenarchiv/" aria-label="Quellenarchiv mit ${esc(countLabel)} öffnen"><strong>Quellenarchiv</strong><span>${esc(countLabel)}</span><p>Kuratierte, wirkungsökonomisch eingeordnete Quellen – gespiegelt aus dem Wirkungsinstitut, hier read-only.</p></a>`;
-})();
-const typeCardsWithArchive = `${quellenarchivCard}\n${typeCards}`;
-const allCards = documents.map((doc, index) => card(doc, index, onlineByKey)).join("\n");
+}
+catalog.push([satireBook.title, satireBook.path, "Buch", "veröffentlicht", satireBook.version, satireBook.genre]);
+fs.writeFileSync(CATALOG_PATH, `[\n${catalog.map((entry) => JSON.stringify(entry)).join(",\n")}\n]\n`);
 
 const html = `<!DOCTYPE html>
 <html lang="de">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Bibliothek | Vollständige Wissensbibliothek der Wirkungsökonomie</title>
-    <meta name="description" content="Vollständige geführte Wissensbibliothek der Wirkungsökonomie mit Dokumentart, Status, Kurzbeschreibung, Umfang, Lesepfaden und Vollregister.">
-    <meta name="search_title" content="Bibliothek | Vollständige Wissensbibliothek der Wirkungsökonomie">
-    <meta name="search_description" content="Vollständige geführte Wissensbibliothek der Wirkungsökonomie mit Dokumentart, Status, Kurzbeschreibung, Umfang, Lesepfaden und Vollregister.">
+    <title>Bibliothek | Publikationen der Wirkungsökonomie</title>
+    <meta name="description" content="Bücher, Dossiers, Arbeitspapiere und weitere Veröffentlichungen der Wirkungsökonomie nach Titel, Thema und Fassungsstand finden.">
+    <meta name="search_title" content="Bibliothek | Publikationen der Wirkungsökonomie">
+    <meta name="search_description" content="Bücher, Dossiers, Arbeitspapiere und weitere Veröffentlichungen der Wirkungsökonomie nach Titel, Thema und Fassungsstand finden.">
     <meta name="search_section" content="Bibliothek">
     <meta name="search_type" content="Dokument">
     <link rel="stylesheet" href="../assets/css/style.css?v=20260612-mobile-table-fix">
@@ -716,15 +716,47 @@ const html = `<!DOCTYPE html>
     ${renderSiteHeader('../', 'de')}
     <main data-pagefind-body>
       <section class="hero compact-hero document-library-hero">
-        <p class="hero-kicker">Vollständige Wissensbibliothek</p>
-        <h1>Alle Dokumente bleiben sichtbar</h1>
-        <p class="hero-subtitle">Die Bibliothek ist keine Dateiablage: Vor dem Klick steht, ob du eine Kurzfassung, ein Manifest, ein Whitepaper, ein Working Paper, ein technisches Register, ein Fallbeispiel, ein Grundlagenwerk oder einen Gesetzesentwurf öffnest und welchen Status der Eintrag hat.</p>
-        <div class="library-count-strip" aria-label="Bibliotheksumfang">
-          <span><strong>${documents.length}</strong> Werke</span>
-          <span><strong>${registry.counts.downloadFiles}</strong> Dateien</span>
-          <span><strong>${registry.counts.onlineVersions}</strong> Onlinefassungen</span>
-          <span><strong>${registry.counts.byStatus["führend"] || 0}</strong> führende Referenzen</span>
+        <h1>Bibliothek der Wirkungsökonomie</h1>
+        <p class="hero-subtitle">Bücher, Dossiers und Arbeitspapiere. Suche nach einem Titel oder Thema oder steige direkt in ein Wirkungsfeld ein.</p>
+        <div class="section-actions">
+          <a class="btn btn-primary" href="#vollregister">Katalog durchsuchen</a>
+          <a class="btn btn-secondary" href="../w/natalie-weber/publikationen/">Publikationen von Natalie Weber</a>
         </div>
+      </section>
+      <section class="section document-library-section" id="vollregister" data-library-catalog="../assets/data/library-catalog.json">
+        <h2>Publikationen finden</h2>
+        <p>${formatCount(catalog.length)} Katalogeinträge einschließlich Onlinefassungen, Ausgaben und Archivständen.</p>
+        <form class="document-filter-grid full-library-controls" data-library-catalog-form hidden>
+          <label for="library-query">Titel oder Thema<input id="library-query" type="search" name="q" placeholder="z. B. Wirkungseinkommen"></label>
+          <label for="library-type">Dokumentart<select id="library-type" name="typ"><option value="">Alle</option><option value="Arbeitspapiere-und-Konzepte">Arbeitspapiere &amp; Konzepte</option>${optionList(typeValues)}</select></label>
+          <label for="library-status">Fassungsstand<select id="library-status" name="stand"><option value="">Alle</option>${optionList(statusValues)}</select></label>
+          <button type="submit" class="btn btn-primary">Suchen</button>
+        </form>
+        <nav class="section-actions" aria-label="Direkte Katalogsuche">
+          <a class="chip" href="?typ=Buch#vollregister">Bücher</a>
+          <a class="chip" href="?typ=Dossier#vollregister">Dossiers</a>
+          <a class="chip" href="?typ=Arbeitspapiere-und-Konzepte#vollregister">Arbeitspapiere &amp; Konzepte</a>
+          <a class="chip" href="?q=Wirkungseinkommen#vollregister">Wirkungseinkommen</a>
+          <a class="chip" href="?q=Wirkungssteuer#vollregister">Wirkungssteuer</a>
+          <a class="chip" href="?q=Mieten#vollregister">Mieten</a>
+          <a class="chip" href="?q=Gesundheit#vollregister">Gesundheit</a>
+          <a class="chip" href="?q=Sexarbeit#vollregister">Sexarbeit</a>
+        </nav>
+        <p class="library-result-count" data-library-catalog-status role="status"></p>
+        <ol class="library-catalog-results" data-library-catalog-results></ol>
+        <button type="button" class="btn btn-secondary" data-library-catalog-more hidden>Weitere Treffer zeigen</button>
+        <p><a class="text-link" href="#public-directory-title">Im vollständigen Seitenverzeichnis blättern</a></p>
+      </section>
+      <section class="section section-muted">
+        <h2>Nach Themen einsteigen</h2>
+        <nav class="section-actions" aria-label="Wirkungsfelder und Quellen">
+          <a class="chip" href="../wirkungsfelder/arbeit-einkommen/">Arbeit &amp; Einkommen</a>
+          <a class="chip" href="../wirkungsfelder/arbeit-einkommen/dossiers/">Einzeldossiers zu Arbeit &amp; Einkommen</a>
+          <a class="chip" href="../wirkungsfelder/">Alle Wirkungsfelder</a>
+          <a class="chip" href="../fachbibliothek/">Fachbibliothek</a>
+          <a class="chip" href="../begriffe/">Glossar</a>
+          <a class="chip" href="../quellenarchiv/">Quellenarchiv</a>
+        </nav>
       </section>
       <section class="section section-muted" id="journal">
         <div class="section-header">
@@ -738,54 +770,15 @@ const html = `<!DOCTYPE html>
           <a class="btn btn-secondary" href="../updates/">RSS &amp; Updates</a>
         </div>
       </section>
-      <section class="section" id="politische-satire" aria-labelledby="satire-heading">
-        <div class="section-header"><h2 id="satire-heading">${esc(satireBook.genre)}</h2></div>
-        <div class="knowledge-library-grid">
-          <article class="knowledge-library-card">
-            <h3><a href="${satireBook.path}">${esc(satireBook.title)}</a></h3>
-            <p>${esc(satireBook.genre)} von ${esc(satireBook.author)}</p>
-            <p>${esc(satireBook.cardText)}</p>
-          </article>
-        </div>
-      </section>
-      <section class="section section-muted">
-        <div class="section-header">
-          <p class="hero-kicker">Lesepfade</p>
-          <h2>Geführte Wege durch das Archiv</h2>
-        </div>
+      <p class="section" id="politische-satire"><a class="text-link" href="../w/natalie-weber/publikationen/#weitere-buecher">Weitere Bücher von Natalie Weber</a></p>
+      <details class="section section-muted">
+        <summary>Lesepfade durch die Bibliothek</summary>
         <div class="document-reading-path-grid">${pathCards}</div>
-      </section>
-      <section class="section">
-        <div class="section-header">
-          <p class="hero-kicker">Dokumentarten</p>
-          <h2>Was öffne ich?</h2>
-        </div>
-        <div class="library-type-grid">${typeCardsWithArchive}</div>
-      </section>
-      <section class="section section-muted">
-        <div class="section-header">
-          <p class="hero-kicker">Führende Referenzen</p>
-          <h2>Orientierung zuerst</h2>
-        </div>
-        <div class="knowledge-library-grid">${leadingCards}</div>
-      </section>
-      <section class="section document-library-section" id="vollregister">
-        <div class="section-header">
-          <p class="hero-kicker">Vollregister</p>
-          <h2>Alle Bibliothekseinträge</h2>
-        </div>
-        <div class="document-filter-grid full-library-controls" data-search-exclude>
-          <label>Suche<input type="search" data-library-search placeholder="Titel, Thema, Methode oder Beschreibung"></label>
-          <label>Dokumentart<select data-library-filter="type"><option value="">Alle</option>${optionList(typeValues)}</select></label>
-          <label>Status<select data-library-filter="status"><option value="">Alle</option>${optionList(statusValues)}</select></label>
-          <label>Quelle<select data-library-filter="source"><option value="">Alle</option>${optionList(sourceValues)}</select></label>
-        </div>
-        <p class="library-result-count" data-library-count>${documents.length} Einträge sichtbar</p>
-        <div class="knowledge-library-grid" data-library-results>${allCards}</div>
-      </section>
+      </details>
+      <div hidden data-search-exclude>${allCards}</div>
     </main>
     <script src="../assets/js/main.js?v=20260612-mobile-table-fix"></script>
-    <script src="../assets/js/full-library.js?v=20260531-full-knowledge-library"></script>
+    <script type="module" src="../assets/js/library-catalog.js?v=20270101"></script>
   </body>
 </html>`;
 

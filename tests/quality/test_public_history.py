@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -57,6 +58,22 @@ class PublicHistoryTests(unittest.TestCase):
             self.commit(root, marker=True)
             subprocess.run(['git', 'merge', '--allow-unrelated-histories', '--no-edit', private_branch], cwd=root, check=True, capture_output=True)
             self.assertIn('unrelated-private-history', history.check(root))
+
+    def test_approved_historical_author_is_limited_to_one_commit_and_role(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.setup_repo(folder)
+            self.commit(root, marker=True)
+            (root / 'example.txt').write_text('Public source')
+            subprocess.run(['git', 'add', '.'], cwd=root, check=True, capture_output=True)
+            subprocess.run(['git', 'commit', '-qm', 'historical source', '--author',
+                            'Test Author <person@provider.invalid>'], cwd=root, check=True, capture_output=True)
+            revision = history.git(root, 'rev-parse', 'HEAD').strip()
+            self.assertIn('unapproved-commit-email', history.check(root))
+            with patch.object(history, 'APPROVED_HISTORICAL_AUTHORS', {revision}):
+                self.assertEqual(history.check(root), set())
+                subprocess.run(['git', 'commit', '--amend', '-qm', 'different commit'],
+                               cwd=root, check=True, capture_output=True)
+                self.assertIn('unapproved-commit-email', history.check(root))
 
     def test_account_email_cannot_leak_through_automatic_commit_metadata(self):
         with tempfile.TemporaryDirectory() as folder:

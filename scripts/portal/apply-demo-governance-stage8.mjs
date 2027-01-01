@@ -140,7 +140,7 @@ const demos = [
     title: "Wohnwirkungsrechner",
     shows: "Wie Bezahlbarkeit, Sanierung, Quartier, Energie, Gesundheit, Verdrängungsrisiken und Wohnwirkung modellhaft zusammenwirken.",
     methods: [{ label: "Wirkungshaushalt", href: "werkzeuge/wirkungshaushalt/" }, { label: "Scorecards", href: "werkzeuge/scorecards/" }, { label: "Datenqualität & Assurance", href: "werkzeuge/datenqualitaet-assurance/" }],
-    docs: [{ label: "Wohnen & Stadt", href: "wirkungsfelder/wohnen-stadt/" }, { label: "Dossier Wohnen", href: "blog/dossiers/wohnen.html" }],
+    docs: [{ label: "Wohnen & Stadt", href: "wirkungsfelder/wohnen-stadt/" }, { label: "Journal-Lesepfad Wohnen", href: "blog/dossiers/wohnen.html" }],
     next: [{ label: "Wohnen & Stadt", href: "wirkungsfelder/wohnen-stadt/" }, { label: "Arbeitsbibliothek Wohnen", href: "werkstatt/arbeitsbibliothek/wirkungsfelder/wohnen-stadt/" }],
   },
   {

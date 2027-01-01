@@ -1,3 +1,4 @@
+import books from "../../content/natalie/books.json" with { type: "json" };
 import satireBook from "../../content/publications/mehr-faschismus-wagen.json" with { type: "json" };
 import fs from "node:fs";
 import path from "node:path";
@@ -25,6 +26,10 @@ const LINKS = {
 };
 
 const CSS = `
+      .publication-book-list { list-style:none; padding:0; margin:0 0 2rem; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:0 1.5rem; }
+      .publication-book-list li { padding:0.9rem 0; border-bottom:1px solid var(--line); display:flex; flex-direction:column; gap:0.2rem; }
+      .publication-book-list li > span { font-size:0.92rem; }
+      .publication-book-list .chips { margin-top:0.35rem; }
       @font-face { font-family: "Playfair Display"; src: url("{B}assets/fonts/playfair-display-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
       @font-face { font-family: "Playfair Display"; src: url("{B}assets/fonts/playfair-display-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
       @font-face { font-family: "Inter"; src: url("{B}assets/fonts/inter-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
@@ -214,7 +219,7 @@ ${footer(base)}
 `;
   const out = path.join(ROOT, rel);
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  fs.writeFileSync(out, html);
+  fs.writeFileSync(out, html.replace(/[ \t]+$/gm, ""));
   return rel;
 }
 
@@ -252,6 +257,19 @@ ${items.map((c) => {
           </${tag}>`;
   }).join("\n")}
         </div>`;
+}
+
+function renderBookList() {
+  const edition = (book, key, label) => book[key]
+    ? `<a class="chip" href="https://www.amazon.de/dp/${esc(book[key])}" aria-label="${esc(`${label}: ${book.title}`)}">${label}</a>` : "";
+  return books.groups.map(({ heading, books: entries }, index) => `<h3${index === 1 ? ' id="weitere-buecher"' : ""}>${esc(heading)}</h3>
+    <ul class="publication-book-list">
+      ${entries.map((book) => `<li>
+        <strong>${esc(book.title)}</strong><span>${esc(book.subtitle)}</span>
+        <div class="chips">${book.reading ? `<a class="chip" href="${esc(book.reading)}" aria-label="${esc(`Online lesen: ${book.title}`)}">Online lesen</a>` : ""}${edition(book, "paperback", "Taschenbuch")}${edition(book, "hardcover", "Gebunden")}${edition(book, "kindle", "Kindle")}</div>
+      </li>`).join("\n")}
+      ${index === 1 ? `<li><strong>${esc(satireBook.title)}</strong><span>${esc(satireBook.genre)}</span><div class="chips"><a class="chip" href="${esc(satireBook.path)}">Online lesen</a></div></li>` : ""}
+    </ul>`).join("\n");
 }
 
 // ============================ MAIN PROFIL =====================================
@@ -382,19 +400,19 @@ function buildSubpages() {
       ]) + sec({ num: "Abgrenzung", h2: "Anschluss an bestehende Felder",
         inner: `        <p class="body">Die Wirkungsökonomie schließt an Evaluation, Impact Assessment, Nachhaltigkeitswissenschaft, Transformationsforschung, ESG-Berichterstattung, SROI, Donut- und Gemeinwohlökonomie an - und geht darüber hinaus, indem sie Wirkung bewertet, gewichtet und in Entscheidungen zurückkoppelt. Sie ist kein amtliches System, keine Planwirtschaft und keine Personenbewertung.</p>` }) }) ));
 
-  out.push(sub("publikationen/", "publikationen/", "Publikationen", "Publikationen", "Bücher, Dossiers, Journal und Glossar.",
-    "Publikationen von Natalie Weber: Grundlagenwerk „Die neue Ordnung des Wohlstands“, Dossier und Journalbeitrag zu den Wirkungswissenschaften sowie das Glossar der Wirkungsökonomie. Eine eigene Rubrik führt zur politischen Satire.",
-    (base) => sec({ num: "Werke", h2: "Schriftliche Grundlagen",
-      inner: cardList([
-        { k: "Buch", title: "Die neue Ordnung des Wohlstands", text: "Das frei zugängliche Grundlagenwerk begründet die Wirkungsökonomie als eigenständiges Ordnungsmodell.", href: `${base}../../buch.html`, go: "Zur Buchseite" },
-        { k: "Dossier", title: "Wirkungswissenschaften", text: "Systematische Einordnung der Disziplinen, Begriffe und Wirkungsarchitektur.", href: `${base}../../dokumente/dossier-wirkungswissenschaften-wirkungsforschung-wirkungsoekonomie/`, go: "Dossier" },
-        { k: "Journal", title: "Wirkungswissenschaften als neuer Bezugsrahmen", text: "Konzeptioneller Journalbeitrag zur wissenschaftlichen Einordnung.", href: `${base}../../blog/wirkungswissenschaften-wirkungsforschung-wirkungsoekonomie.html`, go: "Beitrag lesen" },
-        { k: "Glossar", title: "Begriffe der Wirkung", text: "Wirkung, Wirkstoff, Wirkungspotenzial, Wirkungspfad, Netto-Wirkung, Wirkungsarchitektur.", href: `${base}../../begriffe/`, go: "Zum Glossar" },
-        { k: "Bücher extern", title: "Autorinnenprofil", text: "Übersicht der Veröffentlichungen im Handel.", href: LINKS.amazonAuthor, go: "Autorinnenseite" },
-      ]) + `        <p class="formula" style="background:var(--paper); color:var(--ink)"><strong>Zitierempfehlung:</strong> Weber, Natalie (2026): Wirkungswissenschaften, Wirkungsforschung und Wirkungsökonomie. Dossier zur systemischen Einordnung, Version 1.0.</p>` })
-    + sec({ h2: satireBook.genre, inner: cardList([
-        { k: `${satireBook.genre} von ${satireBook.author}`, title: satireBook.title, text: satireBook.cardText, href: satireBook.path, go: "Zur Buchseite" },
-      ]) }) ));
+  out.push(sub("publikationen/", "publikationen/", "Publikationen", "Publikationen", "Bücher, Dossiers, Arbeitspapiere und Journalbeiträge von Natalie Weber.",
+    "Bücher von Natalie Weber mit Onlinefassungen und Amazon-Ausgaben. Direkte Zugänge zu Dossiers, Arbeitspapieren und zur Bibliothek der Wirkungsökonomie.",
+    () => sec({ h2: "Dossiers und Arbeitspapiere",
+      inner: `        <p class="chips"><a class="chip" href="/bibliothek/#vollregister">Katalog durchsuchen</a><a class="chip" href="/bibliothek/?typ=Dossier#vollregister">Dossiers</a><a class="chip" href="/bibliothek/?typ=Arbeitspapier#vollregister">Arbeitspapiere</a><a class="chip" href="/bibliothek/?typ=Konzeptpapier#vollregister">Konzeptpapiere</a><a class="chip" href="/wirkungsfelder/">Wirkungsfelder</a></p>` + cardList([
+        { k: "Wirkungseinkommen", title: "Wirkungseinkommen und Grunddividende", text: "Aktueller Rechenstand und offene Prüffragen. Frühere Fassungen sind im Katalog auffindbar.", href: "/referenz/einkommensrevision/", go: "Rechenstand lesen" },
+        { k: "Wirkungssteuer", title: "Wirkungssteuer und Wirkungssteuergesetz 3.0", text: "Gesetzesentwurf, Kommentierung und Steuerartenatlas.", href: "/bibliothek/wirkungssteuer-wstg-3-0/", go: "Entwurf lesen" },
+        { k: "Mieten", title: "Working-Paper Wohnungsmarkt", text: "Arbeitspapier zu Wohnraum, Mieten und Wirkungssteuerung.", href: "/bibliothek/wp-wohnungsmarkt/", go: "Arbeitspapier lesen" },
+        { k: "Gesundheit", title: "Gesamtdossier Gesundheit und Pflege", text: "Das Gesamtdossier des Wirkungsfelds mit Anwendungen und Berechnungsbeispielen.", href: "/wirkungsfelder/gesundheit-pflege/dossier/", go: "Dossier lesen" },
+        { k: "Öffentliche Arbeitsfassung", title: "Sexarbeit und das Nordische Modell", text: "Dossier des Wirkungsinstituts zur Regulierung von Sexarbeit. Fassung 0.2.", href: "/bibliothek/sexarbeit-und-nordisches-modell/", go: "Dossier öffnen" },
+        { k: "Wirkungswissenschaften", title: "Wirkungswissenschaften und Wirkungsforschung", text: "Einordnung der Begriffe, Disziplinen und Wirkungsarchitektur.", href: "/dokumente/dossier-wirkungswissenschaften-wirkungsforschung-wirkungsoekonomie/", go: "Dossier lesen" },
+      ]) })
+    + sec({ h2: "Bücher", inner: renderBookList() + `        <p><a class="text-link" href="${esc(books.source)}">Weitere Ausgaben im Amazon-Autorinnenprofil</a></p>` })
+    + sec({ h2: "Weitere Reihen", inner: `        <p class="chips"><a class="chip" href="https://institut.wirkungsoekonomie.de/veroeffentlichungen">Wirkungsinstitut</a><a class="chip" href="/blog.html">Journal</a><a class="chip" href="/bibliothek/studienskripte/">Studienskripte</a><a class="chip" href="/begriffe/">Glossar</a><a class="chip" href="/podcast/">Podcast</a></p>` }) ));
 
   out.push(sub("podcast/", "podcast/", "Podcast", "Podcast und Audio", "„Der neue Kompass“ - die Wirkungsökonomie zum Anhören.",
     "Der Podcast von Natalie Weber: „Der neue Kompass“ erklärt die Wirkungsökonomie ruhig und verständlich - mit Transkripten und Anschlussseiten.",
