@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-14T20:42:19.969Z",
+  "generatedAt": "2027-01-01T08:13:20.689Z",
   "purpose": "Stage 9: kuratiertes Quellen- und Versionssystem der Wirkungsökonomie-Bibliothek.",
   "schema": {
     "type": [
@@ -205,38 +205,68 @@
     }
   ],
   "counts": {
-    "total": 3237,
+    "total": 3251,
     "byStatus": {
+      "Diskussionsfassung": 1,
       "archiviert": 8,
       "führend": 12,
-      "aktuell": 2640,
+      "aktuell": 2653,
       "Arbeitsfassung": 276,
       "ältere Fassung": 268,
       "ersetzt": 33
     },
     "byType": {
+      "Dossier": 235,
       "Glossar": 53,
       "Grundlagenwerk": 72,
       "Methodik": 117,
       "Gesetzesentwurf": 40,
-      "Arbeitspapier": 2681,
+      "Arbeitspapier": 2694,
       "Beispiel": 18,
-      "Dossier": 234,
       "Leitbild": 7,
       "Buch": 8,
       "Whitepaper": 6,
       "Präsentation": 1
     },
     "bySource": {
-      "download-or-document": 935,
+      "download-or-document": 947,
       "curated-publication": 3,
       "leading-reference": 8,
-      "online-version": 2291
+      "online-version": 2293
     },
-    "downloadFiles": 941,
-    "onlineVersions": 2291
+    "downloadFiles": 953,
+    "onlineVersions": 2293
   },
   "documents": [
+    {
+      "id": "download-or-document-public-downloads-originals-wirkungsinstitut-dossier-sexarbeit-nordisches-mo",
+      "title": "Sexarbeit und das Nordische Modell",
+      "shortDescription": "Wissenschaftlicher Arbeitsentwurf des Wirkungsinstituts zu Regulierung, Schutz und Selbstbestimmung bei Sexarbeit. Nicht extern begutachtet.",
+      "type": "Dossier",
+      "status": "Diskussionsfassung",
+      "dateOrStand": "2026-12-30 · Arbeitsentwurf v0.2",
+      "topics": [
+        "Grundlagen & Orientierung"
+      ],
+      "relatedMethods": [],
+      "relatedImpactFields": [
+        "Alltag & Grundbedürfnisse"
+      ],
+      "formats": [
+        "PDF"
+      ],
+      "pages": 56,
+      "sizeBytes": 655609,
+      "urls": {
+        "primary": "public/downloads/originals/Wirkungsinstitut_Dossier_Sexarbeit_Nordisches_Modell_v0.2_Satzkorrektur.pdf",
+        "sourcePath": "public/downloads/originals/Wirkungsinstitut_Dossier_Sexarbeit_Nordisches_Modell_v0.2_Satzkorrektur.pdf"
+      },
+      "source": "download-or-document",
+      "isLeadingReference": false,
+      "historicalNotice": "",
+      "successorUrl": "",
+      "successorLabel": ""
+    },
     {
       "id": "download-or-document-public-downloads-originals-woek-begriffsleitfaden-fuehrend-v1-0-pdf",
       "title": "WÖk-Begriffsleitfaden v1.0 (Archivfassung)",
@@ -3046,6 +3076,33 @@
       "urls": {
         "primary": "assets/pdf/journal/afd-ideologie-kann-deinen-job-kosten/index.pdf",
         "sourcePath": "assets/pdf/journal/afd-ideologie-kann-deinen-job-kosten/index.pdf"
+      },
+      "source": "download-or-document",
+      "isLeadingReference": false,
+      "historicalNotice": "",
+      "successorUrl": "",
+      "successorLabel": ""
+    },
+    {
+      "id": "download-or-document-assets-pdf-journal-afd-verbot-europas-resilienz-pdf",
+      "title": "Afd verbot europas resilienz",
+      "shortDescription": "Arbeitspapier im Bibliotheks- und Versionssystem; Status: aktuell; Themen: Planet & Resilienz.",
+      "type": "Arbeitspapier",
+      "status": "aktuell",
+      "dateOrStand": "",
+      "topics": [
+        "Planet & Resilienz"
+      ],
+      "relatedMethods": [],
+      "relatedImpactFields": [
+        "Planet & Resilienz"
+      ],
+      "formats": [
+        "PDF"
+      ],
+      "urls": {
+        "primary": "assets/pdf/journal/afd-verbot-europas-resilienz.pdf",
+        "sourcePath": "assets/pdf/journal/afd-verbot-europas-resilienz.pdf"
       },
       "source": "download-or-document",
       "isLeadingReference": false,
@@ -25226,6 +25283,33 @@
       "successorLabel": ""
     },
     {
+      "id": "online-version-referenz-einkommensrevision-index-html",
+      "title": "Einkommensrevision",
+      "shortDescription": "Arbeitspapier im Bibliotheks- und Versionssystem; Status: aktuell; Themen: Grundlagen & Orientierung.",
+      "type": "Arbeitspapier",
+      "status": "aktuell",
+      "dateOrStand": "",
+      "topics": [
+        "Grundlagen & Orientierung"
+      ],
+      "relatedMethods": [],
+      "relatedImpactFields": [
+        "Alltag & Grundbedürfnisse"
+      ],
+      "formats": [
+        "HTML"
+      ],
+      "urls": {
+        "primary": "referenz/einkommensrevision/",
+        "sourcePath": "referenz/einkommensrevision/index.html"
+      },
+      "source": "online-version",
+      "isLeadingReference": false,
+      "historicalNotice": "",
+      "successorUrl": "",
+      "successorLabel": ""
+    },
+    {
       "id": "download-or-document-assets-downloads-woek-gesundheit-pflege-einzeldossier-set-v0-3-pdf",
       "title": "Einzeldossiers Gesundheit & Pflege - Korrekturfassung v0.3",
       "shortDescription": "Aktuelle Lesefassung mit getrennter monetärer Bilanz und nichtmonetärem Wirkungsprofil; eine positive Geldbilanz ersetzt kein Schutz-Gate.",
@@ -25329,6 +25413,33 @@
         "sourcePath": "portale/internationale-ordnung-globalisierung-geopolitik/entwicklungspartnerschaften-wirkungsfonds/index.html"
       },
       "source": "online-version",
+      "isLeadingReference": false,
+      "historicalNotice": "",
+      "successorUrl": "",
+      "successorLabel": ""
+    },
+    {
+      "id": "download-or-document-assets-pdf-journal-esg-banken-sexarbeit-parteikonten-pdf",
+      "title": "Esg banken sexarbeit parteikonten",
+      "shortDescription": "Arbeitspapier im Bibliotheks- und Versionssystem; Status: aktuell; Themen: Grundlagen & Orientierung.",
+      "type": "Arbeitspapier",
+      "status": "aktuell",
+      "dateOrStand": "",
+      "topics": [
+        "Grundlagen & Orientierung"
+      ],
+      "relatedMethods": [],
+      "relatedImpactFields": [
+        "Alltag & Grundbedürfnisse"
+      ],
+      "formats": [
+        "PDF"
+      ],
+      "urls": {
+        "primary": "assets/pdf/journal/esg-banken-sexarbeit-parteikonten.pdf",
+        "sourcePath": "assets/pdf/journal/esg-banken-sexarbeit-parteikonten.pdf"
+      },
+      "source": "download-or-document",
       "isLeadingReference": false,
       "historicalNotice": "",
       "successorUrl": "",
@@ -26368,6 +26479,31 @@
         "sourcePath": "verstehen/sdgs-sdgplus/geschichte/index.html"
       },
       "source": "online-version",
+      "isLeadingReference": false,
+      "historicalNotice": "",
+      "successorUrl": "",
+      "successorLabel": ""
+    },
+    {
+      "id": "download-or-document-assets-pdf-journal-gesellschaftliche-innovationsdividende-pdf",
+      "title": "Gesellschaftliche innovationsdividende",
+      "shortDescription": "Arbeitspapier im Bibliotheks- und Versionssystem; Status: aktuell; Themen: Wissenschaft, Bildung & Lernen.",
+      "type": "Arbeitspapier",
+      "status": "aktuell",
+      "dateOrStand": "",
+      "topics": [
+        "Wissenschaft, Bildung & Lernen"
+      ],
+      "relatedMethods": [],
+      "relatedImpactFields": [],
+      "formats": [
+        "PDF"
+      ],
+      "urls": {
+        "primary": "assets/pdf/journal/gesellschaftliche-innovationsdividende.pdf",
+        "sourcePath": "assets/pdf/journal/gesellschaftliche-innovationsdividende.pdf"
+      },
+      "source": "download-or-document",
       "isLeadingReference": false,
       "historicalNotice": "",
       "successorUrl": "",
@@ -49155,6 +49291,31 @@
       "successorLabel": ""
     },
     {
+      "id": "online-version-referenz-innovationsdividende-index-html",
+      "title": "Innovationsdividende",
+      "shortDescription": "Arbeitspapier im Bibliotheks- und Versionssystem; Status: aktuell; Themen: Wissenschaft, Bildung & Lernen.",
+      "type": "Arbeitspapier",
+      "status": "aktuell",
+      "dateOrStand": "",
+      "topics": [
+        "Wissenschaft, Bildung & Lernen"
+      ],
+      "relatedMethods": [],
+      "relatedImpactFields": [],
+      "formats": [
+        "HTML"
+      ],
+      "urls": {
+        "primary": "referenz/innovationsdividende/",
+        "sourcePath": "referenz/innovationsdividende/index.html"
+      },
+      "source": "online-version",
+      "isLeadingReference": false,
+      "historicalNotice": "",
+      "successorUrl": "",
+      "successorLabel": ""
+    },
+    {
       "id": "online-version-werkstatt-arbeitsbibliothek-instrumente-index-html",
       "title": "Instrumente",
       "shortDescription": "Arbeitspapier im Bibliotheks- und Versionssystem; Status: aktuell; Themen: Grundlagen & Orientierung.",
@@ -52284,6 +52445,31 @@
       "successorLabel": ""
     },
     {
+      "id": "download-or-document-assets-pdf-journal-ki-brandmauer-demokratische-schutzverantwortung-pdf",
+      "title": "KI brandmauer demokratische schutzverantwortung",
+      "shortDescription": "Arbeitspapier im Bibliotheks- und Versionssystem; Status: aktuell; Themen: Daten & Infrastruktur.",
+      "type": "Arbeitspapier",
+      "status": "aktuell",
+      "dateOrStand": "",
+      "topics": [
+        "Daten & Infrastruktur"
+      ],
+      "relatedMethods": [],
+      "relatedImpactFields": [],
+      "formats": [
+        "PDF"
+      ],
+      "urls": {
+        "primary": "assets/pdf/journal/ki-brandmauer-demokratische-schutzverantwortung.pdf",
+        "sourcePath": "assets/pdf/journal/ki-brandmauer-demokratische-schutzverantwortung.pdf"
+      },
+      "source": "download-or-document",
+      "isLeadingReference": false,
+      "historicalNotice": "",
+      "successorUrl": "",
+      "successorLabel": ""
+    },
+    {
       "id": "online-version-portale-digitalisierung-ki-wirkungsdatenraeume-ki-governance-index-html",
       "title": "KI governance",
       "shortDescription": "Arbeitspapier im Bibliotheks- und Versionssystem; Status: aktuell; Themen: Wirtschaft & Unternehmen, Daten & Infrastruktur.",
@@ -53590,6 +53776,60 @@
         "sourcePath": "dokumente/leitbild-mensch-planet-demokratie/index.html"
       },
       "source": "online-version",
+      "isLeadingReference": false,
+      "historicalNotice": "",
+      "successorUrl": "",
+      "successorLabel": ""
+    },
+    {
+      "id": "download-or-document-assets-pdf-journal-lernfaehige-demokratie-pdf",
+      "title": "Lernfaehige demokratie",
+      "shortDescription": "Arbeitspapier im Bibliotheks- und Versionssystem; Status: aktuell; Themen: Staat & Demokratie.",
+      "type": "Arbeitspapier",
+      "status": "aktuell",
+      "dateOrStand": "",
+      "topics": [
+        "Staat & Demokratie"
+      ],
+      "relatedMethods": [],
+      "relatedImpactFields": [
+        "Staat & Demokratie"
+      ],
+      "formats": [
+        "PDF"
+      ],
+      "urls": {
+        "primary": "assets/pdf/journal/lernfaehige-demokratie.pdf",
+        "sourcePath": "assets/pdf/journal/lernfaehige-demokratie.pdf"
+      },
+      "source": "download-or-document",
+      "isLeadingReference": false,
+      "historicalNotice": "",
+      "successorUrl": "",
+      "successorLabel": ""
+    },
+    {
+      "id": "download-or-document-assets-pdf-journal-lernfaehige-demokratie-politische-kurskorrekturen-pdf",
+      "title": "Lernfaehige demokratie politische kurskorrekturen",
+      "shortDescription": "Arbeitspapier im Bibliotheks- und Versionssystem; Status: aktuell; Themen: Staat & Demokratie.",
+      "type": "Arbeitspapier",
+      "status": "aktuell",
+      "dateOrStand": "",
+      "topics": [
+        "Staat & Demokratie"
+      ],
+      "relatedMethods": [],
+      "relatedImpactFields": [
+        "Staat & Demokratie"
+      ],
+      "formats": [
+        "PDF"
+      ],
+      "urls": {
+        "primary": "assets/pdf/journal/lernfaehige-demokratie-politische-kurskorrekturen.pdf",
+        "sourcePath": "assets/pdf/journal/lernfaehige-demokratie-politische-kurskorrekturen.pdf"
+      },
+      "source": "download-or-document",
       "isLeadingReference": false,
       "historicalNotice": "",
       "successorUrl": "",
@@ -57227,6 +57467,36 @@
       "urls": {
         "primary": "assets/downloads/rang-16-sicherheit-resilienz/19_quellen_und_glossarlinks.pdf",
         "sourcePath": "assets/downloads/rang-16-sicherheit-resilienz/19_quellen_und_glossarlinks.pdf"
+      },
+      "source": "download-or-document",
+      "isLeadingReference": false,
+      "historicalNotice": "",
+      "successorUrl": "",
+      "successorLabel": ""
+    },
+    {
+      "id": "download-or-document-assets-pdf-journal-r21-energiewende-gutachten-faktencheck-pdf",
+      "title": "R21 energiewende gutachten faktencheck",
+      "shortDescription": "Arbeitspapier im Bibliotheks- und Versionssystem; Status: aktuell; Themen: Öffentlichkeit & Wissen, Alltag & Grundbedürfnisse.",
+      "type": "Arbeitspapier",
+      "status": "aktuell",
+      "dateOrStand": "",
+      "topics": [
+        "Öffentlichkeit & Wissen",
+        "Alltag & Grundbedürfnisse"
+      ],
+      "relatedMethods": [
+        "Faktencheck & Folgencheck"
+      ],
+      "relatedImpactFields": [
+        "Planet & Resilienz"
+      ],
+      "formats": [
+        "PDF"
+      ],
+      "urls": {
+        "primary": "assets/pdf/journal/r21-energiewende-gutachten-faktencheck.pdf",
+        "sourcePath": "assets/pdf/journal/r21-energiewende-gutachten-faktencheck.pdf"
       },
       "source": "download-or-document",
       "isLeadingReference": false,
@@ -63638,6 +63908,37 @@
       "successorLabel": ""
     },
     {
+      "id": "download-or-document-assets-pdf-journal-wallonien-brandmauern-politik-medien-pdf",
+      "title": "Wallonien brandmauern politik medien",
+      "shortDescription": "Arbeitspapier im Bibliotheks- und Versionssystem; Status: aktuell; Themen: Staat & Demokratie, Öffentlichkeit & Wissen.",
+      "type": "Arbeitspapier",
+      "status": "aktuell",
+      "dateOrStand": "",
+      "topics": [
+        "Staat & Demokratie",
+        "Öffentlichkeit & Wissen"
+      ],
+      "relatedMethods": [
+        "Faktencheck & Folgencheck"
+      ],
+      "relatedImpactFields": [
+        "Staat & Demokratie",
+        "Öffentlichkeit & Wissen"
+      ],
+      "formats": [
+        "PDF"
+      ],
+      "urls": {
+        "primary": "assets/pdf/journal/wallonien-brandmauern-politik-medien.pdf",
+        "sourcePath": "assets/pdf/journal/wallonien-brandmauern-politik-medien.pdf"
+      },
+      "source": "download-or-document",
+      "isLeadingReference": false,
+      "historicalNotice": "",
+      "successorUrl": "",
+      "successorLabel": ""
+    },
+    {
       "id": "download-or-document-assets-pdf-journal-warum-billig-oft-teuer-ist-pdf",
       "title": "Warum billig oft teuer ist",
       "shortDescription": "Arbeitspapier im Bibliotheks- und Versionssystem; Status: aktuell; Themen: Grundlagen & Orientierung.",
@@ -64368,6 +64669,58 @@
       "urls": {
         "primary": "public/downloads/originals/Wirkungsbasiertes_Value_Pricing_v1.2.pdf",
         "sourcePath": "public/downloads/originals/Wirkungsbasiertes_Value_Pricing_v1.2.pdf"
+      },
+      "source": "download-or-document",
+      "isLeadingReference": false,
+      "historicalNotice": "",
+      "successorUrl": "",
+      "successorLabel": ""
+    },
+    {
+      "id": "download-or-document-assets-pdf-journal-wirkungsbrachistochrone-pdf",
+      "title": "Wirkungsbrachistochrone",
+      "shortDescription": "Arbeitspapier im Bibliotheks- und Versionssystem; Status: aktuell; Themen: Grundlagen & Orientierung.",
+      "type": "Arbeitspapier",
+      "status": "aktuell",
+      "dateOrStand": "",
+      "topics": [
+        "Grundlagen & Orientierung"
+      ],
+      "relatedMethods": [],
+      "relatedImpactFields": [],
+      "formats": [
+        "PDF"
+      ],
+      "urls": {
+        "primary": "assets/pdf/journal/wirkungsbrachistochrone.pdf",
+        "sourcePath": "assets/pdf/journal/wirkungsbrachistochrone.pdf"
+      },
+      "source": "download-or-document",
+      "isLeadingReference": false,
+      "historicalNotice": "",
+      "successorUrl": "",
+      "successorLabel": ""
+    },
+    {
+      "id": "download-or-document-assets-pdf-journal-wirkungsbrachistochrone-kuerzester-weg-transformation-pd",
+      "title": "Wirkungsbrachistochrone kuerzester weg transformation",
+      "shortDescription": "Arbeitspapier im Bibliotheks- und Versionssystem; Status: aktuell; Themen: Grundlagen & Orientierung.",
+      "type": "Arbeitspapier",
+      "status": "aktuell",
+      "dateOrStand": "",
+      "topics": [
+        "Grundlagen & Orientierung"
+      ],
+      "relatedMethods": [
+        "T-SROI"
+      ],
+      "relatedImpactFields": [],
+      "formats": [
+        "PDF"
+      ],
+      "urls": {
+        "primary": "assets/pdf/journal/wirkungsbrachistochrone-kuerzester-weg-transformation.pdf",
+        "sourcePath": "assets/pdf/journal/wirkungsbrachistochrone-kuerzester-weg-transformation.pdf"
       },
       "source": "download-or-document",
       "isLeadingReference": false,
@@ -69020,6 +69373,35 @@
         "sourcePath": "verstehen/zwei-t-shirts/index.html"
       },
       "source": "online-version",
+      "isLeadingReference": false,
+      "historicalNotice": "",
+      "successorUrl": "",
+      "successorLabel": ""
+    },
+    {
+      "id": "download-or-document-assets-pdf-journal-zwei-t-shirts-true-cost-wirkungssteuer-pdf",
+      "title": "Zwei t shirts true cost wirkungssteuer",
+      "shortDescription": "Arbeitspapier im Bibliotheks- und Versionssystem; Status: aktuell; Themen: Staat & Demokratie.",
+      "type": "Arbeitspapier",
+      "status": "aktuell",
+      "dateOrStand": "",
+      "topics": [
+        "Staat & Demokratie"
+      ],
+      "relatedMethods": [
+        "Wirkungssteuerung"
+      ],
+      "relatedImpactFields": [
+        "Staat & Demokratie"
+      ],
+      "formats": [
+        "PDF"
+      ],
+      "urls": {
+        "primary": "assets/pdf/journal/zwei-t-shirts-true-cost-wirkungssteuer.pdf",
+        "sourcePath": "assets/pdf/journal/zwei-t-shirts-true-cost-wirkungssteuer.pdf"
+      },
+      "source": "download-or-document",
       "isLeadingReference": false,
       "historicalNotice": "",
       "successorUrl": "",
