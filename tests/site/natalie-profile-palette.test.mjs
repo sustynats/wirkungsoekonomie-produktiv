@@ -22,6 +22,7 @@ test('all eight generated profiles keep their contrast palette when the shared C
     fs.copyFileSync('scripts/natalie/build-natalie-pages.mjs', script);
     for (const dependency of [
       'components/natalie/telephone-booking.mjs', 'content/natalie/telephone-booking.json',
+      'content/natalie/books.json',
       'scripts/natalie/build-booking-verification.mjs',
       'content/publications/mehr-faschismus-wagen.json',
       'ops/telephone-booking/templates/verify.html',
