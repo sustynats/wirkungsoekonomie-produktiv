@@ -24,13 +24,14 @@
     "sdg-delivery": {
       "firstSeen": "2027-01-01T12:06:02.287Z",
       "active": true
-    },
-    "delivery-wirkungsticker.yml": {
-      "firstSeen": "2027-01-01T17:57:03.606Z",
-      "active": true
     }
   },
-  "outbox": [],
+  "outbox": [
+    {
+      "id": "7ce61c64da3c2351ed8bcfab",
+      "content": "✓ WÖk-Störung behoben\nNachrichtenimport\nPrüfung: 2027-01-01T18:06:23.307Z"
+    }
+  ],
   "dailyDate": "2027-01-01",
   "public_delivery": {
     "started_at": "2026-09-14T05:06:00.782Z",
@@ -4181,7 +4182,7 @@
       }
     },
     "last_new_at": "2026-11-22T23:20:51.984Z",
-    "checked_at": "2027-01-01T17:57:03.606Z",
+    "checked_at": "2027-01-01T18:06:23.307Z",
     "last_current_new_at": "2026-11-22T22:20:51.616Z"
   },
   "recovery_attempts": [
