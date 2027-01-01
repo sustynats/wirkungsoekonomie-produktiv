@@ -144,7 +144,10 @@ function routeList(items) {
 function pager(hubRoute, page, pages) {
   if (pages <= 1) return "";
   const links = [];
-  for (let number = 1; number <= pages; number += 1) {
+  const pageNumbers = hubRoute === "/bibliothek/"
+    ? [...new Set([1, page - 1, page, page + 1, pages])].filter((number) => number > 0 && number <= pages)
+    : Array.from({ length: pages }, (_, index) => index + 1);
+  for (const number of pageNumbers) {
     const href = number === 1 ? hubRoute : generatedPageRoute(hubRoute, number);
     links.push(number === page
       ? `<span aria-current="page">${number}</span>`
@@ -160,7 +163,7 @@ function directorySection({ areaLabel, hubRoute, page, pages, routes, cards }) {
   return `<section class="section public-area-directory" ${GENERATED_MARKER}="true" aria-labelledby="public-directory-title">
   <div class="section-header">
     <p class="hero-kicker">Alle Inhalte</p>
-    <h2 id="public-directory-title">${esc(areaLabel)}</h2>
+    <h2 id="public-directory-title">${hubRoute === "/bibliothek/" ? "Seitenverzeichnis der Bibliothek" : esc(areaLabel)}</h2>
     <p>Seite ${page} von ${pages}. Alle Einträge sind direkt über diese Seiten erreichbar.</p>
   </div>
   ${routeList(routes)}

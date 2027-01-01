@@ -68,7 +68,7 @@ const fields = [
     status: "Live",
     tools: [["Scorecards", "werkzeuge/scorecards/"], ["Wirkungshaushalt", "werkzeuge/wirkungshaushalt/"], ["Datenqualität", "werkzeuge/datenqualitaet-assurance/"]],
     demos: [["Erleben", "erleben/"], ["WÖk-Kompass", "kompass.html"]],
-    docs: [["Arbeitsbibliothek Wohnen", "werkstatt/arbeitsbibliothek/wirkungsfelder/wohnen-stadt/"], ["Dossier Wohnen", "blog/dossiers/wohnen.html"]],
+    docs: [["Arbeitsbibliothek Wohnen", "werkstatt/arbeitsbibliothek/wirkungsfelder/wohnen-stadt/"], ["Journal-Lesepfad Wohnen", "blog/dossiers/wohnen.html"]],
     problem: "Wohnraum wird oft als Rendite-, Bau- oder Kostenfrage behandelt, obwohl er Gesundheit, Sicherheit, soziale Mischung, Energie und demokratische Teilhabe beeinflusst.",
     visible: "Sichtbar werden Mietbelastung, Verdrängung, Sanierungswirkung, Quartiersqualität, Bodenlogik, Hitzerisiken und soziale Stabilität.",
     pilot: "Wohnwirkungsindex, warmmietenneutrale Sanierung, Quartiersscorecards und kommunale Wirkungshaushalte.",

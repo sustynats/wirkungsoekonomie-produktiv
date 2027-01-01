@@ -15673,6 +15673,34 @@ body[data-reader-mode="updates"] .discussion-placeholder {
   padding: 0.45rem 0.65rem;
 }
 
+[data-library-catalog] [hidden] {
+  display: none !important;
+}
+
+[data-library-catalog] .full-library-controls {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: end;
+}
+
+.library-catalog-results {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+
+.library-catalog-results li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--border-color, #d8d2c6);
+  overflow-wrap: anywhere;
+}
+
+.library-catalog-results span {
+  color: var(--muted-color, #6b6458);
+  font-size: 0.9rem;
+}
+
 .document-card h3,
 .document-reading-path h3 {
   margin: 0;

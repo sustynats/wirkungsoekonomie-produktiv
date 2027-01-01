@@ -567,16 +567,12 @@ function portalPage() {
     ${politicalBlock(base)}
     ${sdgBlock()}
     ${bookBlock(base)}
-    <section class="section narrow" aria-labelledby="politische-satire"><div class="card">
-      <h2 id="politische-satire" class="card-title">${escapeHtml(satireBook.genre)}</h2>
-      <p class="card-text">${escapeHtml(satireBook.cardText)}</p>
-      <p><a class="text-link" href="${satireBook.path}">${escapeHtml(satireBook.title)} von ${escapeHtml(satireBook.author)}</a></p>
-    </div></section>
     ${downloadBlock(base, [
       { label: "Konzeptpapier Staat, Recht & Demokratie", href: "assets/downloads/woek_staat_recht_demokratie_konzeptpapier_v0_1.docx" },
       { label: "Gesamtdossier Staat, Recht & Demokratie", href: "assets/downloads/woek_staat_recht_demokratie_gesamtdossier_v0_1.docx" },
       { label: "Standard politische Anschlussfähigkeit", href: "assets/downloads/woek_standard_politische_anschlussfaehigkeit_v0_1.docx" },
-    ])}`,
+    ])}
+    <p class="section narrow" id="politische-satire"><a class="text-link" href="${satireBook.path}">${escapeHtml(satireBook.title)} (${escapeHtml(satireBook.genre)})</a></p>`,
   });
 }
 
