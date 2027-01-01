@@ -5,6 +5,15 @@ import { findPublications, prepareCatalog } from "../../assets/js/library-catalo
 
 const catalog = prepareCatalog(JSON.parse(fs.readFileSync(new URL("../../assets/data/library-catalog.json", import.meta.url), "utf8")));
 
+test("every internal catalog destination exists in the source or a generated page", () => {
+  const root = new URL("../../", import.meta.url);
+  for (const { url } of catalog) {
+    if (!url.startsWith("/")) continue;
+    const relative = url.slice(1) + (url.endsWith("/") ? "index.html" : "");
+    assert.ok(fs.existsSync(new URL(relative, root)), `Missing catalog destination: ${url}`);
+  }
+});
+
 test("the full dossier catalog includes the recently published discussion version", () => {
   const result = findPublications(catalog, { q: "nordisches modell", typ: "Dossier" });
   assert.ok(result.some(({ url }) => url === "/bibliothek/sexarbeit-und-nordisches-modell/"));
