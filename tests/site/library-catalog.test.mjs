@@ -20,6 +20,8 @@ test("topic and type filters find the canonical housing paper and health dossier
 test("book editions and satire stay in the catalog without a featured slot", () => {
   assert.ok(findPublications(catalog, { q: "wohlstands band II", typ: "Buch" })
     .some(({ url }) => url === "https://www.amazon.de/dp/B0HF6RMYTR"));
+  assert.ok(findPublications(catalog, { q: "grundlagen wohlstands", typ: "Buch" })
+    .some(({ url }) => url === "https://www.amazon.de/dp/B0FV325NJQ"));
   assert.ok(findPublications(catalog, { q: "mehr faschismus wagen", typ: "Buch" })
     .some(({ url }) => url === "/mehr-faschismus-wagen/"));
   assert.ok(!findPublications(catalog, { q: "mehr faschismus wagen", typ: "Dossier" })

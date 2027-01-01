@@ -23,7 +23,11 @@ export function findPublications(catalog, { q = "", typ = "", stand = "" }) {
     if (record.titleKey.includes(query)) return 2;
     return words.every((word) => record.titleKey.includes(word)) ? 1 : 0;
   };
-  const selectedTypes = typ === "Arbeitspapiere-und-Konzepte" ? ["Arbeitspapier", "Konzeptpapier"] : [typ];
+  const typeGroups = {
+    "Arbeitspapiere-und-Konzepte": ["Arbeitspapier", "Konzeptpapier", "Konzeptsammlung"],
+    Dossier: ["Dossier", "Dossiersammlung"],
+  };
+  const selectedTypes = Object.hasOwn(typeGroups, typ) ? typeGroups[typ] : [typ];
   return catalog.filter((record) => (!typ || selectedTypes.includes(record.type)) && (!stand || record.status === stand)
     && words.every((word) => record.searchText.includes(word)))
     .sort((left, right) => priority(right) - priority(left));

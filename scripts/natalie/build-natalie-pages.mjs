@@ -266,7 +266,7 @@ function renderBookList() {
     <ul class="publication-book-list">
       ${entries.map((book) => `<li>
         <strong>${esc(book.title)}</strong><span>${esc(book.subtitle)}</span>
-        <div class="chips">${book.reading ? `<a class="chip" href="${esc(book.reading)}" aria-label="${esc(`Online lesen: ${book.title}`)}">Online lesen</a>` : ""}${edition(book, "paperback", "Taschenbuch")}${edition(book, "kindle", "Kindle")}</div>
+        <div class="chips">${book.reading ? `<a class="chip" href="${esc(book.reading)}" aria-label="${esc(`Online lesen: ${book.title}`)}">Online lesen</a>` : ""}${edition(book, "paperback", "Taschenbuch")}${edition(book, "hardcover", "Gebunden")}${edition(book, "kindle", "Kindle")}</div>
       </li>`).join("\n")}
       ${index === 1 ? `<li><strong>${esc(satireBook.title)}</strong><span>${esc(satireBook.genre)}</span><div class="chips"><a class="chip" href="${esc(satireBook.path)}">Online lesen</a></div></li>` : ""}
     </ul>`).join("\n");
@@ -412,7 +412,7 @@ function buildSubpages() {
         { k: "Wirkungswissenschaften", title: "Wirkungswissenschaften und Wirkungsforschung", text: "Einordnung der Begriffe, Disziplinen und Wirkungsarchitektur.", href: "/dokumente/dossier-wirkungswissenschaften-wirkungsforschung-wirkungsoekonomie/", go: "Dossier lesen" },
       ]) })
     + sec({ h2: "Bücher", inner: renderBookList() + `        <p><a class="text-link" href="${esc(books.source)}">Weitere Ausgaben im Amazon-Autorinnenprofil</a></p>` })
-    + sec({ h2: "Weitere Reihen", inner: `        <p class="chips"><a class="chip" href="/blog.html">Journal</a><a class="chip" href="/bibliothek/studienskripte/">Studienskripte</a><a class="chip" href="/begriffe/">Glossar</a><a class="chip" href="/podcast/">Podcast</a></p>` }) ));
+    + sec({ h2: "Weitere Reihen", inner: `        <p class="chips"><a class="chip" href="https://institut.wirkungsoekonomie.de/veroeffentlichungen">Wirkungsinstitut</a><a class="chip" href="/blog.html">Journal</a><a class="chip" href="/bibliothek/studienskripte/">Studienskripte</a><a class="chip" href="/begriffe/">Glossar</a><a class="chip" href="/podcast/">Podcast</a></p>` }) ));
 
   out.push(sub("podcast/", "podcast/", "Podcast", "Podcast und Audio", "„Der neue Kompass“ - die Wirkungsökonomie zum Anhören.",
     "Der Podcast von Natalie Weber: „Der neue Kompass“ erklärt die Wirkungsökonomie ruhig und verständlich - mit Transkripten und Anschlussseiten.",

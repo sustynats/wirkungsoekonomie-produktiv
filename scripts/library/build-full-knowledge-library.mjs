@@ -212,9 +212,11 @@ function isBookLike(doc) {
 
 function displayType(doc) {
   if (isBookLike(doc)) return "Buch";
+  const sourcePath = doc.urls?.sourcePath || doc.urls?.primary || "";
+  if (/\/dossiers\/index\.html$/i.test(sourcePath)) return "Dossiersammlung";
+  if (/\/detailkonzepte\/index\.html$/i.test(sourcePath)) return "Konzeptsammlung";
   if (/\bDossier\b/i.test(doc.type)) return "Dossier";
   if (doc.type !== "Arbeitspapier") return doc.type;
-  const sourcePath = doc.urls?.sourcePath || doc.urls?.primary || "";
   if (/^assets\/pdf\/journal\//.test(sourcePath)) return "Journalartikel";
   if (/arbeitspapier|working[ _-]paper|(?:^|\/)wp[-_ ]/i.test(`${sourcePath} ${doc.title}`)) return "Arbeitspapier";
   if (/detailkonzept|konzeptpapier/i.test(`${sourcePath} ${doc.title}`)) return "Konzeptpapier";
@@ -689,8 +691,8 @@ const catalog = documents.map((doc) => {
 });
 for (const group of books.groups) {
   for (const book of group.books) {
-    const edition = [book.paperback && "Taschenbuch", book.kindle && "Kindle"].filter(Boolean).join(" · ");
-    catalog.push([book.title + " · " + book.subtitle, `https://www.amazon.de/dp/${book.paperback || book.kindle}`,
+    const edition = [book.paperback && "Taschenbuch", book.hardcover && "Gebunden", book.kindle && "Kindle"].filter(Boolean).join(" · ");
+    catalog.push([book.title + " · " + book.subtitle, `https://www.amazon.de/dp/${book.paperback || book.hardcover || book.kindle}`,
       "Buch", "veröffentlicht", edition, group.heading]);
   }
 }
