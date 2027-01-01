@@ -614,7 +614,9 @@ const registry = JSON.parse(fs.readFileSync(REGISTRY_PATH, "utf8"));
 const journalArticles = loadJournalArticles();
 const podcastEpisodes = loadPodcastEpisodes();
 const rawDocuments = registry.documents.filter((doc) => doc.urls?.primary && isPublicLibraryFormat(doc.urls.primary));
-const curatedDocuments = excludeAlreadyIndexedCuratedDocuments(loadCuratedPublicationDocuments(), rawDocuments);
+const curated = loadCuratedPublicationDocuments();
+const curatedByUrl = new Map(curated.map((doc) => [doc.canonicalLibraryUrl, doc]));
+const curatedDocuments = excludeAlreadyIndexedCuratedDocuments(curated, rawDocuments);
 const documents = assignDetailSlugs(mergeDocumentVariants([
   ...rawDocuments,
   ...curatedDocuments,
@@ -684,9 +686,12 @@ const preferredCatalogEntries = new Map([
 ]);
 const catalog = documents.map((doc) => {
   const preferred = preferredCatalogEntries.get(doc.urls?.primary);
-  const keywords = [...new Set([...(doc.topics || []), ...(doc.relatedImpactFields || []), ...(doc.relatedMethods || []), preferred?.[2]])].filter(Boolean).join(" ");
-  return [preferred?.[0] || doc.title,
-    preferred?.[1] || siteHref(doc.canonicalLibraryUrl || `bibliothek/eintraege/${doc.detailSlug}/`, "/"),
+  const onlinePublication = EXPLICIT_ONLINE_URLS.get(doc.urls?.sourcePath);
+  const official = curatedByUrl.get(onlinePublication);
+  const keywords = [...new Set([...(doc.topics || []), ...(official?.topics || []),
+    ...(doc.relatedImpactFields || []), ...(doc.relatedMethods || []), preferred?.[2]])].filter(Boolean).join(" ");
+  return [preferred?.[0] || official?.title || doc.title,
+    preferred?.[1] || siteHref(doc.canonicalLibraryUrl || onlinePublication || `bibliothek/eintraege/${doc.detailSlug}/`, "/"),
     displayType(doc), doc.status, doc.dateOrStand || "", keywords];
 });
 for (const group of books.groups) {
