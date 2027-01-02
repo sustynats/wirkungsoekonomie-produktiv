@@ -101,6 +101,25 @@ class CrmTests(unittest.TestCase):
         public = self.client.post(fixtures.PREFIX + '/requests', json=self.payload(channel='zoom'), headers=self.headers)
         self.assertEqual(public.status_code, 400)
 
+    def test_teams_manual_meeting_stays_private_and_preserves_audio_note(self):
+        self.app.config['BOOKING_CRM_TOKEN'] = 'crm-only-token-' * 4
+        headers = {'Authorization': 'Bearer ' + self.app.config['BOOKING_CRM_TOKEN']}
+        contact = self.client.post('/internal/crm/contacts', json={'name': 'Synthetic Teams Contact'}, headers=headers).json['id']
+        data = {'contact_id': contact, 'channel': 'teams', 'status': 'planned',
+                'start': '2027-01-20T10:30', 'end': '2027-01-20T11:00',
+                'import_key': 'calendar:synthetic-teams', 'notes': 'Teilnahme ausschließlich ohne Video.'}
+        self.assertEqual(self.client.post('/internal/crm/meetings', json=data).status_code, 403)
+        response = self.client.post('/internal/crm/meetings', json=data, headers=headers)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json, self.client.post('/internal/crm/meetings', json=data, headers=headers).json)
+        meeting = self.client.get('/internal/crm', headers=headers).json['meetings'][0]
+        self.assertEqual(meeting['channel'], 'teams')
+        self.assertEqual(meeting['start'], '2027-01-20T09:30:00Z')
+        self.assertEqual(meeting['end'], '2027-01-20T10:00:00Z')
+        self.assertEqual(meeting['notes'], data['notes'])
+        public = self.client.post(fixtures.PREFIX + '/requests', json=self.payload(channel='teams'), headers=self.headers)
+        self.assertEqual(public.status_code, 400)
+
     def test_calendar_link_is_private_safe_and_revoked_on_cancel(self):
         ref, admin, _=self.verified_phone();self.action(admin,'approve')
         secret=self.app.config['BOOKING_SECRET'];key=participant_calendar_key(ref,secret)
